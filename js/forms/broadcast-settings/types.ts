@@ -1,5 +1,5 @@
 // Импортируем типы
-import type { CastThumbnail } from "../broadcasts/types.js";
+import type { CastThumbnail } from "../video/types.js";
 
 /**
  * Настройки трансляции, которые читает форма (ответ "[broadcast]: get settings"

@@ -108,10 +108,6 @@
       "http_error": "Error {{status}}: {{message}}",
       "request_failed": "Request failed. Status: {{status}} ({{statusText}})"
     },
-    "file_downloader": {
-      "download_failed": "Download failed",
-      "aborted": "Download cancelled"
-    },
     "file_renditions": {
       "original": "Original"
     }
@@ -2206,19 +2202,280 @@
         }
       }
     },
-    "broadcasts": {
-      "title": "Broadcasts",
+    "video_playlist_detail": {
+      "empty": {
+        "title": "The playlist has no videos",
+        "desc": "There are no videos in this playlist yet"
+      },
+      "load_more": "Show more",
+      "position_up": "Move up",
+      "position_down": "Move down",
+      "remove_item": "Remove from playlist",
+      "toasts": {
+        "load_error": "Failed to load the playlist content",
+        "reorder_error": "Failed to change the order",
+        "remove_item_error": "Failed to remove the video"
+      }
+    },
+    "video_playlist_picker": {
+      "title": "Add to playlist",
+      "empty": {
+        "title": "No playlists",
+        "desc": "Create a playlist first"
+      },
+      "toasts": {
+        "success_add": "Video added to the playlist",
+        "add_error": "Failed to add the video",
+        "load_error": "Failed to load the playlists"
+      }
+    },
+    "music_create": {
+      "title": "Upload track",
+      "file": "Audio file",
+      "file_not_selected": "No file selected",
+      "name": "Title",
+      "artist": "Artist",
+      "is_public": "Public track",
+      "is_public_desc": "A public track is visible to everyone in the Music section",
+      "opened": "Public",
+      "closed": "Private",
+      "upload": "Upload",
+      "toasts": {
+        "file_required": "Choose an audio file",
+        "name_required": "Enter a title",
+        "name_invalid": "The title contains invalid characters",
+        "artist_invalid": "The artist name contains invalid characters",
+        "upload_error": "Failed to upload the track",
+        "success_create": "Track uploaded"
+      }
+    },
+    "music_playlist_create": {
+      "title": "New playlist",
+      "name": "Title",
+      "about": "Description",
+      "is_public": "Public playlist",
+      "is_public_desc": "A public playlist is visible to everyone in the Music section",
+      "opened": "Public",
+      "closed": "Private",
+      "toasts": {
+        "name_required": "Enter a title",
+        "name_invalid": "The title contains invalid characters",
+        "about_invalid": "The description contains invalid characters",
+        "success_create": "Playlist created"
+      }
+    },
+    "music_playlist_detail": {
+      "empty": {
+        "title": "No tracks in the playlist",
+        "desc": "The playlist has no tracks yet"
+      },
+      "load_more": "Show more",
+      "position_up": "Move up",
+      "position_down": "Move down",
+      "remove_item": "Remove from playlist",
+      "toasts": {
+        "load_error": "Failed to load content",
+        "reorder_error": "Failed to change the order",
+        "remove_item_error": "Failed to remove the track"
+      }
+    },
+    "music_playlist_picker": {
+      "title": "Add to playlist",
+      "empty": {
+        "title": "No playlists",
+        "desc": "Create a playlist first"
+      },
+      "toasts": {
+        "success_add": "Track added to the playlist",
+        "add_error": "Failed to add the track",
+        "load_error": "Failed to load playlists"
+      }
+    },
+    "audio_player_settings": {
+      "title": "Player settings",
+      "crossfade": "Smooth track transitions",
+      "crossfade_desc": "Tracks fade into each other on automatic advance",
+      "duration": "Transition duration",
+      "enabled": "On",
+      "disabled": "Off",
+      "duration_2": "2 seconds",
+      "duration_3": "3 seconds",
+      "duration_4": "4 seconds",
+      "duration_5": "5 seconds",
+      "duration_6": "6 seconds",
+      "sleep_timer": "Sleep timer",
+      "sleep_timer_desc": "Playback will automatically stop after the selected time",
+      "sleep_timer_off": "Off",
+      "sleep_timer_15": "15 minutes",
+      "sleep_timer_30": "30 minutes",
+      "sleep_timer_45": "45 minutes",
+      "sleep_timer_60": "60 minutes",
+      "sleep_timer_90": "90 minutes",
+      "sleep_timer_track": "End of track",
+      "sleep_timer_status": "Stopping in {{minutes}} min",
+      "sleep_timer_status_track": "Stopping after the current track",
+      "sleep_timer_stopped": "Sleep timer: playback stopped"
+    },
+    "music_track_settings": {
+      "title": "Track settings",
+      "name": "Title",
+      "artist": "Artist",
+      "is_public": "Public track",
+      "is_public_desc": "A public track is visible to everyone in the Music section",
+      "opened": "Public",
+      "closed": "Private",
+      "context_menu": {
+        "remove": "Delete track"
+      },
+      "dialogs": {
+        "remove": {
+          "title": "Delete track?",
+          "description": "The track will disappear from the section and playlists. This action cannot be undone.",
+          "action_close": "Cancel",
+          "action_remove": "Delete"
+        }
+      },
+      "toasts": {
+        "success_save": "Settings updated",
+        "success_remove": "Track deleted",
+        "invalid_title": "The title failed validation",
+        "invalid_artist": "The artist name failed validation",
+        "access_denied": "Access denied",
+        "remove_error": "Failed to delete the track",
+        "load_error": "Failed to load settings"
+      }
+    },
+    "music": {
+      "title": "Music",
+      "tabs": {
+        "tracks": "Tracks",
+        "playlists": "Playlists"
+      },
+      "context_menu": {
+        "upload_track": "Upload track",
+        "create_playlist": "Create playlist",
+        "track_settings": "Track settings",
+        "player_settings": "Player settings",
+        "add_to_playlist": "Add to playlist",
+        "share": "Share",
+        "go_to_author": "Go to author"
+      },
+      "empty_tracks": {
+        "title": "No tracks yet",
+        "desc": "Uploaded tracks will appear here",
+        "action": "Upload track"
+      },
+      "empty_playlists": {
+        "title": "No playlists",
+        "desc": "Create a playlist to collect music",
+        "action": "Create playlist"
+      },
+      "toasts": {
+        "load_error": "Failed to load the list",
+        "share_success": "Track sent",
+        "share_document_not_found": "Failed to share the track"
+      }
+    },
+    "video_settings": {
+      "title": "Video settings",
+      "name": "Title",
+      "about": "Description",
+      "is_public": "Public video",
+      "is_public_desc": "A public video is visible to everyone in the Videos section",
+      "opened": "Public",
+      "closed": "Private",
+      "context_menu": {
+        "remove": "Delete video"
+      },
+      "dialogs": {
+        "remove": {
+          "title": "Delete video?",
+          "description": "The video will disappear from the section and playlists. This action cannot be undone.",
+          "action_close": "Cancel",
+          "action_remove": "Delete"
+        }
+      },
+      "toasts": {
+        "success_save": "Settings updated",
+        "success_remove": "Video deleted",
+        "invalid_title": "The title failed validation",
+        "invalid_about": "The description failed validation",
+        "access_denied": "Access denied",
+        "remove_error": "Failed to delete the video",
+        "load_error": "Failed to load settings"
+      }
+    },
+    "video_create": {
+      "title": "Upload video",
+      "file": "Video file",
+      "file_not_selected": "No file selected",
+      "name": "Title",
+      "about": "Description",
+      "is_public": "Public video",
+      "is_public_desc": "A public video is visible to everyone in the Videos section",
+      "opened": "Public",
+      "closed": "Private",
+      "upload": "Upload",
+      "toasts": {
+        "file_required": "Choose a video file",
+        "name_required": "Enter a title",
+        "name_invalid": "The title contains invalid characters",
+        "about_invalid": "The description contains invalid characters",
+        "upload_error": "Failed to upload the video",
+        "success_create": "Video uploaded"
+      }
+    },
+    "video_playlist_create": {
+      "title": "New playlist",
+      "name": "Title",
+      "about": "Description",
+      "is_public": "Public playlist",
+      "is_public_desc": "A public playlist is visible to everyone in the Videos section",
+      "opened": "Public",
+      "closed": "Private",
+      "toasts": {
+        "name_required": "Enter a title",
+        "name_invalid": "The title contains invalid characters",
+        "about_invalid": "The description contains invalid characters",
+        "success_create": "Playlist created"
+      }
+    },
+    "video": {
+      "title": "Videos",
+      "tabs": {
+        "casts": "Broadcasts",
+        "videos": "Videos",
+        "playlists": "Playlists"
+      },
+      "empty_videos": {
+        "title": "No videos yet",
+        "desc": "Uploaded videos will appear here",
+        "action": "Upload video"
+      },
+      "empty_playlists": {
+        "title": "No playlists",
+        "desc": "Create a playlist to collect videos",
+        "action": "Create playlist"
+      },
       "context_menu": {
         "create_cast": "New broadcast",
+        "upload_video": "Upload video",
+        "create_playlist": "Create playlist",
+        "add_to_playlist": "Add to playlist",
+        "share": "Share",
+        "go_to_author": "Go to author",
+        "video_settings": "Video settings",
         "settings": "Settings"
       },
-      "empty": {
+      "empty_casts": {
         "title": "No broadcasts yet",
         "desc": "Create your first broadcast — it will appear here",
         "create": "Create broadcast"
       },
       "toasts": {
-        "load_error": "Failed to load the broadcasts"
+        "load_error": "Failed to load the broadcasts",
+        "share_success": "Video sent",
+        "share_document_not_found": "Failed to share the video"
       }
     },
     "broadcasts_settings": {
@@ -2777,7 +3034,8 @@
       "create_channel": "Create community",
       "create_group": "Create group",
       "contacts": "Contacts",
-      "casts": "Broadcasts",
+      "video": "Video",
+      "music": "Music",
       "meets": "Conferences",
       "cloud": "Cloud",
       "themes": "Themes",

@@ -5,9 +5,9 @@
 // Импортируем типы
 import type { AudioPlayerManager } from "../utils/audio/audio_player.js";
 import type { KodmeDesktopBridge } from "../utils/platform.bridge.js";
-import type { AndroidDownloadMessage } from "../utils/network/file_downloader.js";
 
 declare global {
+    /** Глобальные свойства window приложения. */
     interface Window {
         /** Глобальный аудиопроигрыватель (записывается в main). */
         audioPlayer: AudioPlayerManager;
@@ -23,8 +23,6 @@ declare global {
                 };
             };
         };
-        /** File System Access API: сохранение файла через системный диалог. */
-        showSaveFilePicker?: (options?: { suggestedName?: string }) => Promise<FileSystemFileHandle>;
     }
 
     /**
@@ -34,8 +32,6 @@ declare global {
     interface WindowEventMap {
         /** Запуск медиа: `detail.type` — "audio" либо "video", `detail.id` — id источника. */
         "[app][audio]::media-play": CustomEvent<{ type: string; id?: string }>;
-        /** Статус скачивания файла из нативной Android-обёртки (FileDownloader). */
-        "AndroidDownloadEvent": CustomEvent<AndroidDownloadMessage>;
         /** Клик по нативному уведомлению десктоп-обёртки Electron (detail — данные уведомления). */
         "DesktopNotificationClick": CustomEvent<Record<string, unknown>>;
     }

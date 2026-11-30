@@ -163,7 +163,7 @@ export class MoveAndResizeController {
         if (this.opts.resizable) this._initResize();
     }
 
-    // Создаем временный полноэкранный оверлей, чтобы перехватить все движения мыши/пальца
+    /** Создаем временный полноэкранный оверлей, чтобы перехватить все движения мыши/пальца. */
     _createOverlay(cursor: string): void {
         if (this._activeOverlay) return;
 
@@ -183,7 +183,7 @@ export class MoveAndResizeController {
         this._activeOverlay = overlay;
     }
 
-    // Удаляем оверлей при завершении движения
+    /** Удаляем оверлей при завершении движения. */
     _removeOverlay(): void {
         if (this._activeOverlay) {
             this._activeOverlay.remove();
@@ -191,6 +191,7 @@ export class MoveAndResizeController {
         }
     }
 
+    /** Инициализация перетаскивания (drag) элемента. */
     _initDrag(): void {
         const dragController = new GestureController(this.moveElement, {
             threshold: 2,
@@ -234,6 +235,7 @@ export class MoveAndResizeController {
         this.controllers.push(dragController);
     }
 
+    /** Инициализация ручек изменения размера (resize). */
     _initResize(): void {
         const handleConfigs = [
             { name: 'n', cursor: 'ns-resize', style: 'top: 0; left: 8px; right: 8px; height: 5px;' },
@@ -338,6 +340,7 @@ export class MoveAndResizeController {
         });
     }
 
+    /** Уничтожение контроллера: снятие обработчиков и удаление ручек. */
     destroy(): void {
         this._removeOverlay();
         this.resizeHandles.forEach(handle => handle.remove());

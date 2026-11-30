@@ -24,7 +24,7 @@ export class TextareaAutosize {
         this.init();
     }
 
-    // Инициализация
+    /** Инициализация. */
     init(): void {
 
         this.el.style.resize = 'none';
@@ -37,7 +37,7 @@ export class TextareaAutosize {
 
     }
 
-    // Обновить автовысоту
+    /** Обновить автовысоту. */
     update(): void {
         this.el.style.height = 'auto';
         const newHeight = this.el.scrollHeight;
@@ -51,7 +51,7 @@ export class TextareaAutosize {
         }
     }
 
-    // Отключить слежение
+    /** Отключить слежение. */
     destroy(): void {
         this.el.removeEventListener('input', this.update);
     }

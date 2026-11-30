@@ -91,6 +91,11 @@ interface ResolvedRangeOptions {
  */
 export type RangeHydrateTarget = HTMLElement | HTMLElement[] | Document | { dom?: Element | null };
 
+/**
+ * ***************************************************************************
+ * Слайдер (range): кастомная полоса с инпутом, заливкой и тултипом значения.
+ * ***************************************************************************
+ */
 export class Range {
 
     // Кружок (thumb) делаем видимым, а сам инпут прозрачным.
@@ -159,7 +164,10 @@ export class Range {
     private _valueDisplay?: HTMLSpanElement;
 
     /**
-     * @param {RangeOptions} options - Настройки слайдера
+     * ***************************************************************************
+     * Создаёт слайдер по настройкам.
+     * @param {RangeOptions} options - Настройки слайдера.
+     * ***************************************************************************
      */
     constructor({
         value = 50,
@@ -313,6 +321,7 @@ export class Range {
         return { root: container, input, fillTrack: trackFill };
     }
 
+    /** Обработка ввода: обновление визуала и вызов onInput. */
     private _handleInput(e: Event) {
         this._updateVisuals();
         if (this.options.onInput) {
@@ -321,6 +330,7 @@ export class Range {
         }
     }
 
+    /** Обновление визуала слайдера после изменения значения. */
     private _updateVisuals() {
         Range.updateSliderVisuals(this._input, this._fillTrack, this._valueDisplay, this._tooltip);
     }
@@ -366,7 +376,7 @@ export class Range {
 
     /**
      * Статический метод оживления (гидратации) элементов после HTML-рендера
-     * @param {RangeHydrateTarget} [target=document]
+     * @param {RangeHydrateTarget} [target=document] - Корень или список элементов для оживления.
      */
     static hydrate(target: RangeHydrateTarget = document) {
         let roots: Element[] = [];
@@ -424,18 +434,24 @@ export class Range {
         });
     }
 
+    /** Корневой элемент слайдера. */
     get dom() { return this._element; }
+    /** Внешний HTML элемента. */
     get html() { return this._element.outerHTML; }
 
+    /** Текущее значение слайдера. */
     get value() { return Number(this._input.value); }
+    /** Установка значения слайдера. */
     set value(val: number | string) {
         // Приведение к строке эквивалентно веб-приведению при записи в input.value
         this._input.value = String(val);
         this._updateVisuals();
     }
 
+    /** Умное приведение к строке для шаблонных литералов. */
     toString() { return this.html; }
 
+    /** Фабричный метод создания слайдера. */
     static create(options?: RangeOptions) {
         return new Range(options);
     }

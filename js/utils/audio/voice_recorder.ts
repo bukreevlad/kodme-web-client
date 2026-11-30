@@ -53,6 +53,7 @@ export class AudioRecorder {
     /** Callback для UI (можно подписаться извне) — отформатированное время 00:00. */
     onTimeUpdate: ((formattedTime: string) => void) | null;
 
+    /** Создаёт рекордер голосовых заметок. */
     constructor(workerPath: string = "/encoderWorker.min.js") {
         this.recorder = null;
         this.stream = null;
@@ -162,7 +163,7 @@ export class AudioRecorder {
 
     /**
      * Остановить запись и получить готовый File
-     * @returns {Promise<File>}
+     * @returns {Promise<File>} - Готовый аудиофайл записи.
      */
     stop(): Promise<File> {
         return new Promise<File>((resolve, reject) => {
@@ -306,7 +307,7 @@ export class AudioRecorder {
 
     /**
      * Получить прошедшее время в миллисекундах
-     * @returns {number}
+     * @returns {number} - Время записи в миллисекундах.
      */
     getElapsedMs(): number {
         return this.elapsedMs;
@@ -314,7 +315,7 @@ export class AudioRecorder {
 
     /**
      * Получить прошедшее время в формате 00:00
-     * @returns {string}
+     * @returns {string} - Отформатированное время записи.
      */
     getFormattedTime(): string {
         const totalSeconds = Math.floor(this.elapsedMs / 1000);

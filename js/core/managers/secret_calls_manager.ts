@@ -40,7 +40,7 @@ type SecretCallsEventHandler<K extends keyof SecretCallsManagerEvents> = (payloa
 /** Обработчик события с типом нагрузки, стёртым до unknown (внутреннее хранилище). */
 type SecretCallsAnyHandler = (payload: unknown) => void;
 
-// Звонок в работе: сигналинг, медиа и состояние
+/** Звонок в работе: сигналинг, медиа и состояние. */
 interface CallSession {
     /** Id звонка (UUIDv7, живёт в сигналинге как chat_id). */
     callId: string;

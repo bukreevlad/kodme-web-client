@@ -228,7 +228,9 @@ export class Badges {
      * ***************************************************************************
      */
     get dom() { return this._element; }
+    /** Внешний HTML элемента. */
     get html() { return this._element.outerHTML; }
+    /** Умное приведение к строке для шаблонных литералов. */
     toString() { return this.html; }
 
     /**
@@ -237,10 +239,15 @@ export class Badges {
      * ***************************************************************************
      */
     static create(options?: BadgesOptions) { return new Badges(options); }
+    /** Бейдж intent "primary". */
     static primary(options: BadgesOptions = {}) { return new Badges({ ...options, intent: "primary" }); }
+    /** Бейдж intent "success". */
     static success(options: BadgesOptions = {}) { return new Badges({ ...options, intent: "success" }); }
+    /** Бейдж intent "warning". */
     static warning(options: BadgesOptions = {}) { return new Badges({ ...options, intent: "warning" }); }
+    /** Бейдж intent "danger". */
     static danger(options: BadgesOptions = {}) { return new Badges({ ...options, intent: "danger" }); }
+    /** Бейдж-точка без текста. */
     static dot(options: BadgesOptions = {}) { return new Badges({ ...options, dot: true }); }
 
 }

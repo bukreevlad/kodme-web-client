@@ -101,7 +101,7 @@ type SecretChatsEventHandler<K extends keyof SecretChatsManagerEvents> = (payloa
 /** Обработчик события с типом нагрузки, стёртым до unknown (внутреннее хранилище). */
 type SecretChatsAnyHandler = (payload: unknown) => void;
 
-// Ключевой материал чата в vault-контейнере записи (keys_encrypted)
+/** Ключевой материал чата в vault-контейнере записи (keys_encrypted). */
 interface SecretChatKeysData {
     /** Приватный ключ идентичности устройства (PKCS8, base64url). */
     identity_private: string;
@@ -109,7 +109,7 @@ interface SecretChatKeysData {
     identity_public: string;
 }
 
-// Принимаемый файл, собираемый из чанков
+/** Принимаемый файл, собираемый из чанков. */
 interface PendingFile {
     /** Метаданные файла из file_offer. */
     meta: SecretFileOfferControl;
@@ -121,7 +121,7 @@ interface PendingFile {
     done: boolean;
 }
 
-// Входящее приглашение в чат, ожидающее решения пользователя
+/** Входящее приглашение в чат, ожидающее решения пользователя. */
 interface PendingInvite {
     /** Id чата (UUIDv7, генерирует инициатор). */
     chatId: string;
@@ -139,7 +139,7 @@ interface PendingInvite {
     timer: ReturnType<typeof setTimeout> | null;
 }
 
-// Состояние секретного чата в памяти (зеркало записи + живые ключи/соединение)
+/** Состояние секретного чата в памяти (зеркало записи + живые ключи/соединение). */
 interface ChatSession {
     /** Id чата. */
     chatId: string;

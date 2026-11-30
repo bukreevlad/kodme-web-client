@@ -78,12 +78,12 @@ function buildItem(): HTMLElement {
                     <div class="wrap-content flex flex-col max-w-[85%]">
                         <div class="wrap flex flex-col w-full max-w-full p-2 gap-1 overflow-hidden rounded-xl shadow-xs">
                             <div data-reply-block class="empty:hidden"></div>
-                            <div class="flex flex-row gap-2 items-baseline">
+                            <div data-title class="flex flex-row gap-2 items-baseline">
                                 <span data-display-name class="font-semibold text-sm text-secondary truncate"></span>
                                 <span data-created-at class="text-muted text-xs whitespace-nowrap"></span>
                             </div>
-                            <attaches class="relative flex flex-col empty:hidden gap-0">
-                                <div data-media class="relative grid gap-1 empty:hidden"></div>
+                            <attaches class="relative flex flex-col empty:hidden gap-1">
+                                <div data-media class="relative grid gap-px empty:hidden"></div>
                                 <div data-documents class="flex flex-col empty:hidden"></div>
                                 <div data-audios class="relative flex flex-col empty:hidden gap-0"></div>
                             </attaches>

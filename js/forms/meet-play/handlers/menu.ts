@@ -8,7 +8,7 @@ import type { PopoverMenuItem } from "../../../components/overlay/popover_menu.j
 
 // Импортируем forms
 import { MeetSettings } from "../../meet-settings/index.js";
-import { Broadcasts } from "../../broadcasts/index.js";
+import { Video } from "../../video/index.js";
 
 // Импортируем формы настроек конференции
 import { MeetScreenSettings } from "../../meet-screen-settings/index.js";
@@ -127,7 +127,7 @@ export async function menuHandler(event: MeetTriggerEvent, form: MeetPlay): Prom
         const addStream = {
             text: t("forms.meet_play.context_menu.add_cast"),
             iconName: "brand-parsinta",
-            onClick: () => new Broadcasts({
+            onClick: () => new Video({
                 callback: (cast: { id: string } | null) => {
                     if (cast) { addCastToMeetHandler(form, cast); }
                 }

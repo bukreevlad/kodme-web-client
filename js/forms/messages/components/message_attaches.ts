@@ -28,6 +28,19 @@ export function messageAttaches(message: MessageItem): void {
 
     try {
 
+        // Полноразмерный пузырь только для фото/видео без подписи: класс
+        // пересчитывается при каждой перерисовке (в т.ч. при правке текста)
+        // и не зависит от ранних выходов ниже
+        const mediaAttachments = normalizeAttachments(message.data.attachments ?? []);
+        const isMediaOnly = !message.data.text?.trim()
+            && mediaAttachments.length > 0
+            && mediaAttachments.every((attachment) => {
+                const type = AttachClassifier.classify(attachment);
+                return type === AttachClassifier.ATTACH_TYPES.IMAGE
+                    || type === AttachClassifier.ATTACH_TYPES.VIDEO;
+            });
+        message.element.classList.toggle("media-only", isMediaOnly);
+
         // Определяем контейнеры
         let attachesContainer = message.element.querySelector(":scope attaches");
 

@@ -1,5 +1,6 @@
 // Импортируем utils
 import { Logger } from "./logs/logger.js";
+import * as StorageUrl from "./network/storage_url.js";
 
 /**
  * Колбэки промиса запроса push-токена.
@@ -87,6 +88,26 @@ export interface KodmeDesktopBridge {
 }
 
 /**
+ * Опции скачивания файла.
+ */
+export interface DownloadFileOptions {
+    /** Id документа в storage (серверный файл). */
+    document_id?: string | number | null | undefined;
+
+    /** Токен доступа к файлу (уходит в URL query `?token=`). */
+    file_token?: string | null | undefined;
+
+    /** Локальный файл (blob расшифрованного файла секретного чата). */
+    file?: Blob | File | null | undefined;
+
+    /** Имя сохраняемого файла. */
+    file_name?: string | null | undefined;
+
+    /** MIME-тип файла (системный загрузчик Android). */
+    mime?: string | null | undefined;
+}
+
+/**
  * ***************************************************************************
  * PlatformBridge - мост с нативными обёртками (Android GeckoView / iOS).
  * Передаёт safe-area, стиль статус-бара, вибрацию, push-токены и события
@@ -166,15 +187,6 @@ export class PlatformBridge {
                         left: payload.left || 0,
                         right: payload.right || 0
                     });
-                    return;
-                }
-
-                if (payload?.type === 'DOWNLOAD_EVENT') {
-                    // FileDownloader listens for this DOM event. Keep all native
-                    // fields intact: id, status, loaded, total, percent, message.
-                    window.dispatchEvent(new CustomEvent('AndroidDownloadEvent', {
-                        detail: payload
-                    }));
                     return;
                 }
 
@@ -270,9 +282,13 @@ export class PlatformBridge {
      * ***************************************************************************
      */
     static getPlatform(): string { return this.platform; }
+    /** Проверка Android-устройства. */
     static isAndroid(): boolean { return this.isAndroidDevice; }
+    /** Проверка iOS-устройства. */
     static isIOS(): boolean { return this.isIOSDevice; }
+    /** Проверка десктоп-обёртки Electron. */
     static isElectron(): boolean { return this.isElectronDevice; }
+    /** Проверка нативного мобильного приложения (обёртки). */
     static isMobileApp(): boolean { return this.isMobile; }
 
     /**
@@ -363,6 +379,84 @@ export class PlatformBridge {
                 }
             }, 15000);
         });
+    }
+
+    /**
+     * ***************************************************************************
+     * downloadFile - нативное скачивание файла силами платформы.
+     *
+     * Единая точка скачивания вложений: в Android серверный файл уходит в
+     * системный DownloadManager (уведомление с прогрессом и отменой), в
+     * браузере, iOS и Electron работает клик ссылки с атрибутом download —
+     * загрузкой управляет менеджер платформы. Локальный blob (расшифрованный
+     * файл секретного чата) скачивается ссылкой на всех платформах: Android
+     * перехватывает его механизмом сохранения внешних ответов.
+     * @param {DownloadFileOptions} options - Файл и данные доступа.
+     * @returns {boolean} - true, если скачивание запущено.
+     * ***************************************************************************
+     */
+    static downloadFile(options: DownloadFileOptions): boolean {
+
+        try {
+
+            // Готовый локальный файл (blob) — ссылка на объект
+            let url = "";
+            let isLocalFile = false;
+            if (options.file instanceof Blob) {
+                url = URL.createObjectURL(options.file);
+                isLocalFile = true;
+
+                // Ссылка живёт до чтения файла нативным загрузчиком;
+                // освобождаем с большим запасом
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+            } else if (options.document_id != null) {
+
+                // Серверный файл: токен уходит в query — storage принимает
+                // его без заголовков, поэтому ссылку можно отдать нативному
+                // загрузчику платформы. ?download=1 просит storage отдать
+                // файл с Content-Disposition attachment: редирект на S3
+                // гасит атрибут download ссылки, и без этого браузер открыл
+                // бы файл в плеере/просмотрщике вместо скачивания
+                const params: string[] = ["download=1"];
+                if (options.file_token) params.push(`token=${encodeURIComponent(options.file_token)}`);
+                url = `${StorageUrl.forStorage(options.document_id)}?${params.join("&")}`;
+
+            } else {
+
+                // Без id и без локального файла качать нечего
+                return false;
+
+            }
+
+            // Android: серверный файл — системный DownloadManager (команда
+            // DOWNLOAD); blob перехватывается обёрткой как внешний ответ
+            if (this.isAndroidDevice && !isLocalFile) {
+                this.sendToAndroid({
+                    type: "DOWNLOAD",
+                    url: url,
+                    filename: options.file_name || "downloaded_file",
+                    mime: options.mime || "*/*"
+                });
+                return true;
+            }
+
+            // Остальные платформы (и blob в Android): клик ссылки — загрузку
+            // ведёт менеджер браузера/обёртки
+            const link = document.createElement("a");
+            link.href = url;
+            link.rel = "noopener";
+            if (options.file_name) link.download = options.file_name;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            return true;
+
+        } catch (error) {
+            Logger.error("[PlatformBridge] Ошибка скачивания:", error);
+            return false;
+        }
+
     }
 
     /**

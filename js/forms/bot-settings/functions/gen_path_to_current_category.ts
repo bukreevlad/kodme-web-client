@@ -18,7 +18,7 @@ export function genPathToCurrentCategory(tree: BotMenuNode[], id: string | null)
 
     try {
 
-        // Рекурсивная функция для обхода дерева
+        /** Рекурсивная функция для обхода дерева. */
         function traverse(node: BotMenuNode, path: BotMenuNode[] = []): BotMenuNode[] | null {
             if (node.id === id) {
                 return [...path, node];

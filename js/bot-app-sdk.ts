@@ -454,6 +454,7 @@ export class BackButtonModule {
     _onClickHandler: (() => void) | null = null;
 
     /**
+     * Создаёт модуль кнопки "Назад".
      * @param sdk - Ссылка на главный экземпляр SDK.
      */
     constructor(sdk: WebAppSDK) {
@@ -516,6 +517,7 @@ export class MainButtonModule {
     _onClickHandler: (() => void) | null = null;
 
     /**
+     * Создаёт модуль главной кнопки.
      * @param sdk - Ссылка на главный экземпляр SDK.
      */
     constructor(sdk: WebAppSDK) {
@@ -557,8 +559,8 @@ export class MainButtonModule {
     }
 
     /**
-     * @private
      * Отправляет актуальное состояние кнопки на Host-платформу.
+     * @private
      */
     _update(): void {
         this.sdk.sendEvent("web_app_setup_main_button", {
@@ -583,6 +585,7 @@ export class HapticFeedbackModule {
     sdk: WebAppSDK;
 
     /**
+     * Создаёт модуль haptic-отклика.
      * @param sdk - Ссылка на главный экземпляр SDK.
      */
     constructor(sdk: WebAppSDK) {

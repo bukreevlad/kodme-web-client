@@ -4,28 +4,32 @@ import { isKind } from "../../../config/file_types.js";
 // Импортируем utils
 import { Logger } from "../../../utils/logs/logger.js";
 import { IsMobile } from "../../../utils/helpers/is_mobile.js";
-import { FileDownloader } from "../../../utils/network/file_downloader.js";
-import * as StorageUrl from "../../../utils/network/storage_url.js";
+import { CacheManager } from "../../../utils/cache_manager.js";
+import { getThumbnailSizeQuery } from "../../../utils/helpers/get_thumbnail_size_query.js";
 import { GestureController } from "../../../utils/gesture_controller.js";
+import { PlatformBridge } from "../../../utils/platform.bridge.js";
+import * as StorageUrl from "../../../utils/network/storage_url.js";
 
 // Импортируем components
-import { Buttons } from "../../../components/buttons.js";
-import { ProgressIndicator } from "../../../components/progress.js";
+import { Icons } from "../../../utils/icons.js";
 
 // Импортируем handlers
 import { audioContextMenuHandler } from "./handlers/audio_context_menu.js";
 
 // Импортируем типы
 import type { AudioPlayerCallback, AudioPlayerState, AudioPlayerTrack } from "../../../utils/audio/audio_player.js";
-import { getErrorName } from "../../../utils/helpers/error_util.js";
 import { normalizeAttachments } from "./types.js";
 import type { AttachParent, AttachmentData } from "./types.js";
+import type { Thumbnail } from "../../../utils/helpers/get_thumbnail_size_query.js";
 
 /**
  * ***************************************************************************
- * createAudioItem - строка аудио сообщения: название, исполнитель,
- * длительность, кнопка Play/Pause и прогресс скачивания.
+ * createAudioItem - строка аудио сообщения: обложка (или заглушка с иконкой),
+ * название, исполнитель и длительность.
  *
+ * Живой эквалайзер на обложке показывает играющий трек (как в разделе
+ * «Музыка»); скачивание — нативное, силами платформы (см.
+ * PlatformBridge.downloadFile).
  * Синхронизируется с глобальным AudioPlayerManager через систему подписок.
  * @param message - Родительское сообщение.
  * @param data - Данные вложения (id, name, metadata и т.д.).
@@ -37,40 +41,45 @@ export function createAudioItem(message: AttachParent, data: AttachmentData): HT
     // Актуальные данные вложения: __update__ может подменить объект
     let current = data;
 
-    // Состояние загрузки и воспроизведения
-    let downloader: FileDownloader | null = null;
-    let progress: ProgressIndicator | null = null;
-    let isDownloadProccess = false;
-    let playButton: Buttons | null = null;
+    // Состояние воспроизведения
     let playlist: AudioPlayerTrack[] = [];
     let durationEl: HTMLElement | null = null;
+    let eq: HTMLElement | null = null;
 
-    // **************************************************************************
-    // Шаблон элемента
-    // **************************************************************************
+    /**
+     * ***************************************************************************
+     * Шаблон элемента.
+     * ***************************************************************************
+     */
     function template(): HTMLElement {
 
         // invariant: корневой .item входит в сам шаблон — querySelector
         // с текстовым HTML всегда находит его
         return new DOMParser().parseFromString(`
             <div class="item audio flex flex-row items-center w-full gap-2 p-1 rounded-lg hover:bg-[var(--second-bg)] active:bg-[var(--second-bg)] cursor-pointer">
-                <button action-play></button>
-                <div class="flex flex-col gap-0 justify-center min-w-40 overflow-hidden flex-1">
-                    <div class="flex flex-col gap-0">
-                        <div class="flex flex-row justify-between items-center gap-2">
-                            <span data-title class="font-semibold truncate"></span>
-                            <span data-duration class="text-muted text-xs"></span>
-                        </div>
-                        <span data-artist class="text-sm text-secondary truncate"></span>
+                <div data-media class="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-[var(--second-bg)]">
+                    <img data-thumbnail class="hidden w-full h-full object-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
+                    <div data-placeholder class="w-full h-full flex items-center justify-center text-[var(--text-muted)]">
+                        ${Icons.icon("music")?.outerHTML ?? ""}
+                    </div>
+                    <div data-eq class="hidden absolute bottom-0 w-full h-full justify-center items-end gap-0.5 px-1 py-1 rounded bg-black/55">
+                        <span></span><span></span><span></span><span></span><span></span>
                     </div>
                 </div>
+                <div class="flex flex-col gap-0 justify-center min-w-0 flex-1">
+                    <span data-title class="font-semibold truncate"></span>
+                    <span data-artist class="text-sm text-secondary truncate"></span>
+                </div>
+                <span data-duration class="text-muted text-xs shrink-0"></span>
             </div>
         `, "text/html").querySelector<HTMLElement>(".item")!;
     }
 
-    // **************************************************************************
-    // Установка/Перерисовка данных
-    // **************************************************************************
+    /**
+     * ***************************************************************************
+     * Установка/Перерисовка данных.
+     * ***************************************************************************
+     */
     function setup(data: AttachmentData): void {
 
         try {
@@ -79,26 +88,13 @@ export function createAudioItem(message: AttachParent, data: AttachmentData): HT
             current = data;
 
             // Устанавливаем элементы
-            let playPlaceholder = element.querySelector("[action-play]");
             const titleEl = element.querySelector<HTMLElement>(":scope [data-title]");
             const artistEl = element.querySelector<HTMLElement>(":scope [data-artist]");
             durationEl = element.querySelector<HTMLElement>(":scope [data-duration]");
+            eq = element.querySelector<HTMLElement>(":scope [data-eq]");
 
             // Текстовые узлы входят в шаблон — без них нечего заполнять
             if (!titleEl || !artistEl || !durationEl) return;
-
-            // Устанавливаем кнопку управления
-            playButton = Buttons.circle({
-                attributes: ["action-play-filled"],
-                classes: ["relative"],
-                icon: { name: "player-play", settings: { filled: true } },
-                intent: "primary"
-            });
-
-            // Заменяем элемент кнопки
-            if (playPlaceholder) {
-                playPlaceholder.replaceWith(playButton.dom);
-            }
 
             // Извлекаем теги и инфо
             const tags = current.metadata?.tags;
@@ -113,15 +109,87 @@ export function createAudioItem(message: AttachParent, data: AttachmentData): HT
                 durationEl.textContent = formatTime(original.duration);
             }
 
+            // Обложка: превью встроенной картинки альбома из metadata.thumbnails
+            showCover(getCoverUrl(current));
+
         } catch (error) {
             Logger.error("Setup Error:", error);
         }
 
     }
 
-    // **************************************************************************
-    // Обработчики
-    // **************************************************************************
+    /**
+     * ***************************************************************************
+     * URL обложки: превью встроенной картинки альбома из metadata.thumbnails.
+     * @param data - Данные вложения.
+     * @returns URL обложки либо null, если обложки нет.
+     * ***************************************************************************
+     */
+    function getCoverUrl(data: AttachmentData): string | null {
+
+        // Без id хранилище не найдёт файл — обложки не будет
+        if (data.id == null) return null;
+
+        const thumbnails: Thumbnail[] | undefined = data.metadata?.thumbnails;
+        if (!thumbnails?.length) return null;
+
+        // Получение размера миниатюры
+        const thumbSize = getThumbnailSizeQuery(thumbnails, 400);
+        if (!thumbSize.thumb) return null;
+
+        // Формируем ссылку через CacheManager
+        return CacheManager.getMediaSrc({
+            url: StorageUrl.forStorage(data.id, { size: thumbSize.thumb.width }),
+            file_token: data.token,
+            type: "image"
+        });
+
+    }
+
+    /**
+     * ***************************************************************************
+     * Показывает обложку при её наличии, иначе — плейсхолдер с иконкой.
+     * @param coverUrl - URL обложки (null — обложки нет).
+     * ***************************************************************************
+     */
+    function showCover(coverUrl: string | null): void {
+
+        const thumbImage = element.querySelector<HTMLImageElement>(":scope [data-thumbnail]");
+        const placeholderImage = element.querySelector<HTMLElement>(":scope [data-placeholder]");
+        if (!thumbImage || !placeholderImage) return;
+
+        // Ошибка самой обложки уводит строку в плейсхолдер, а не в битую картинку
+        thumbImage.onerror = () => showPlaceholder();
+
+        if (coverUrl) {
+            thumbImage.classList.remove("hidden");
+            thumbImage.src = coverUrl;
+            placeholderImage.classList.add("hidden");
+        } else {
+            showPlaceholder();
+        }
+
+    }
+
+    /**
+     * ***************************************************************************
+     * Показывает плейсхолдер вместо обложки.
+     * ***************************************************************************
+     */
+    function showPlaceholder(): void {
+
+        const thumbImage = element.querySelector<HTMLImageElement>(":scope [data-thumbnail]");
+        const placeholderImage = element.querySelector<HTMLElement>(":scope [data-placeholder]");
+        thumbImage?.classList.add("hidden");
+        placeholderImage?.classList.remove("hidden");
+
+    }
+
+    /**
+     * ***************************************************************************
+     * Обработчики.
+     * ***************************************************************************
+     */
     function actions(): void {
 
         // GestureController
@@ -144,9 +212,11 @@ export function createAudioItem(message: AttachParent, data: AttachmentData): HT
 
     }
 
-    // **************************************************************************
-    // Глобальные обработчики
-    // **************************************************************************
+    /**
+     * ***************************************************************************
+     * Глобальные обработчики.
+     * ***************************************************************************
+     */
     function globalEvents(): void {
 
         // Ключ подписки — идентификатор вложения: рассылка идёт всем
@@ -158,15 +228,25 @@ export function createAudioItem(message: AttachParent, data: AttachmentData): HT
 
     }
 
-    // **************************************************************************
-    // Обработка данных от плеера
-    // **************************************************************************
+    /**
+     * ***************************************************************************
+     * Обработка данных от плеера.
+     * ***************************************************************************
+     */
     function handlePlayerUpdate(info: Partial<AudioPlayerState>): void {
 
         // Если играет наш трек
         if (info.trackId === current.id) {
+
             renderProgress(info);
-            playButton?.setIcon(info.isPlaying ? "player-pause" : "player-play", { settings: { filled: true } });
+
+            // Эквалайзер на обложке; на паузе полоски замирают
+            if (eq) {
+                eq.classList.remove("hidden");
+                eq.classList.add("flex");
+                eq.classList.toggle("paused", !info.isPlaying);
+            }
+
         } else {
             // Если играет что-то другое или плеер закрыт
             resetUI();
@@ -174,9 +254,11 @@ export function createAudioItem(message: AttachParent, data: AttachmentData): HT
 
     }
 
-    // **************************************************************************
-    // Метод для отрисовки прогресса в конкретном сообщении
-    // **************************************************************************
+    /**
+     * ***************************************************************************
+     * Метод для отрисовки прогресса в конкретном сообщении.
+     * ***************************************************************************
+     */
     function renderProgress(info: Partial<AudioPlayerState>): void {
 
         // currentTime опционален в событии — undefined нормализуем к null
@@ -184,20 +266,29 @@ export function createAudioItem(message: AttachParent, data: AttachmentData): HT
 
     }
 
-    // **************************************************************************
-    // Сброс состояния
-    // **************************************************************************
+    /**
+     * ***************************************************************************
+     * Сброс состояния.
+     * ***************************************************************************
+     */
     function resetUI(): void {
 
-        playButton?.setIcon("player-play", { settings: { filled: true } });
+        // Прячем эквалайзер
+        if (eq) {
+            eq.classList.add("hidden");
+            eq.classList.remove("flex");
+        }
+
         const originalDuration = current.metadata?.original?.duration;
         if (originalDuration && durationEl) durationEl.textContent = formatTime(originalDuration);
 
     }
 
-    // **************************************************************************
-    // Форматирование времени
-    // **************************************************************************
+    /**
+     * ***************************************************************************
+     * Форматирование времени.
+     * ***************************************************************************
+     */
     function formatTime(seconds: number): string {
         if (!seconds) return "0:00";
         const min = Math.floor(seconds / 60);
@@ -205,92 +296,30 @@ export function createAudioItem(message: AttachParent, data: AttachmentData): HT
         return `${min}:${sec.toString().padStart(2, "0")}`;
     }
 
-    // **************************************************************************
-    // Логика запуска загрузки
-    // **************************************************************************
-    async function startDownload(): Promise<void> {
-        isDownloadProccess = true;
-
-        try {
-
-            // Инициализация прогресс-бара
-            progress = new ProgressIndicator({ width: "100%" });
-            playButton?.dom?.appendChild(progress.getElement());
-            progress.setProcessing();
-
-            // Иконка "X" для отмены
-            playButton?.setIcon("X");
-
-            // Создаем загрузчик (без id хранилище не найдёт файл —
-            // качать нечего)
-            if (current.id == null) return;
-
-            downloader = new FileDownloader({
-                url: StorageUrl.forStorage(current.id),
-                file_token: current.token,
-                file_name: current.file_name,
-                callback: (loaded, total, percent) => {
-                    if (progress) progress.update(percent);
-                }
-            });
-
-            // Ждём завершения загрузки
-            await downloader.download();
-
-        } catch (error) {
-            if (getErrorName(error) !== "AbortError") {
-                Logger.error("Download Error:", error);
-            }
-        } finally {
-            cleanupUI();
-            isDownloadProccess = false;
-        }
-    }
-
-    // **************************************************************************
-    // Принудительная остановка
-    // **************************************************************************
-    function abortDownload(): void {
-        if (downloader) downloader.destroy();
-        cleanupUI();
-    }
-
-    // **************************************************************************
-    // Очистка UI после загрузки/ошибки/отмены
-    // **************************************************************************
-    function cleanupUI(): void {
-
-        // Удаляем прогресс
-        if (progress) {
-            progress.destroy();
-            progress = null;
-        }
-
-        // Очищаем данные
-        downloader = null;
-        isDownloadProccess = false;
-
-        // Возвращаем корректную иконку
-        playButton?.setIcon("player-play", { settings: { filled: true } });
-
-    }
-
-    // **************************************************************************
-    // Инициализация загрузки или открытия
-    // **************************************************************************
+    /**
+     * ***************************************************************************
+     * Скачивание файла нативным загрузчиком платформы (контекстное меню).
+     * ***************************************************************************
+     */
     async function initDownload(): Promise<void> {
 
-        // Если идет скачивание
-        if (isDownloadProccess) return;
+        // Создаем загрузчик (без id хранилище не найдёт файл — качать нечего)
+        if (current.id == null) return;
 
-        // Начинаем процесс загрузки
-        await startDownload();
+        PlatformBridge.downloadFile({
+            document_id: current.id,
+            file_token: current.token,
+            file_name: current.file_name,
+            mime: current.mime_type
+        });
 
     }
 
-    // **************************************************************************
-    // Логика запуска плеера
-    // **************************************************************************
+    /**
+     * ***************************************************************************
+     * Логика запуска плеера.
+     * ***************************************************************************
+     */
     function proccessPlayer(event: Event): void {
 
         // Если этот трек уже загружен в плеер — просто переключаем Play/Pause

@@ -26,7 +26,7 @@ export function calculateAspectRatio(width?: number, height?: number): AspectRat
 
     if (!width || !height) return null;
 
-    // Функция для нахождения наибольшего общего делителя (НОД)
+    /** Функция для нахождения наибольшего общего делителя (НОД). */
     function gcd(a: number, b: number): number {
         return b === 0 ? a : gcd(b, a % b);
     }

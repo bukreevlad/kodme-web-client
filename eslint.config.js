@@ -5,6 +5,7 @@
 import tseslint from "@typescript-eslint/eslint-plugin";
 import tsparser from "@typescript-eslint/parser";
 import importPlugin from "eslint-plugin-import-x";
+import jsdocPlugin from "eslint-plugin-jsdoc";
 
 export default [
     {
@@ -19,19 +20,31 @@ export default [
         },
         plugins: {
             "@typescript-eslint": tseslint,
-            "import": importPlugin
+            "import": importPlugin,
+            "jsdoc": jsdocPlugin
         },
         rules: {
             // Запрет any во всех видах
             "@typescript-eslint/no-explicit-any": "error",
             // Named exports по умолчанию
             "import/no-default-export": "error",
-            // window._lc удалён при переходе на i18next: строка — t(),
-            // объект/массив — I18n.tree
-            "no-restricted-syntax": ["error", {
-                selector: "MemberExpression[property.name='_lc']",
-                message: "window._lc удалён: строки берите через t() из js/utils/i18n, объекты и массивы — через I18n.tree."
-            }]
+            // JSDoc обязателен для функций/классов/методов
+            "jsdoc/require-jsdoc": ["error", {
+                publicOnly: false,
+                require: {
+                    FunctionDeclaration: true,
+                    MethodDefinition: true,
+                    ClassDeclaration: true,
+                    ArrowFunctionExpression: false,
+                    FunctionExpression: false
+                },
+                contexts: ["TSInterfaceDeclaration", "TSTypeAliasDeclaration"]
+            }],
+            // Разделители-звёздочки в JSDoc (стиль проекта)
+            "jsdoc/require-description": "error",
+            // Запрет пустых @param/@returns
+            "jsdoc/require-param-description": "error",
+            "jsdoc/require-returns-description": "error"
         }
     },
     {
@@ -46,6 +59,15 @@ export default [
         ],
         rules: {
             "import/no-default-export": "off"
+        }
+    },
+    {
+        // Тесты: JSDoc на вспомогательных функциях и фейках не требуется
+        // (имена самодокументируемы); правила описаний для существующих
+        // JSDoc-блоков остаются
+        files: ["tests/**", "**/*.test.ts"],
+        rules: {
+            "jsdoc/require-jsdoc": "off"
         }
     },
     {

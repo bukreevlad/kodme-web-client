@@ -105,7 +105,7 @@ export interface MeetTriggerEvent {
 }
 
 /**
- * Данные трансляции, которые читает форма конференции (ответ `Broadcasts`).
+ * Данные трансляции, которые читает форма конференции (ответ `Video`).
  */
 export interface MeetCastData {
 

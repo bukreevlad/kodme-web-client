@@ -112,6 +112,11 @@ export interface LiveKitRenditionsOptions {
 
 }
 
+/**
+ * ***************************************************************************
+ * Управление качествами (renditions) видеотрека LiveKit.
+ * ***************************************************************************
+ */
 export class LiveKitRenditions extends EventTarget {
 
     /** Публикация видеотрека LiveKit (после `destroy()` — null). */

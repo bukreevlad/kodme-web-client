@@ -157,9 +157,10 @@ export class EmptyState {
      * ***************************************************************************
      */
     get dom() { return this._element; }
+    /** Внешний HTML элемента. */
     get html() { return this._element.outerHTML; }
 
-    // Умное приведение к строке для шаблонных литералов
+    /** Умное приведение к строке для шаблонных литералов. */
     toString() { return this.html; }
 
     /**

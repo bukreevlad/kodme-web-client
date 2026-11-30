@@ -1,22 +1,19 @@
 // Импортируем utils
 import { Logger } from "../../../utils/logs/logger.js";
-import * as StorageUrl from "../../../utils/network/storage_url.js";
 import { toastError } from "../../../utils/ui/toast_error.js";
 import { formatBytes } from "../../../utils/string/format_bytes.js";
-import { FileDownloader } from "../../../utils/network/file_downloader.js";
 import { GestureController } from "../../../utils/gesture_controller.js";
 import { IsMobile } from "../../../utils/helpers/is_mobile.js";
+import { PlatformBridge } from "../../../utils/platform.bridge.js";
 
 // Импортируем components
 import { Buttons } from "../../../components/buttons.js";
-import { ProgressIndicator } from "../../../components/progress.js";
 
 // Импортируем handlers
 import { ContextMenuHandler } from "./handlers/context_menu.js";
 
 // Импортируем типы
 import type { StoreEventName } from "../../../utils/store.js";
-import { getErrorName } from "../../../utils/helpers/error_util.js";
 import type { ChannelSectionItemData, ChannelProfile } from "../types.js";
 import { t } from "../../../utils/i18n/index.js";
 
@@ -47,15 +44,6 @@ export class FileItem {
 
     /** Кнопка скачивания. */
     downloadButton: Buttons | null = null;
-
-    /** Прогресс-бар загрузки (пока идёт скачивание). */
-    progress: ProgressIndicator | null = null;
-
-    /** Загрузчик файла (пока идёт скачивание). */
-    downloader: FileDownloader | null = null;
-
-    /** Идёт ли сейчас скачивание (блокирует повторный запуск). */
-    isDownloadProccess = false;
 
     /**
      * ***************************************************************************
@@ -92,10 +80,12 @@ export class FileItem {
 
     }
 
-    // ***************************************************************************
-    // Шаблон элемента (Private Method)
-    // Используем <template> tag или DOMParser для создания DOM без innerHTML
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * Шаблон элемента (Private Method)
+     * Используем <template> tag или DOMParser для создания DOM без innerHTML.
+     * ***************************************************************************
+     */
     _template(): HTMLElement {
 
         const tpl = new DOMParser().parseFromString(`
@@ -115,9 +105,11 @@ export class FileItem {
 
     }
 
-    // ***************************************************************************
-    // Установка/Перерисовка данных (Private Method)
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * Установка/Перерисовка данных (Private Method).
+     * ***************************************************************************
+     */
     _setup(data: ChannelSectionItemData): void {
 
         try {
@@ -160,19 +152,18 @@ export class FileItem {
 
     }
 
-    // ***************************************************************************
-    // Обработчики (Private Method)
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * Обработчики (Private Method).
+     * ***************************************************************************
+     */
     _actions(): void {
 
-        // Клик по кнопке (Отмена загрузки)
+        // Клик по кнопке — скачивание (жесты строки обработают tap сами)
         this.downloadButton?.dom?.addEventListener("click", (event) => {
-            if (!this.isDownloadProccess) return;
-
             event.stopPropagation();
             event.preventDefault();
-
-            this._abortDownload();
+            void this._initDownload();
         });
 
         // ======================
@@ -190,7 +181,13 @@ export class FileItem {
             },
             tap: {
                 longTapTimeout: 500,
-                onTap: async () => {
+                onTap: async (event) => {
+
+                    // Кнопка скачивания обрабатывает свой click: tap стартовал бы
+                    // второе скачивание вслед за click
+                    const target = event.target instanceof Element ? event.target : null;
+                    if (target?.closest("[action-download]")) return;
+
                     await this._initDownload();
                 },
                 onLongTap: (event) => {
@@ -208,99 +205,39 @@ export class FileItem {
 
     }
 
-    // ***************************************************************************
-    // Логика запуска загрузки
-    // ***************************************************************************
-    async _startDownload(): Promise<void> {
-        this.isDownloadProccess = true;
+    /**
+     * ***************************************************************************
+     * Скачивание файла нативным загрузчиком платформы.
+     * ***************************************************************************
+     */
+    async _initDownload(): Promise<void> {
 
-        try {
+        // Скачивание привязано к документу на сервере: без id URL не построить
+        if (this.data.id === undefined || this.data.id === null) return;
 
-            // Инициализация прогресс-бара
-            this.progress = new ProgressIndicator({ width: "100%" });
-            this.downloadButton?.dom?.appendChild(this.progress.getElement());
-            this.progress.setProcessing();
+        // Нативное скачивание силами платформы (менеджер загрузок)
+        const isStarted = PlatformBridge.downloadFile({
+            document_id: this.data.id,
+            file_token: this.data.token,
+            file_name: this.data.file_name,
+            mime: this.data.mime_type
+        });
 
-            // Иконка "X" для отмены
-            this.downloadButton?.setIcon("X");
-
-            // Создаем загрузчик
-            this.downloader = new FileDownloader({
-                // StorageUrl, а не ручная сборка: `location.hostname` теряет порт,
-                // и на нестандартном порту скачивание не работало
-                url: StorageUrl.forStorage(this.data.id),
-                file_token: this.data.token,
-                file_name: this.data.file_name,
-                callback: (loaded, total, percent) => {
-                    if (this.progress) this.progress.update(percent);
-                }
-            });
-
-            // Ждём завершения загрузки
-            await this.downloader.download();
-
-        } catch (error) {
-
-            // Отмена по кнопке «X» — не ошибка, тост показывать незачем.
-            // Всё остальное показываем пользователю
-            if (getErrorName(error) === "AbortError") return;
-
-            toastError(error, {
+        // Старт не удался — сообщаем пользователю
+        if (!isStarted) {
+            toastError(new Error("Не удалось запустить скачивание"), {
                 context: "[app][channel-profile][file]::download",
                 fallback: t("forms.channel_profile.toasts.download_error")
             });
-
-        } finally {
-            this._cleanupUI();
-            this.isDownloadProccess = false;
-        }
-    }
-
-    // ***************************************************************************
-    // Принудительная остановка
-    // ***************************************************************************
-    _abortDownload(): void {
-        if (this.downloader) this.downloader.destroy();
-        this._cleanupUI();
-    }
-
-    // ***************************************************************************
-    // Очистка UI после загрузки/ошибки/отмены
-    // ***************************************************************************
-    _cleanupUI(): void {
-
-        // Удаляем прогресс
-        if (this.progress) {
-            this.progress.destroy();
-            this.progress = null;
         }
 
-        // Очищаем данные
-        this.downloader = null;
-        this.isDownloadProccess = false;
-
-        // Возвращаем корректную иконку
-        const iconName = this.data.__local_uri__ ? "File" : "ArrowBigDown";
-        this.downloadButton?.setIcon(iconName);
-
     }
 
-    // ***************************************************************************
-    // Инициализация загрузки или открытия
-    // ***************************************************************************
-    async _initDownload(): Promise<void> {
-
-        // Если идет скачивание
-        if (this.isDownloadProccess) return;
-
-        // Начинаем процесс загрузки
-        await this._startDownload();
-
-    }
-
-    // ***************************************************************************
-    // ПУБЛИЧНЫЙ МЕТОД: Обновление элемента
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * ПУБЛИЧНЫЙ МЕТОД: Обновление элемента.
+     * ***************************************************************************
+     */
     update(data: ChannelSectionItemData): void {
 
         // Передаем новые данные в _setup, чтобы перерисовать DOM
@@ -308,9 +245,11 @@ export class FileItem {
 
     }
 
-    // ***************************************************************************
-    // Подписка на точечное событие обновления (Private Method)
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * Подписка на точечное событие обновления (Private Method).
+     * ***************************************************************************
+     */
     _subscribeToUpdates(): void {
 
         try {
@@ -333,9 +272,11 @@ export class FileItem {
 
     }
 
-    // ***************************************************************************
-    // Геттер для удобного получения data
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * Геттер для удобного получения data.
+     * ***************************************************************************
+     */
     getData(): ChannelSectionItemData {
         return this.data;
     }

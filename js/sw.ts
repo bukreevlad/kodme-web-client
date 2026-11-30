@@ -28,9 +28,11 @@ const mediaCacheIndex = new Map<string, Set<string>>();
 // Идущие догрузки в кеш: "имя кеша::ключ" — защита от параллельных загрузок
 const warmingMediaKeys = new Set<string>();
 
-// ***************************************************************************
-// Типы глобалов и событий Service Worker (дополняют lib.webworker)
-// ***************************************************************************
+/**
+ * ***************************************************************************
+ * Типы глобалов и событий Service Worker (дополняют lib.webworker).
+ * ***************************************************************************
+ */
 interface WorkerGlobalScope {
 
     /** Регистрация текущего Service Worker. */
@@ -78,6 +80,7 @@ interface NotificationAction {
 
 }
 
+/** Дополнительные поля расширенного NotificationOptions Service Worker. */
 interface NotificationOptions {
 
     /** Кнопки (действия) уведомления. */
@@ -97,6 +100,7 @@ interface NotificationOptions {
 
 }
 
+/** Поля события notificationclick/-reply (inline-reply). */
 interface NotificationEvent {
 
     /** Текст ответа на уведомление (inline-reply). */
@@ -414,6 +418,23 @@ self.addEventListener("message", (event: MessageEvent) => {
 // ***************************************************************************
 // Обработка запросов (Fetch)
 // ***************************************************************************
+/**
+ * ***************************************************************************
+ * respondWith с гарантированным catch: падение любого промиса обработчика
+ * не должно превращаться в нативную ошибку «ServiceWorker перехватил запрос
+ * и столкнулся с неожиданной ошибкой» — клиент получает осмысленный 502,
+ * а причина пишется в консоль SW для диагностики.
+ * @param event - Событие fetch.
+ * @param handler - Промис ответа обработчика.
+ * ***************************************************************************
+ */
+function respondSafely(event: FetchEvent, handler: Promise<Response>): void {
+    event.respondWith(handler.catch((error: unknown) => {
+        console.error("[sw]: ❌ Ошибка обработчика fetch:", String(error));
+        return new Response(null, { status: 502 });
+    }));
+}
+
 self.addEventListener("fetch", (event: FetchEvent) => {
     const { request } = event;
     const url = new URL(request.url);
@@ -447,12 +468,12 @@ self.addEventListener("fetch", (event: FetchEvent) => {
             }
 
             // Попадание (или холодный старт SW) — обслуживаем сами
-            event.respondWith(serveMediaFromCache(event, cacheName, cacheKey, mediaFetchUrl(url)));
+            respondSafely(event, serveMediaFromCache(event, cacheName, cacheKey, mediaFetchUrl(url)));
             return;
         }
 
         console.debug(`[sw]: 🔍 Перехват медиа: ${url.pathname} (тип: ${cacheType})`);
-        event.respondWith(handleMediaFetch(event, cacheType));
+        respondSafely(event, handleMediaFetch(event, cacheType));
         return;
     }
 
@@ -460,7 +481,7 @@ self.addEventListener("fetch", (event: FetchEvent) => {
     if (url.pathname.startsWith("/api/")) return;
 
     // Статика приложения
-    event.respondWith(handleAppFetch(event));
+    respondSafely(event, handleAppFetch(event));
 });
 
 // ***************************************************************************
@@ -617,7 +638,17 @@ async function rememberCachedMedia(cacheName: string, cacheKey: string): Promise
  * ***************************************************************************
  */
 async function warmUpMedia(cacheName: string, cacheKey: string, fetchUrl: URL): Promise<void> {
-    const index = await buildMediaIndex(cacheName);
+
+    // Чтение индекса кеша — под catch: иначе ошибка Cache API уходила
+    // в waitUntil как reject и роняла обработчик целиком
+    let index: Set<string>;
+    try {
+        index = await buildMediaIndex(cacheName);
+    } catch (error) {
+        console.error("[sw]: ❌ Ошибка чтения индекса кеша:", error);
+        return;
+    }
+
     if (index.has(cacheKey)) return;
 
     const inflightKey = `${cacheName}::${cacheKey}`;
@@ -662,18 +693,24 @@ async function warmUpMedia(cacheName: string, cacheKey: string, fetchUrl: URL): 
  * ***************************************************************************
  */
 async function serveMediaFromCache(event: FetchEvent, cacheName: string, cacheKey: string, fetchUrl: URL): Promise<Response> {
-    const index = await buildMediaIndex(cacheName);
-    const cache = await caches.open(cacheName);
+    try {
+        const index = await buildMediaIndex(cacheName);
+        const cache = await caches.open(cacheName);
 
-    if (index.has(cacheKey)) {
-        const cached = await cache.match(cacheKey);
-        if (cached) return cached;
+        if (index.has(cacheKey)) {
+            const cached = await cache.match(cacheKey);
+            if (cached) return cached;
 
-        // Кеш чистили из настроек — индекс устарел
-        index.delete(cacheKey);
+            // Кеш чистили из настроек — индекс устарел
+            index.delete(cacheKey);
+        }
+
+        event.waitUntil(warmUpMedia(cacheName, cacheKey, fetchUrl));
+    } catch (error) {
+        // Ошибка Cache API не должна ронять запрос — идём в сеть напрямую
+        console.error("[sw]: ❌ Ошибка обслуживания из кеша:", error);
     }
 
-    event.waitUntil(warmUpMedia(cacheName, cacheKey, fetchUrl));
     return fetch(event.request).catch(() => new Response(null, { status: 502 }));
 }
 
@@ -700,14 +737,14 @@ async function handleMediaFetch(event: FetchEvent, type: string): Promise<Respon
 
     const cacheName = mediaCacheName(type, url.searchParams.get("session_id") || "common");
     const cacheKey = mediaCacheKey(url);
-    const cache = await caches.open(cacheName);
-
-    const cachedResponse = await cache.match(cacheKey);
-    if (cachedResponse) {
-        return cachedResponse;
-    }
 
     try {
+        const cache = await caches.open(cacheName);
+        const cachedResponse = await cache.match(cacheKey);
+        if (cachedResponse) {
+            return cachedResponse;
+        }
+
         const networkResponse = await fetch(mediaFetchUrl(url).toString(), {
             method: "GET",
             mode: "cors",
@@ -728,7 +765,7 @@ async function handleMediaFetch(event: FetchEvent, type: string): Promise<Respon
         return networkResponse;
 
     } catch (error) {
-        console.error("[sw]: ❌ Ошибка Fetch:", error);
+        console.error("[sw]: ❌ Ошибка Fetch:", url.pathname, error);
         // Фолбэк при ошибке сети
         return fetch(request).catch(() => new Response("Network error", { status: 408 }));
     }

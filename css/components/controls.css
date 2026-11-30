@@ -196,3 +196,40 @@ textarea:autofill {
     color: var(--text-muted);
     user-select: none;
 }
+
+/* --------------------------------------------------------------- */
+/* Живой эквалайзер играющего трека на обложке (музыка и аудиовложения
+   сообщений): 5 полосок, класс .paused замирает вместе с треком */
+/* --------------------------------------------------------------- */
+
+[data-eq] {
+    span {
+        width: 3px;
+        border-radius: 9999px;
+        background: var(--color-white);
+        transform-origin: bottom;
+        animation: cdm-eq .8s ease-in-out infinite alternate;
+
+        &:nth-child(1) { height: 6px; animation-delay: 0ms; }
+        &:nth-child(2) { height: 10px; animation-delay: -240ms; }
+        &:nth-child(3) { height: 7px; animation-delay: -480ms; }
+        &:nth-child(4) { height: 11px; animation-delay: -160ms; }
+        &:nth-child(5) { height: 8px; animation-delay: -400ms; }
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
+    }
+
+    &.paused {
+        span {
+            animation-play-state: paused;
+        }
+    }
+}
+
+/* Пульс полосок эквалайзера */
+@keyframes cdm-eq {
+    from { transform: scaleY(.35); }
+    to { transform: scaleY(1); }
+}

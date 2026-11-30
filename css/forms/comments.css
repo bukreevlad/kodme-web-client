@@ -87,6 +87,30 @@
         justify-content: flex-end;
     }
 
+    /* Фото и видео без подписи заполняют пузырь до краёв (класс media-only
+       ставит comment_attaches). Парная копия блока — в css/forms/messages.css
+       и css/forms/secret-chat.css, правь все три!; цепочка .block/.presentation
+       обязательна — та же, что у video-note/only-emoji против «своих» */
+    .comment-item.media-only >.block >.presentation .wrap-content >.wrap {
+        padding: 0;
+        gap: 0;
+
+        /* Отступ только вокруг имени (и блока ответа): медиа заполняет
+           пузырь до краёв */
+        > [data-reply-block]:not(:empty),
+        > [data-title] {
+            margin: calc(var(--spacing) * 2);
+        }
+
+        > [data-text] {
+            display: none;
+        }
+
+        > attaches > [data-media] > .item {
+            border-radius: 0;
+        }
+    }
+
     /* ================================== */
     /* Хром вложений (дословная пара секции attach'ей из css/forms/messages.css — правь оба!) */
     /* ================================== */

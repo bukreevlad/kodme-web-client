@@ -10,6 +10,7 @@ import { Logger } from "./utils/logs/logger.js";
 import { PlatformBridge } from "./utils/platform.bridge.js";
 import { ElectronNotifications } from "./utils/electron_notifications.js";
 import { AudioPlayerManager } from "./utils/audio/audio_player.js";
+import { SleepTimer } from "./utils/audio/sleep_timer.js";
 import { Navigation } from "./utils/navigation.js";
 import { initNotificationRouter } from "./router/routes.js";
 
@@ -70,6 +71,9 @@ window.addEventListener("load", async () => {
 
     // Записываем глобальный проигрыватель
     window.audioPlayer = new AudioPlayerManager();
+
+    // Таймер сна: довооружение по настройкам сессии
+    SleepTimer.restore();
 
     // ==================================
 

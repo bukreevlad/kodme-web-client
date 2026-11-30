@@ -31,7 +31,7 @@ interface UserActivity {
     timeoutId: ReturnType<typeof setTimeout>;
 }
 
-// Класс
+/** Класс. */
 export class ActivityStatusManager {
 
     // Хранилище активностей по каналам

@@ -36,7 +36,10 @@ export class DurationFormatter {
     readonly durationMs: number;
 
     /**
+     * ***************************************************************************
+     * Создаёт форматтер длительности.
      * @param durationMs - Продолжительность времени в миллисекундах.
+     * ***************************************************************************
      */
     constructor(durationMs: number) {
         if (typeof durationMs !== "number" || durationMs < 0) {

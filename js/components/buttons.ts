@@ -84,7 +84,7 @@ interface ResolvedButtonsOptions {
     attributes: ButtonAttribute[];
 }
 
-// Класс
+/** Класс. */
 export class Buttons {
 
     // Декларативная карта стилей в духе Tailwind v4 (базовые утилиты).
@@ -333,10 +333,12 @@ export class Buttons {
      * ***************************************************************************
      */
     get dom() { return this._element; }
+    /** Внешний HTML элемента. */
     get html() { return this._element.outerHTML; }
+    /** Флаг загрузки (спиннер) кнопки. */
     get loading() { return this._loading; }
 
-    // Умное приведение к строке для шаблонных литералов `${Buttons...}`
+    /** Умное приведение к строке для шаблонных литералов `${Buttons...}`. */
     toString() { return this.html; }
 
     /**

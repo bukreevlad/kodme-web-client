@@ -129,11 +129,11 @@ pre code.hljs {
 
 /* Компактный вариант */
 pre.compact {
-    margin: var(--spacing-2) 0;
+    margin: calc(var(--spacing) * 2) 0;
 }
 
 pre.compact code.hljs {
-    padding: var(--spacing-3);
+    padding: calc(var(--spacing) * 3);
 }
 
 /* Без границ */
@@ -149,15 +149,15 @@ pre.with-line-numbers {
 
 pre.with-line-numbers code {
     position: relative;
-    padding-left: var(--spacing-12);
+    padding-left: calc(var(--spacing) * 12);
 }
 
 pre.with-line-numbers code .line:before {
     counter-increment: line;
     content: counter(line);
     position: absolute;
-    left: calc(var(--spacing-12) * -1);
-    width: var(--spacing-9);
+    left: calc(var(--spacing) * -12);
+    width: calc(var(--spacing) * 9);
     text-align: right;
     color: var(--color-comment);
     opacity: 0.6;
@@ -177,7 +177,7 @@ pre [action-copy] {
     color: var(--color-zinc-200);
     border: 1px solid var(--color-zinc-700);
     border-radius: var(--radius-md);
-    padding: var(--spacing-1) var(--spacing-2);
+    padding: var(--spacing) calc(var(--spacing) * 2);
     transition: all 0.2s ease;
 }
 

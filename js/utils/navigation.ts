@@ -16,7 +16,7 @@ interface NavigationState {
     } | null;
 }
 
-// Модуль: Navigation
+/** Модуль: Navigation. */
 export class Navigation {
 
     // Массив истории

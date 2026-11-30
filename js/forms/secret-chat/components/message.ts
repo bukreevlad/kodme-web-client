@@ -126,8 +126,8 @@ export class SecretChatMessageItem {
                         <div class="wrap-content flex flex-col max-w-[85%]">
                             <div class="wrap flex flex-col w-full max-w-full p-2 gap-2 overflow-hidden rounded-xl shadow-xs">
                                 <reply class="empty:hidden"></reply>
-                                <attaches class="relative flex flex-col empty:hidden gap-0">
-                                    <div data-media class="relative grid gap-1 empty:hidden"></div>
+                                <attaches class="relative flex flex-col empty:hidden gap-1">
+                                    <div data-media class="relative grid gap-px empty:hidden"></div>
                                     <div data-documents class="flex flex-col empty:hidden"></div>
                                     <div data-audios class="relative flex flex-col empty:hidden gap-0"></div>
                                 </attaches>
@@ -256,7 +256,7 @@ export class SecretChatMessageItem {
             }
 
             // Есть вложение без текста — статус уходит в attaches (фаза вложений)
-            if (data.file_id && !data.text) {
+            if (data.file_id && !data.text?.trim()) {
                 this.attaches.appendChild(this.status);
             }
 

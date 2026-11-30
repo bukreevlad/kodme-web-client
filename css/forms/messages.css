@@ -22,6 +22,36 @@
                     animation-iteration-count: 2;
                 }
 
+                /* Фото и видео без подписи заполняют пузырь до краёв (класс
+                   media-only ставит message_attaches). Парная копия блока —
+                   в css/forms/comments.css и css/forms/secret-chat.css,
+                   правь все три! */
+                &.media-only > .block > .presentation > .wrap-content > .wrap {
+                    padding: 0;
+                    gap: 0;
+
+                    /* Отступ только вокруг имени (и блоков ответа/пересылки):
+                       медиа заполняет пузырь до краёв */
+                    > forward:not(:empty),
+                    > reply:not(:empty),
+                    > [data-title]:not(.hidden),
+                    > comments:not(:hidden) {
+                        margin: calc(var(--spacing) * 2);
+                    }
+
+                    > .text-wrap {
+                        display: none;
+                    }
+
+                    > attaches > [data-media] > .item {
+                        border-radius: 0;
+                    }
+
+                    > attaches > [data-status] {
+                        opacity: 1;
+                    }
+                }
+
                 /* Если есть имя - то у текста отступ сверху 0 */
 
                 /* Медиа-сообщение (image/video): пузырь занимает всю доступную
@@ -60,7 +90,7 @@
                                         bottom: .2rem;
                                         right: .2rem;
                                         background-color: color-mix(in srgb, var(--color-black) 50%, transparent);
-                                        padding: var(--spacing-1);
+                                        padding: var(--spacing);
                                         border-radius: var(--radius-xl);
                                     }
                                 }
@@ -90,7 +120,7 @@
                                             bottom: .2rem;
                                             right: .2rem;
                                             background-color: color-mix(in srgb, var(--color-black) 50%, transparent);
-                                            padding: var(--spacing-1);
+                                            padding: var(--spacing);
                                             border-radius: var(--radius-xl);
 
                                             * {
@@ -122,7 +152,7 @@
                                         bottom: .2rem;
                                         right: .2rem;
                                         background-color: color-mix(in srgb, var(--color-black) 50%, transparent);
-                                        padding: var(--spacing-1);
+                                        padding: var(--spacing);
                                         border-radius: var(--radius-xl);
                                     }
                                 }

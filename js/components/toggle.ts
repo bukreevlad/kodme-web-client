@@ -95,6 +95,11 @@ interface ToggleTypeConfig {
     extra: string;
 }
 
+/**
+ * ***************************************************************************
+ * Переключатель: чекбокс, радиокнопка или switch поверх скрытого input.
+ * ***************************************************************************
+ */
 export class Toggle {
 
     // 1. Делаем контейнер relative, чтобы инпут мог растянуться внутри него
@@ -149,7 +154,10 @@ export class Toggle {
     private _inputElement: HTMLInputElement;
 
     /**
-     * @param {ToggleOptions} options - Настройки переключателя
+     * ***************************************************************************
+     * Создаёт переключатель по настройкам.
+     * @param {ToggleOptions} options - Настройки переключателя.
+     * ***************************************************************************
      */
     constructor({
         name,
@@ -376,10 +384,12 @@ export class Toggle {
      * ***************************************************************************
      */
     get dom() { return this._element; }
+    /** Внешний HTML элемента. */
     get html() { return this._element.outerHTML; }
+    /** Состояние переключателя. */
     get checked() { return this._inputElement.checked; }
 
-    // Позволяет динамически менять состояние из JS кода и синхронизировать HTML-атрибуты
+    /** Позволяет динамически менять состояние из JS кода и синхронизировать HTML-атрибуты. */
     set checked(value) {
         const isChecked = Boolean(value);
         this._inputElement.checked = isChecked;
@@ -390,7 +400,7 @@ export class Toggle {
         }
     }
 
-    // Умное приведение к строке для шаблонных литералов `${Toggle...}`
+    /** Умное приведение к строке для шаблонных литералов `${Toggle...}`. */
     toString() { return this.html; }
 
     /**
@@ -465,16 +475,16 @@ export class Toggle {
      * ***************************************************************************
      */
 
-    // Базовый метод создания общего экземпляра
+    /** Базовый метод создания общего экземпляра. */
     static create(options?: ToggleOptions) { return new Toggle(options); }
 
-    // Быстрое создание переключателя типа Switch
+    /** Быстрое создание переключателя типа Switch. */
     static switch(options: ToggleOptions = {}) { return new Toggle({ ...options, type: "switch" }); }
 
-    // Быстрое создание обычного Чекбокса
+    /** Быстрое создание обычного Чекбокса. */
     static checkbox(options: ToggleOptions = {}) { return new Toggle({ ...options, type: "checkbox" }); }
 
-    // Быстрое создание Радиокнопки
+    /** Быстрое создание Радиокнопки. */
     static radio(options: ToggleOptions = {}) { return new Toggle({ ...options, type: "radio" }); }
 
     /**

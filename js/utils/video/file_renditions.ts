@@ -92,8 +92,11 @@ export interface FileRenditionsOptions {
     /** Список рендераций `[{ label, width, url }]` из metadata.renditions. */
     renditions?: FileRenditionOption[];
 
-    /** URL оригинала (играется по умолчанию). */
+    /** URL оригинала (пункт меню качества и фолбэк, если рендерингов нет). */
     originalUrl?: string | null;
+
+    /** Индекс стартового пункта (рендеринг по умолчанию); без него — оригинал. */
+    initialIndex?: number | null;
 
 }
 
@@ -120,6 +123,11 @@ interface SavedVideoState {
 
 }
 
+/**
+ * ***************************************************************************
+ * Управление качествами (renditions) локального видеофайла.
+ * ***************************************************************************
+ */
 export class FileRenditions extends EventTarget {
 
     /** Ссылка на видеоэлемент. */
@@ -179,8 +187,13 @@ export class FileRenditions extends EventTarget {
             url: this.originalUrl
         });
 
-        // Текущий индекс
-        this._selectedIndex = this._options.length - 1;
+        // Текущий индекс: переданный стартовый (рендеринг), иначе —
+        // последний пункт («Оригинал»), как раньше
+        const lastIndex = this._options.length - 1;
+        const initial = e.initialIndex;
+        this._selectedIndex = typeof initial === "number" && initial >= 0 && initial <= lastIndex
+            ? initial
+            : lastIndex;
 
         // Обработчик возврата состояния после смены src
         this._onLoadedMetadata = this._onLoadedMetadata.bind(this);

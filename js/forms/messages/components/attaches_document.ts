@@ -2,15 +2,11 @@
 import { Logger } from "../../../utils/logs/logger.js";
 import { formatBytes } from "../../../utils/string/format_bytes.js";
 import { IsMobile } from "../../../utils/helpers/is_mobile.js";
-import { FileDownloader } from "../../../utils/network/file_downloader.js";
-import { CacheManager } from "../../../utils/cache_manager.js";
-import * as StorageUrl from "../../../utils/network/storage_url.js";
 import { GestureController } from "../../../utils/gesture_controller.js";
-import { getErrorName } from "../../../utils/helpers/error_util.js";
+import { PlatformBridge } from "../../../utils/platform.bridge.js";
 
 // Импортируем components
 import { Buttons } from "../../../components/buttons.js";
-import { ProgressIndicator } from "../../../components/progress.js";
 
 // Импортируем handlers
 import { documentContextMenuHandler } from "./handlers/document_context_menu.js";
@@ -21,24 +17,25 @@ import type { AttachmentData } from "./types.js";
 /**
  * ***************************************************************************
  * createDocumentItem - строка документа: имя, размер, кнопка скачивания
- * с прогрессом (и отменой по повторному клику) и контекстное меню.
+ * и контекстное меню.
  *
+ * Скачивание — нативное, силами платформы (см. PlatformBridge.downloadFile):
+ * загрузкой и её отменой управляет менеджер загрузок.
  * @param data - Данные вложения (id, file_name, size и т.д.).
  * @returns DOM-элемент вложения.
  * ***************************************************************************
  */
 export function createDocumentItem(data: AttachmentData): HTMLElement {
 
-    // Состояние загрузки документа
+    // Актуальные данные вложения: __update__ может подменить объект
     let current = data;
-    let downloader: FileDownloader | null = null;
-    let progress: ProgressIndicator | null = null;
-    let isDownloadProccess = false;
     let downloadButton: Buttons | null = null;
 
-    // **************************************************************************
-    // Шаблон элемента
-    // **************************************************************************
+    /**
+     * ***************************************************************************
+     * Шаблон элемента.
+     * ***************************************************************************
+     */
     function template(): HTMLElement {
         const element = new DOMParser().parseFromString(`
             <div class="item document relative flex flex-row items-center w-full gap-2 p-1 rounded-lg hover:bg-[var(--second-bg)] active:bg-[var(--second-bg)] cursor-pointer">
@@ -56,9 +53,11 @@ export function createDocumentItem(data: AttachmentData): HTMLElement {
         return element;
     }
 
-    // **************************************************************************
-    // Установка/Перерисовка данных
-    // **************************************************************************
+    /**
+     * ***************************************************************************
+     * Установка/Перерисовка данных.
+     * ***************************************************************************
+     */
     function setup(data: AttachmentData): void {
 
         try {
@@ -77,7 +76,7 @@ export function createDocumentItem(data: AttachmentData): HTMLElement {
 
             // Устанавливаем кнопку управления
             downloadButton = Buttons.circle({
-                attributes: ["action-download", "data-progress-wrap"],
+                attributes: ["action-download"],
                 classes: ["relative"],
                 icon: "ArrowBigDown",
                 intent: "primary"
@@ -101,21 +100,18 @@ export function createDocumentItem(data: AttachmentData): HTMLElement {
 
     }
 
-    // **************************************************************************
-    // Обработчики
-    // **************************************************************************
+    /**
+     * ***************************************************************************
+     * Обработчики.
+     * ***************************************************************************
+     */
     function actions(): void {
 
-        // Клик по кнопке: запуск или отмена загрузки
+        // Клик по кнопке — скачивание
         downloadButton?.dom?.addEventListener("click", async (event) => {
             event.stopPropagation();
             event.preventDefault();
-
-            if (isDownloadProccess) {
-                abortDownload();
-            } else {
-                await initDownload();
-            }
+            await initDownload();
         });
 
         // ======================
@@ -135,7 +131,7 @@ export function createDocumentItem(data: AttachmentData): HTMLElement {
                 onTap: async (event) => {
 
                     // Кнопка скачивания обрабатывает свой click: tap стартовал бы
-                    // загрузку, а идущий следом click сразу отменил бы её
+                    // второе скачивание вслед за click
                     const target = event.target instanceof Element ? event.target : null;
                     if (target?.closest("[action-download]")) return;
 
@@ -156,94 +152,22 @@ export function createDocumentItem(data: AttachmentData): HTMLElement {
 
     }
 
-    // **************************************************************************
-    // Логика запуска загрузки
-    // **************************************************************************
-    async function startDownload(): Promise<void> {
+    /**
+     * ***************************************************************************
+     * Скачивание документа нативным загрузчиком платформы.
+     * ***************************************************************************
+     */
+    async function initDownload(): Promise<void> {
 
         // Скачивание привязано к документу на сервере: без id URL не построить
         if (current.id === undefined || current.id === null) return;
 
-        isDownloadProccess = true;
-
-        try {
-
-            // Инициализация прогресс-бара
-            progress = new ProgressIndicator({ width: "100%" });
-            downloadButton?.dom?.appendChild(progress.getElement());
-            progress.setProcessing();
-
-            // Иконка "X" для отмены
-            downloadButton?.setIcon("X");
-
-            // Создаем загрузчик: ссылка с cache_type — файл кешируется в SW
-            downloader = new FileDownloader({
-                url: current.token
-                    ? CacheManager.getMediaSrc({
-                        url: StorageUrl.forStorage(current.id),
-                        file_token: current.token,
-                        type: "file"
-                    })
-                    : StorageUrl.forStorage(current.id),
-                file_token: current.token,
-                file_name: current.file_name,
-                callback: (loaded, total, percent) => {
-                    if (progress) progress.update(percent);
-                }
-            });
-
-            // Ждём завершения загрузки
-            await downloader.download();
-
-        } catch (error) {
-            if (getErrorName(error) !== "AbortError") {
-                Logger.error("Download Error:", error);
-            }
-        } finally {
-            cleanupUI();
-            isDownloadProccess = false;
-        }
-    }
-
-    // **************************************************************************
-    // Принудительная остановка
-    // **************************************************************************
-    function abortDownload(): void {
-        if (downloader) downloader.destroy();
-        cleanupUI();
-    }
-
-    // **************************************************************************
-    // Очистка UI после загрузки/ошибки/отмены
-    // **************************************************************************
-    function cleanupUI(): void {
-
-        // Удаляем прогресс
-        if (progress) {
-            progress.destroy();
-            progress = null;
-        }
-
-        // Очищаем данные
-        downloader = null;
-        isDownloadProccess = false;
-
-        // Возвращаем корректную иконку
-        const iconName = current.__local_uri__ ? "File" : "ArrowBigDown";
-        downloadButton?.setIcon(iconName);
-
-    }
-
-    // **************************************************************************
-    // Инициализация загрузки или открытия
-    // **************************************************************************
-    async function initDownload(): Promise<void> {
-
-        // Если идет скачивание
-        if (isDownloadProccess) return;
-
-        // Начинаем процесс загрузки
-        await startDownload();
+        PlatformBridge.downloadFile({
+            document_id: current.id,
+            file_token: current.token,
+            file_name: current.file_name || current.name,
+            mime: current.mime_type
+        });
 
     }
 

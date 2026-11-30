@@ -92,6 +92,7 @@ interface VideojsPlayerElement extends HTMLElement {
 
 }
 
+/** Расширение карты тегов для <video-player> Video.js. */
 interface HTMLElementTagNameMap {
 
     /** Корневой <video-player> (регистрируется субпутём @videojs/html/video/player). */
@@ -99,6 +100,7 @@ interface HTMLElementTagNameMap {
 
 }
 
+/** Расширение HTMLMediaElement: список renditions. */
 interface HTMLMediaElement {
 
     /**

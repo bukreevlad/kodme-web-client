@@ -201,6 +201,11 @@ export interface MediaProgressItem {
  */
 export type ProcessMediaMetadata = MediaMetadata & Required<Pick<MediaMetadata, "original" | "thumbnails" | "renditions">>;
 
+/**
+ * ***************************************************************************
+ * Результат обработки медиа: метадата, файлы для загрузки, прогресс.
+ * ***************************************************************************
+ */
 export interface ProcessMediaResult {
     /** Метадата (контракт v2) — идёт в БД. */
     metadata: ProcessMediaMetadata;

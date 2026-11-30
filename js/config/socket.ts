@@ -330,9 +330,11 @@ export class Socket {
         Logger.debug("[app][ws]: Клиент инициализирован");
     }
 
-    // ***************************************************************************
-    // Проверка состояния
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * Проверка состояния.
+     * ***************************************************************************
+     */
     _isReady(): boolean {
         return this.ws !== null && this.ws.readyState === WebSocket.OPEN && this.isConnected;
     }
@@ -370,6 +372,7 @@ export class Socket {
         return this;
     }
 
+    /** Сброс таймаута ACK к значению по умолчанию. */
     _resetTimeout(): void {
         this.currentTimeout = this.options.defaultAckTimeout;
     }
@@ -449,6 +452,7 @@ export class Socket {
         }
     }
 
+    /** Генерация уникального идентификатора callback-а события. */
     _generateCallbackId(): string {
         return `cb::${Date.now()}::${Math.random().toString(36).substring(2, 11)}`;
     }
@@ -590,7 +594,7 @@ export class Socket {
         this.options.accessToken = token;
     }
 
-    // Принудительное уничтожение текущего сокета без побочных эффектов
+    /** Принудительное уничтожение текущего сокета без побочных эффектов. */
     _destroySocket(): void {
         if (this.ws) {
             const ws = this.ws;
@@ -625,6 +629,7 @@ export class Socket {
         this._emitInternal("disconnected", { code, reason });
     }
 
+    /** Очистка ресурсов сокета: таймеры и зависшие callback-и. */
     _cleanup(): void {
         if (this.connectionTimeout) clearTimeout(this.connectionTimeout);
         this.connectionTimeout = null;
@@ -679,10 +684,12 @@ export class Socket {
         });
     }
 
+    /** Обработчик ошибки WebSocket. */
     _onError(error: Event): void {
         this._handleError(error, "WebSocket Error");
     }
 
+    /** Обработчик закрытия WebSocket. */
     _onCloseHandler(event: CloseEvent): void {
         // Игнорируем события от устаревших сокетов.
         // (event.target есть в браузерах; если его нет — не блокируем обработку)
@@ -707,6 +714,7 @@ export class Socket {
         }
     }
 
+    /** Обработчик входящего сообщения WebSocket. */
     _onMessageHandler(event: MessageEvent): void {
         // Любое сообщение от сервера — признак того, что соединение живо
         this._heartbeatMisses = 0;
@@ -774,6 +782,7 @@ export class Socket {
         }
     }
 
+    /** Обработка серверной ошибки (тип "error" входящего сообщения). */
     _handleServerError(message: WsErrorMessage): void {
         this._emitInternal("error", message.error);
     }
@@ -798,9 +807,11 @@ export class Socket {
         this.ws!.send(JSON.stringify(message));
     }
 
-    // ***************************************************************************
-    // Логика переподключения
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * Логика переподключения.
+     * ***************************************************************************
+     */
     _cancelReconnect(): void {
         if (this._reconnectTimer) {
             clearTimeout(this._reconnectTimer);
@@ -808,6 +819,7 @@ export class Socket {
         }
     }
 
+    /** Попытка переподключения с задержкой и ограничением числа попыток. */
     _attemptReconnect(): void {
         // Если процесс уже запущен - игнорируем новые вызовы
         if (this._isReconnecting) return;
@@ -853,9 +865,11 @@ export class Socket {
         }, delay);
     }
 
-    // ***************************************************************************
-    // Сердцебиение (heartbeat)
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * Сердцебиение (heartbeat).
+     * ***************************************************************************
+     */
     _startHeartbeat(): void {
         this._stopHeartbeat();
         if (!this.options.heartbeatEnabled) return;
@@ -864,6 +878,7 @@ export class Socket {
         this._heartbeatTimer = setInterval(() => this._sendHeartbeat(), interval);
     }
 
+    /** Остановка heartbeat-таймера. */
     _stopHeartbeat(): void {
         if (this._heartbeatTimer) {
             clearInterval(this._heartbeatTimer);
@@ -871,6 +886,7 @@ export class Socket {
         }
     }
 
+    /** Отправка heartbeat-пакета для поддержания соединения. */
     async _sendHeartbeat(): Promise<void> {
         if (!this._isReady() || !this.options.heartbeatEnabled) return;
 
@@ -888,9 +904,11 @@ export class Socket {
         }
     }
 
-    // Пинг без пользовательских колбэков:
-    // возвращает true при ЛЮБОМ ответе сервера (включая ответ с ошибкой — сервер жив),
-    // false — если ответа не дождались или сокет уже закрыт.
+    /**
+     * Пинг без пользовательских колбэков:
+     * возвращает true при ЛЮБОМ ответе сервера (включая ответ с ошибкой — сервер жив),
+     * false — если ответа не дождались или сокет уже закрыт.
+     */
     _ping(timeoutMs: number): Promise<boolean> {
         return new Promise<boolean>((resolve) => {
             const ws = this.ws;
@@ -944,6 +962,7 @@ export class Socket {
         });
     }
 
+    /** Принудительное переподключение: закрытие сокета и новая попытка. */
     _forceReconnect(): void {
         if (!this.options.autoReconnect) return;
 

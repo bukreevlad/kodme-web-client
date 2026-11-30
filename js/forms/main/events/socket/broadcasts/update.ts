@@ -7,7 +7,7 @@ import { Logger } from "../../../../../utils/logs/logger.js";
 import { AsyncQueue } from "../../../../../utils/helpers/async_queue.js";
 
 // Импортируем forms
-import { Broadcasts } from "../../../../broadcasts/index.js";
+import { Video } from "../../../../video/index.js";
 import { BroadcastPlay } from "../../../../broadcast-play/index.js";
 
 // Импортируем типы
@@ -60,23 +60,25 @@ export function subscribeBroadcastUpdate(): void {
                 // Нагрузка сокета типизирована как unknown: мержим только известную структуру
                 if (!isBroadcastUpdatePayload(data)) return;
 
-                // Обновляем данне трансляции в списке
-                const broadcastsForm = FormsRegistry.getOwner<Broadcasts>("broadcasts");
-                if (broadcastsForm) {
+                // Обновляем данные трансляции во всех открытых формах
+                // «Видео»: раздел и страницы авторов (префикс "video:" —
+                // только они; "video-settings:*" и прочие не затрагиваются)
+                const videoForms = [
+                    FormsRegistry.getOwner<Video>("video"),
+                    ...FormsRegistry.getOwners<Video>("video:")
+                ].filter((form): form is Video => Boolean(form));
+
+                for (const videoForm of videoForms) {
 
                     // Получаем Store и стрим
-                    const store = broadcastsForm?.store;
-                    if (store) {
-                        const cast = store.get(data.id);
+                    const store = videoForm.store;
+                    if (!store) continue;
 
-                        // Обновляем
-                        if (cast) {
-                            const updateCast = {
-                                ...cast,
-                                ...data
-                            };
-                            store.update(data.id, updateCast);
-                        }
+                    const cast = store.get(data.id);
+
+                    // Обновляем
+                    if (cast) {
+                        store.update(data.id, { ...cast, ...data });
                     }
 
                 }

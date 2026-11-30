@@ -172,8 +172,8 @@ export class MessageItem {
                                     <span data-display-name class="text-secondary text-sm"></span>
                                     <span data-display-type class="text-muted text-sm"></span>
                                 </div>
-                                <attaches class="relative flex flex-col empty:hidden gap-0">
-                                    <div data-media class="relative grid gap-1 empty:hidden"></div>
+                                <attaches class="relative flex flex-col empty:hidden gap-1">
+                                    <div data-media class="relative grid gap-px empty:hidden"></div>
                                     <div data-documents class="flex flex-col empty:hidden"></div>
                                     <div data-audios class="relative flex flex-col empty:hidden gap-0"></div>
                                 </attaches>
@@ -452,7 +452,7 @@ export class MessageItem {
             // Проверяем через нормализатор: у temp/pending сообщений attachments —
             // объект-мап, и `.length` у него undefined, из-за чего статус
             // оставался в пустом text-wrap.
-            if (Attachments.isNotEmpty(this.data?.attachments) && !data.text) {
+            if (Attachments.isNotEmpty(this.data?.attachments) && !data.text?.trim()) {
                 this.attaches.appendChild(this.status);
             }
 

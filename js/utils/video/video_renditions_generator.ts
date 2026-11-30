@@ -99,6 +99,13 @@ const PRESETS: RenditionPreset[] = [
     }
 ];
 
+/**
+ * ***************************************************************************
+ * Генерация качеств (renditions) видеофайла для загрузки.
+ * @param {MediaInput} file - Исходный видеофайл.
+ * @returns {Promise<VideoRenditionItem[]>} - Список сгенерированных качеств.
+ * ***************************************************************************
+ */
 export async function generateVideoRenditions(file: MediaInput): Promise<VideoRenditionItem[]> {
 
     const result: VideoRenditionItem[] = [];

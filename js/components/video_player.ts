@@ -248,6 +248,7 @@ class VideoPlayerSkin extends HTMLElement {
 }
 
 declare global {
+    /** Расширение карты тегов: наш light-DOM скин видеоплеера. */
     interface HTMLElementTagNameMap {
         /** Наш light-DOM скин для варианта "note" (см. VideoPlayerSkin). */
         "cdm-video-skin": VideoPlayerSkin;
@@ -756,7 +757,9 @@ export class VideoPlayer {
             style.textContent = css;
             root.appendChild(style);
 
-            Logger.warn("[VideoPlayer] стили скина были потеряны — восстановлены через <style>-fallback");
+            // Штатный фолбэк (шаблон собирается через DOMParser — adoptedStyleSheets
+            // не переезжают): каждый раз логировать warn было шумом
+            Logger.debug("[VideoPlayer] стили скина восстановлены через <style>-fallback");
             return true;
 
         } catch (error) {

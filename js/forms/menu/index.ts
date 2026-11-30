@@ -29,7 +29,8 @@ import { switchColorSchemeHandler } from "./handlers/switch_color_scheme.js";
 import { createChannelHandler } from "./handlers/create_channel.js";
 import { createGroupHandler } from "./handlers/create_group.js";
 import { contactsHandler } from "./handlers/contacts.js";
-import { castsHandler } from "./handlers/casts.js";
+import { videoHandler } from "./handlers/video.js";
+import { musicHandler } from "./handlers/music.js";
 import { meetsHandler } from "./handlers/meets.js";
 import { themesHandler } from "./handlers/themes.js";
 import { cloudHandler } from "./handlers/cloud.js";
@@ -48,7 +49,7 @@ export interface MenuOptions {
 
 }
 
-// Form
+/** Form. */
 export class Menu {
 
 
@@ -107,9 +108,11 @@ export class Menu {
 
     }
 
-    // ***************************************************************************
-    // Инициализация
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * Инициализация.
+     * ***************************************************************************
+     */
     async _init(): Promise<void> {
 
         // Подписываемся на события Store.
@@ -120,9 +123,11 @@ export class Menu {
 
     }
 
-    // ***************************************************************************
-    // Открытие
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * Открытие.
+     * ***************************************************************************
+     */
     async _open(): Promise<void> {
 
         try {
@@ -155,9 +160,11 @@ export class Menu {
 
     }
 
-    // ***************************************************************************
-    // Обработчики
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * Обработчики.
+     * ***************************************************************************
+     */
     _handlers(): void {
 
         try {
@@ -189,9 +196,13 @@ export class Menu {
             const contacts = this.tpl.querySelector(":scope >.content [action-contacts]");
             contacts?.addEventListener("click", () => contactsHandler(this));
 
-            // Трансляции
-            const casts = this.tpl.querySelector(":scope >.content [action-casts]");
-            casts?.addEventListener("click", () => castsHandler(this));
+            // Видео
+            const video = this.tpl.querySelector(":scope >.content [action-video]");
+            video?.addEventListener("click", () => videoHandler(this));
+
+            // Музыка
+            const music = this.tpl.querySelector(":scope >.content [action-music]");
+            music?.addEventListener("click", () => musicHandler(this));
 
             // Конференции
             const meets = this.tpl.querySelector(":scope >.content [action-meets]");
@@ -215,9 +226,11 @@ export class Menu {
 
     }
 
-    // ***************************************************************************
-    // Настройка формы
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * Настройка формы.
+     * ***************************************************************************
+     */
     async _onBeforeOpen(): Promise<void> {
 
         try {
@@ -287,26 +300,32 @@ export class Menu {
 
     }
 
-    // ***************************************************************************
-    // Форма открылась
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * Форма открылась.
+     * ***************************************************************************
+     */
     _onOpen(): void {
 
         this._handlers();
 
     }
 
-    // ***************************************************************************
-    // Действия при закрытии формы
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * Действия при закрытии формы.
+     * ***************************************************************************
+     */
     _onBeforeClose(): void {
 
 
     }
 
-    // ***************************************************************************
-    // Шаблон формы
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * Шаблон формы.
+     * ***************************************************************************
+     */
     _template(): HTMLElement {
 
         // invariant: корневой .cdm-form входит в сам шаблон — querySelector
@@ -336,7 +355,8 @@ export class Menu {
                         ${Buttons.transparent({ attributes: ["action-create-channel"], classes: ["justify-start"], text: t("forms.menu.create_channel"), icon: "FolderPlus" })}
                         ${Buttons.transparent({ attributes: ["action-create-group"], classes: ["justify-start"], text: t("forms.menu.create_group"), icon: "MessageCirclePlus" })}
                         ${Buttons.transparent({ attributes: ["action-contacts"], classes: ["justify-start"], text: t("forms.menu.contacts"), icon: "address-book" })}
-                        ${Buttons.transparent({ attributes: ["action-casts"], classes: ["justify-start"], text: t("forms.menu.casts"), icon: "player-play" })}
+                        ${Buttons.transparent({ attributes: ["action-video"], classes: ["justify-start"], text: t("forms.menu.video"), icon: "player-play" })}
+                        ${Buttons.transparent({ attributes: ["action-music"], classes: ["justify-start"], text: t("forms.menu.music"), icon: "music" })}
                         ${Buttons.transparent({ attributes: ["action-meets"], classes: ["justify-start"], text: t("forms.menu.meets"), icon: "Headset" })}
                         ${Buttons.transparent({ attributes: ["action-cloud"], classes: ["justify-start"], text: t("forms.menu.cloud"), icon: "Folder" })}
                         ${Buttons.transparent({ attributes: ["action-themes"], classes: ["justify-start"], text: t("forms.menu.themes"), icon: "Palette" })}

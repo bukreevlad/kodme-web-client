@@ -14,7 +14,7 @@ import { RemoveCast } from "../dialogs/remove/index.js";
 
 // Импортируем forms
 import { BroadcastPlay } from "../../broadcast-play/index.js";
-import { Broadcasts } from "../../broadcasts/index.js";
+import { Video } from "../../video/index.js";
 
 // Импортируем типы
 import type { BroadcastSettings } from "../index.js";
@@ -83,9 +83,9 @@ export async function removeHandler(form: BroadcastSettings): Promise<void> {
                     }
 
                     // Поиск формы списка трансляций
-                    let broadcastsForm = FormsRegistry.getOwner<Broadcasts>("broadcasts");
-                    if (broadcastsForm) {
-                        broadcastsForm?.store?.remove(form.castId);
+                    let videoForm = FormsRegistry.getOwner<Video>("video");
+                    if (videoForm) {
+                        videoForm?.store?.remove(form.castId);
                     }
 
                 }

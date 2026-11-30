@@ -27,7 +27,7 @@ export interface GoPointMessageHost {
 
 }
 
-// Вспомогательная функция для скролла и подсветки всех копий сообщения
+/** Вспомогательная функция для скролла и подсветки всех копий сообщения. */
 function highlightElements(form: Messages, reply: MessageRecord): void {
     const elements = form.store.getDomElements(reply.id);
 

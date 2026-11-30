@@ -1,3 +1,5 @@
+import { t } from "../i18n/index.js";
+
 /**
  * Режимы отображения времени:
  *  - short          → относительное время ("5 минут назад");
@@ -9,8 +11,6 @@
  *  - telegram-time  → только время в стиле Telegram ("09:40");
  *  - telegram-list  → формат списка чатов Telegram ("09:40" / "вчера" / "14.02").
  */
-import { t } from "../i18n/index.js";
-
 export type DisplayType =
     | "short"
     | "long"
@@ -70,6 +70,14 @@ export class TimeAgoFormatter {
         return this.date;
     }
 
+    /**
+     * ***************************************************************************
+     * Создаёт форматтер времени.
+     * @param date - Дата для форматирования.
+     * @param displayType - Режим отображения (см. DisplayType).
+     * @param locale - Локаль (по умолчанию из i18n).
+     * ***************************************************************************
+     */
     constructor(
         date: Date | string | number | null | undefined,
         displayType: DisplayType = "telegram",
@@ -126,6 +134,7 @@ export class TimeAgoFormatter {
        Абсолютные форматы
        ========================================================================= */
 
+    /** Формат только даты ("14 февраля 2026 г."). */
     _getDateOnlyFormat(): string {
         return new Intl.DateTimeFormat(this.locale, {
             year: "numeric",
@@ -134,6 +143,7 @@ export class TimeAgoFormatter {
         }).format(this._date);
     }
 
+    /** Формат даты + времени. */
     _getDateTimeFormat(): string {
         const time = this._getTime();
         const date = this._getDateOnlyFormat();
@@ -143,6 +153,7 @@ export class TimeAgoFormatter {
             : `At ${time}, ${date}`;
     }
 
+    /** Длинный формат ("Сегодня в 09:40" / "В 09:40, 14 февраля 2026 г."). */
     _getLongFormat(): string {
         const time = this._getTime();
         const date = this._getDateOnlyFormat();
@@ -234,6 +245,7 @@ export class TimeAgoFormatter {
        Компактный формат
        ========================================================================= */
 
+    /** Компактный формат ("14.02" или "14.02.2026"). */
     _getCompactFormat(): string {
         const day = String(this._date.getDate()).padStart(2, "0");
         const month = String(this._date.getMonth() + 1).padStart(2, "0");
@@ -249,6 +261,7 @@ export class TimeAgoFormatter {
        Относительный формат (short)
        ========================================================================= */
 
+    /** Относительный формат ("5 минут назад"). */
     _getShortFormat(): string {
         const MS = {
             second: 1000,
@@ -282,6 +295,7 @@ export class TimeAgoFormatter {
        Вспомогательные методы
        ========================================================================= */
 
+    /** Время в формате "09:40". */
     _getTime(): string {
         return new Intl.DateTimeFormat(this.locale, {
             hour: "2-digit",
@@ -289,10 +303,12 @@ export class TimeAgoFormatter {
         }).format(this._date);
     }
 
+    /** Проверка: дата — сегодня. */
     _isToday(): boolean {
         return this._date.toDateString() === this.now.toDateString();
     }
 
+    /** Проверка: дата — вчера. */
     _isYesterday(): boolean {
         const yesterday = new Date(this.now.getTime());
         yesterday.setDate(this.now.getDate() - 1);

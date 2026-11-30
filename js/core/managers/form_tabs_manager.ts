@@ -13,6 +13,7 @@ import type { FormEntry } from "./forms_registry.js";
 
 // Собственные события window приложения: типизация detail для слушателей ниже.
 declare global {
+    /** Собственные события window приложения. */
     interface WindowEventMap {
         /** Запрос активации уже открытой формы: `detail.id` — id слоя. */
         "[app][form]::activate": CustomEvent<{ id: string }>;

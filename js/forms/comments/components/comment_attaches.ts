@@ -35,6 +35,19 @@ export function commentAttaches(comment: CommentRecord, item: HTMLElement): void
 
     try {
 
+        // Полноразмерный пузырь только для фото/видео без подписи: класс
+        // пересчитывается при каждой перерисовке (в т.ч. при правке текста)
+        // и не зависит от ранних выходов ниже
+        const mediaAttachments = normalizeAttachments(comment.attachments);
+        const isMediaOnly = !comment.text?.trim()
+            && mediaAttachments.length > 0
+            && mediaAttachments.every((attachment) => {
+                const type = AttachClassifier.classify(attachment);
+                return type === AttachClassifier.ATTACH_TYPES.IMAGE
+                    || type === AttachClassifier.ATTACH_TYPES.VIDEO;
+            });
+        item.classList.toggle("media-only", isMediaOnly);
+
         // Подконтейнеры обязаны входить в шаблон — иначе раскладывать нечего
         const documentsContainer = item.querySelector(":scope attaches >[data-documents]");
         const audiosContainer = item.querySelector(":scope attaches >[data-audios]");

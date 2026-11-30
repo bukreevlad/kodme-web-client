@@ -24,6 +24,7 @@ interface OpusRecorderOptions {
 
 /** Экземпляр рекордера opus-recorder. */
 declare class OpusRecorder {
+    /** Создаёт рекордер с настройками. */
     constructor(options?: OpusRecorderOptions);
 
     /** Текущее состояние ("inactive" | "recording" | "paused"). */
@@ -37,10 +38,15 @@ declare class OpusRecorder {
     ondataavailable: ((data: ArrayBuffer | ArrayBufferView<ArrayBuffer>) => void) | null;
     onstop: (() => void) | null;
 
+    /** Начать запись (с опциональным внешним потоком). */
     start(stream?: MediaStream): Promise<void> | void;
+    /** Пауза записи. */
     pause(): void;
+    /** Возобновление записи. */
     resume(): void;
+    /** Остановить запись и получить данные. */
     stop(): Promise<void> | void;
+    /** Закрыть рекордер и освободить ресурсы. */
     close(): Promise<void> | void;
 }
 

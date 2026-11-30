@@ -78,21 +78,26 @@ export class Logger {
         }
     }
 
-    // ***************************************************************************
-    // 4. Публичные методы (Интерфейс)
-    // ***************************************************************************
+    /**
+     * ***************************************************************************
+     * 4. Публичные методы (Интерфейс).
+     * ***************************************************************************
+     */
     static debug(...messages: unknown[]): void {
         Logger._log(Logger.LEVELS.DEBUG, 'debug', messages);
     }
 
+    /** Лог уровня info. */
     static info(...messages: unknown[]): void {
         Logger._log(Logger.LEVELS.INFO, 'info', messages);
     }
 
+    /** Лог уровня warn. */
     static warn(...messages: unknown[]): void {
         Logger._log(Logger.LEVELS.WARN, 'warn', messages);
     }
 
+    /** Лог уровня error. */
     static error(...messages: unknown[]): void {
         Logger._log(Logger.LEVELS.ERROR, 'error', messages);
     }

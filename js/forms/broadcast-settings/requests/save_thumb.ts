@@ -4,7 +4,7 @@ import { SOCKET_REQUEST_TIMEOUT } from "../../../config/constants.js";
 
 // Импортируем типы
 import type { Answer } from "../../../types/domain.js";
-import type { CastThumbnail } from "../../broadcasts/types.js";
+import type { CastThumbnail } from "../../video/types.js";
 
 /**
  * Данные запроса сохранения обложки трансляции.

@@ -15,8 +15,42 @@ import { destroyPlayer } from "./destroy_player.js";
 import { subscribePlayerEvents } from "../events/player_events.js";
 
 // Импортируем типы
+import type { FileRenditionOption } from "../../../utils/video/file_renditions.js";
 import type { MediaItem } from "../types.js";
 import type { MediaViewer } from "../index.js";
+
+/**
+ * ***************************************************************************
+ * Приватное: индекс рендеринга для старта по умолчанию — наибольшая ширина,
+ * не превышающая физическую ширину экрана (с учётом DPR, но не более 1920);
+ * без подходящего — первый доступный. Список может прийти в любом порядке,
+ * поэтому ширина сравнивается, а не берётся по индексу.
+ * @param renditions - Пункты качества из metadata.renditions.
+ * @returns Индекс выбранного рендеринга либо null, если рендерингов нет.
+ * ***************************************************************************
+ */
+function pickPreferredRendition(renditions: FileRenditionOption[]): number | null {
+
+    if (renditions.length === 0) return null;
+
+    const screenWidth = (window.screen?.width || 1280) * (window.devicePixelRatio || 1);
+    const target = Math.min(Math.max(screenWidth, 640), 1920);
+
+    let chosen = -1;
+    let bestWidth = -1;
+
+    for (let index = 0; index < renditions.length; index++) {
+        const width = renditions[index]?.width ?? 0;
+        if (width > 0 && width <= target && width > bestWidth) {
+            bestWidth = width;
+            chosen = index;
+        }
+    }
+
+    // Подходящего нет — первый пункт (обычно минимальный)
+    return chosen !== -1 ? chosen : 0;
+
+}
 
 /**
  * ***************************************************************************
@@ -74,11 +108,29 @@ export async function createPlayer(form: MediaViewer, video: HTMLVideoElement, d
 
     // invariant: isFile = true только когда _file — локальный Blob
     form._mediaBlobUrl = isFile && data._file ? URL.createObjectURL(data._file) : "";
-    mediaUrl = form._mediaBlobUrl || CacheManager.getMediaSrc({
+
+    // Оригинал: локальный blob либо файл из хранилища — пункт меню качества
+    const originalUrl = form._mediaBlobUrl || CacheManager.getMediaSrc({
         url: StorageUrl.forStorage(data.id),
         file_token: data.token,
         type: "video"
     });
+
+    // Рендеринги доступны только для обработанных файлов
+    const renditions = buildRenditions(data, isFile);
+
+    // Стартуем с рендеринга, а не с оригинала: оригинальный контейнер
+    // может быть неподдерживаемым браузером (HEVC и т.п.), а рендеринги —
+    // всегда MP4/H.264. Качество подбирается по ширине экрана; оригинал
+    // остаётся пунктом меню качества
+    const preferredIndex = pickPreferredRendition(renditions);
+
+    const preferred = preferredIndex !== null ? renditions[preferredIndex] : undefined;
+    if (preferred?.url) {
+        mediaUrl = preferred.url;
+    } else {
+        mediaUrl = originalUrl;
+    }
 
     const initVideoPlayer = () => {
         if (form.player) return;
@@ -134,13 +186,12 @@ export async function createPlayer(form: MediaViewer, video: HTMLVideoElement, d
     form.player?.ensureSkinStyles?.();
     setTimeout(() => form.player?.ensureSkinStyles?.(), 300);
 
-    const renditions = buildRenditions(data, isFile);
-
     if (renditions.length > 0) {
         const adapter = new FileRenditions({
             video: video,
             renditions: renditions,
-            originalUrl: mediaUrl
+            originalUrl: originalUrl,
+            initialIndex: preferredIndex
         });
 
         form.player?.attachRenditions(adapter);
