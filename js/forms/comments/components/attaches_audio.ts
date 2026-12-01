@@ -58,10 +58,11 @@ export function createAudioItem(message: AttachParent, data: AttachmentData): HT
         return new DOMParser().parseFromString(`
             <div class="item audio flex flex-row items-center w-full gap-2 p-1 rounded-lg hover:bg-[var(--second-bg)] active:bg-[var(--second-bg)] cursor-pointer">
                 <div data-media class="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-[var(--second-bg)]">
-                    <img data-thumbnail class="hidden w-full h-full object-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
-                    <div data-placeholder class="w-full h-full flex items-center justify-center text-[var(--text-muted)]">
+                    <div data-placeholder class="absolute inset-0 flex items-center justify-center text-[var(--text-muted)]">
                         ${Icons.icon("music")?.outerHTML ?? ""}
                     </div>
+                    <img data-lqip class="absolute inset-0 w-full h-full object-cover" draggable="false" />
+                    <img data-thumbnail class="hidden absolute inset-0 w-full h-full object-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
                     <div data-eq class="hidden absolute bottom-0 w-full h-full justify-center items-end gap-0.5 px-1 py-1 rounded bg-black/55">
                         <span></span><span></span><span></span><span></span><span></span>
                     </div>
@@ -110,6 +111,12 @@ export function createAudioItem(message: AttachParent, data: AttachmentData): HT
             }
 
             // Обложка: превью встроенной картинки альбома из metadata.thumbnails
+            // Подложка обложки: размытый LQIP из метадаты виден сразу
+            // и остаётся под обложкой после её загрузки
+            const lqipUrl = current.metadata?.placeholder;
+            const lqipImage = element.querySelector<HTMLImageElement>(`:scope [data-lqip]`);
+            if (lqipUrl && lqipImage) lqipImage.src = lqipUrl;
+
             showCover(getCoverUrl(current));
 
         } catch (error) {
@@ -127,15 +134,23 @@ export function createAudioItem(message: AttachParent, data: AttachmentData): HT
      */
     function getCoverUrl(data: AttachmentData): string | null {
 
-        // Без id хранилище не найдёт файл — обложки не будет
-        if (data.id == null) return null;
-
         const thumbnails: Thumbnail[] | undefined = data.metadata?.thumbnails;
         if (!thumbnails?.length) return null;
 
         // Получение размера миниатюры
         const thumbSize = getThumbnailSizeQuery(thumbnails, 400);
         if (!thumbSize.thumb) return null;
+
+        // Локальное превью ещё не загруженного файла — blob-ссылка из
+        // клиентской обработки (канон вложений сообщений)
+        if (thumbSize.thumb._file instanceof File || thumbSize.thumb._file instanceof Blob) {
+            // invariant: у локальной миниатюры есть blob-ссылка _url
+            const localUrl = thumbSize.thumb._url;
+            return typeof localUrl === "string" && localUrl ? localUrl : null;
+        }
+
+        // Без id хранилище не найдёт файл — обложки не будет
+        if (data.id == null) return null;
 
         // Формируем ссылку через CacheManager
         return CacheManager.getMediaSrc({
@@ -206,6 +221,16 @@ export function createAudioItem(message: AttachParent, data: AttachmentData): HT
                 longTapTimeout: 500,
                 onTap: async (event) => {
                     proccessPlayer(event);
+                },
+                onLongTap: (event) => {
+
+                    // Если мобильная версия
+                    if (IsMobile.get()) {
+                        if (event.cancelable) event.preventDefault();
+                        event.stopPropagation();
+                        audioContextMenuHandler(event, { initDownload });
+                    }
+
                 }
             }
         });

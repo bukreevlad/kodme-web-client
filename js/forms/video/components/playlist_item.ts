@@ -13,12 +13,7 @@ import { VideoPlaylistDetail } from "../../video-playlist-detail/index.js";
 import { openAuthor } from "../functions/open_author.js";
 
 // Импортируем components
-import { Overlay } from "../../../components/overlay/index.js";
-import { createPopoverMenu } from "../../../components/overlay/popover_menu.js";
-
-// Импортируем типы popover
-import type { PopoverMenuItem } from "../../../components/overlay/popover_menu.js";
-import { t } from "../../../utils/i18n/index.js";
+import { openCardMenu } from "./playlist_item_context_menu.js";
 
 // Импортируем типы
 import { isPlaylistItem } from "../types.js";
@@ -26,6 +21,7 @@ import type { StoreEventName } from "../../../utils/store.js";
 import type { Thumbnail } from "../../../utils/helpers/get_thumbnail_size_query.js";
 import type { Video } from "../index.js";
 import type { VideoPlaylist, VideoPlaylistTopVideo } from "../types.js";
+import { t } from "../../../utils/i18n/index.js";
 
 /**
  * ***************************************************************************
@@ -205,7 +201,11 @@ export function createPlaylistItem(form: Video, data: VideoPlaylist): HTMLElemen
      * @param url - URL обложки видео (null — обложки нет).
      * ***************************************************************************
      */
-    function fillCell(cell: HTMLElement, url: string | null): void {
+    function fillCell(cell: HTMLElement, url: string | null, lqip?: string | null): void {
+
+        // Размытый LQIP из метадаты — подложка под обложкой ячейки
+        cell.style.backgroundImage = lqip ? `url("${lqip}")` : "";
+        cell.style.backgroundSize = "cover";
 
         const image = cell.querySelector<HTMLImageElement>(":scope [data-cell-img]");
         const icon = cell.querySelector<HTMLElement>(":scope [data-cell-icon]");
@@ -267,7 +267,10 @@ export function createPlaylistItem(form: Video, data: VideoPlaylist): HTMLElemen
         };
 
         // Обложка во всю зону; ошибка загрузки уводит в иконку
-        const showCover = (url: string) => {
+        const showCover = (url: string, lqip?: string | null) => {
+            // Размытый LQIP из метадаты — подложка под обложкой
+            coverImage.style.backgroundImage = lqip ? `url("${lqip}")` : "";
+            coverImage.style.backgroundSize = "cover";
             hideLayers();
             coverImage.onerror = () => showPlaceholder();
             coverImage.classList.remove("hidden");
@@ -277,13 +280,14 @@ export function createPlaylistItem(form: Video, data: VideoPlaylist): HTMLElemen
         // ---------- ОБЛОЖКА ПЛЕЙЛИСТА ----------
         const coverUrl = getCoverUrl(next);
         if (coverUrl) {
-            showCover(coverUrl);
+            showCover(coverUrl, next.thumbnail?.metadata?.placeholder ?? null);
             return;
         }
         // ---------- ОБЛОЖКА ПЛЕЙЛИСТА ----------
 
         // Обложки первых видео по позициям: без обложки — null (плитка)
-        const covers = (next.top_videos ?? []).slice(0, 4).map((video) => getTopVideoCoverUrl(video));
+        const top = (next.top_videos ?? []).slice(0, 4);
+        const covers = top.map((video) => getTopVideoCoverUrl(video));
         const filled = covers.filter((url): url is string => Boolean(url));
 
         // ---------- МОЗАИКА ВИДЕО ----------
@@ -295,7 +299,7 @@ export function createPlaylistItem(form: Video, data: VideoPlaylist): HTMLElemen
             grid.classList.remove("hidden");
             grid.classList.add("grid");
 
-            cells.forEach((cell, index) => fillCell(cell, covers[index] ?? null));
+            cells.forEach((cell, index) => fillCell(cell, covers[index] ?? null, top[index]?.placeholder ?? null));
             return;
         }
         // ---------- МОЗАИКА ВИДЕО ----------
@@ -303,7 +307,7 @@ export function createPlaylistItem(form: Video, data: VideoPlaylist): HTMLElemen
         // Единственная обложка видео — во всю зону
         const single = filled[0];
         if (single) {
-            showCover(single);
+            showCover(single, top[covers.indexOf(single)]?.placeholder ?? null);
             return;
         }
 
@@ -327,32 +331,6 @@ export function createPlaylistItem(form: Video, data: VideoPlaylist): HTMLElemen
             openAuthor(current.owner_id, current.created_display_name);
         });
 
-        /**
-         * ***************************************************************************
-         * Открыть контекстное меню карточки: переход к автору.
-         * ***************************************************************************
-         */
-        function openCardMenu(): void {
-
-            // menu item
-            const goToAuthor: PopoverMenuItem = {
-                text: t("forms.video.context_menu.go_to_author"),
-                iconName: "user",
-                onClick: () => openAuthor(current.owner_id, current.created_display_name)
-            };
-
-            // Создание и открытие контекстного меню на карточке
-            const contextMenu = new Overlay(createPopoverMenu([goToAuthor]), {
-                type: "popover",
-                targetNode: element,
-                targetNodeDirection: "bottom"
-            });
-
-            // Открываем меню
-            contextMenu.open();
-
-        }
-
         // Жест: правый клик (ПК) и долгий тап (мобильные) — одно меню
         const gestureController = new GestureController(element, {
             tap: {
@@ -363,7 +341,7 @@ export function createPlaylistItem(form: Video, data: VideoPlaylist): HTMLElemen
                     if (!IsMobile.get()) return;
                     if (event.cancelable) event.preventDefault();
 
-                    openCardMenu();
+                    openCardMenu(current, event);
 
                 }
             },
@@ -376,7 +354,7 @@ export function createPlaylistItem(form: Video, data: VideoPlaylist): HTMLElemen
                 if (!IsMobile.get()) {
 
                     event.stopPropagation();
-                    openCardMenu();
+                    openCardMenu(current, event);
 
                 }
 

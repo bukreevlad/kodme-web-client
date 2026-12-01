@@ -158,7 +158,9 @@ export type UserFeedEventType =
     | "folder_created"
     | "folder_removed"
     | "channel_moved_to_folder"
-    | "channel_removed_from_folder";
+    | "channel_removed_from_folder"
+    | "read_state_updated"
+    | "participant_viewed";
 
 /**
  * Событие личной ленты пользователя: живой толчок `[user]: feed` и элемент

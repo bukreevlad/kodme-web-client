@@ -211,24 +211,17 @@ export class Messages {
         // с задержкой, чтобы при быстром скролле не жечь лимит запросов.
         this.lastViewedBatcher = new LastViewedBatcher({
             context: "[app][messages][last-viewed]",
-            flushCallback: (messageId: string, readCount: number) => {
+            flushCallback: (messageId: string) => {
 
                 // Канал ещё не загружен — отмечать «прочитано до» не по чему
                 if (!this.channel) return;
 
-                // Уменьшаем счётчик непрочитанных на число реально прочитанных
-                // сообщений (readCount)
-                const unread = parseInt(String(this.channel.total_unread_messages)) || 0;
-                const newUnread = unread > 0 ? Math.max(0, unread - (readCount || 1)) : 0;
-
-                // Обновляем локальное состояние до запроса, чтобы бейдж в списке
-                // чатов не мигал, пока идёт сеть
-                this.channel.total_unread_messages = newUnread;
-
+                // Счётчик непрочитанных здесь НЕ трогаем: сервер возвращает
+                // авторитетное число в ответе на отметку, им перетираются
+                // локальные значения (applyReadState)
                 return updateLastViewedMessageIdRequest({
                     id: this.channelId,
-                    message_id: messageId,
-                    total_unread_messages: newUnread
+                    message_id: messageId
                 });
             }
         });

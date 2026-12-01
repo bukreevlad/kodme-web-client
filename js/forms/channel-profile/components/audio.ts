@@ -7,9 +7,12 @@ import { toastError } from "../../../utils/ui/toast_error.js";
 import { IsMobile } from "../../../utils/helpers/is_mobile.js";
 import { GestureController } from "../../../utils/gesture_controller.js";
 import { PlatformBridge } from "../../../utils/platform.bridge.js";
+import { CacheManager } from "../../../utils/cache_manager.js";
+import * as StorageUrl from "../../../utils/network/storage_url.js";
+import { getThumbnailSizeQuery } from "../../../utils/helpers/get_thumbnail_size_query.js";
 
 // Импортируем components
-import { Buttons } from "../../../components/buttons.js";
+import { Icons } from "../../../utils/icons.js";
 
 // Импортируем handlers
 import { ContextMenuHandler } from "./handlers/context_menu.js";
@@ -39,8 +42,8 @@ export class AudioItem {
     /** Корневой DOM-элемент строки. */
     element: HTMLElement;
 
-    /** Кнопка воспроизведения. */
-    playButton: Buttons | null = null;
+    /** Эквалайзер на обложке (виден при воспроизведении). */
+    eqEl: HTMLElement | null = null;
 
     /** Название трека. */
     titleEl: HTMLElement | null = null;
@@ -112,7 +115,16 @@ export class AudioItem {
 
         const tpl = new DOMParser().parseFromString(`
             <div class="item audio flex flex-row items-center w-full gap-2 p-1 rounded-lg hover:bg-[var(--second-bg)] active:bg-[var(--second-bg)] cursor-pointer">
-                <button action-play></button>
+                <div data-media class="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-[var(--second-bg)]">
+                    <div data-placeholder class="absolute inset-0 flex items-center justify-center text-[var(--text-muted)]">
+                        ${Icons.icon("music")?.outerHTML ?? ""}
+                    </div>
+                    <img data-lqip class="absolute inset-0 w-full h-full object-cover" draggable="false" />
+                    <img data-thumbnail class="hidden absolute inset-0 w-full h-full object-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
+                    <div data-eq class="hidden absolute bottom-0 w-full h-full justify-center items-end gap-0.5 px-1 py-1 rounded bg-black/55">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                </div>
                 <div class="flex flex-col gap-0 justify-center min-w-40 overflow-hidden flex-1">
                     <div class="flex flex-col gap-0">
                         <div class="flex flex-row justify-between items-center gap-2">
@@ -145,26 +157,22 @@ export class AudioItem {
             this.data = data;
 
             // Устанавливаем элементы
-            const playButton = this.element.querySelector("[action-play]");
             this.titleEl = this.element.querySelector(":scope [data-title]");
             this.artistEl = this.element.querySelector(":scope [data-artist]");
             this.durationEl = this.element.querySelector(":scope [data-duration]");
+            this.eqEl = this.element.querySelector(":scope [data-eq]");
 
             // Текстовые узлы входят в шаблон строки — без них нечего заполнять
             if (!this.titleEl || !this.artistEl || !this.durationEl) return;
 
-            // Устанавливаем кнопку управления
-            this.playButton = Buttons.circle({
-                attributes: ["action-play"],
-                classes: ["relative"],
-                icon: "player-play",
-                intent: "primary"
-            });
+            // Подложка обложки: размытый LQIP из метадаты виден сразу
+            // и остаётся под обложкой после её загрузки
+            const lqipUrl = this.data.metadata?.placeholder;
+            const lqipImage = this.element.querySelector<HTMLImageElement>(":scope [data-lqip]");
+            if (lqipUrl && lqipImage) lqipImage.src = lqipUrl;
 
-            // Заменяем элемент кнопки
-            if (playButton) {
-                playButton.replaceWith(this.playButton.dom);
-            }
+            // Обложка трека: превью встроенной картинки альбома
+            this._showCover(this._coverUrl());
 
             // Извлекаем теги и инфо
             const tags = this.data.metadata?.tags || {};
@@ -181,6 +189,59 @@ export class AudioItem {
 
         } catch (error) {
             Logger.error("Setup Error:", error);
+        }
+
+    }
+
+    /**
+     * ***************************************************************************
+     * URL обложки: превью встроенной картинки альбома из metadata.thumbnails.
+     * @returns URL обложки либо null, если превью нет.
+     * ***************************************************************************
+     */
+    _coverUrl(): string | null {
+
+        const thumbnails = this.data.metadata?.thumbnails;
+        if (!thumbnails?.length) return null;
+
+        // Получение размера миниатюры
+        const thumbSize = getThumbnailSizeQuery(thumbnails, 400);
+        if (!thumbSize.thumb) return null;
+
+        // Формируем ссылку через CacheManager
+        return CacheManager.getMediaSrc({
+            url: StorageUrl.forStorage(this.data.id, { size: thumbSize.thumb.width }),
+            file_token: this.data.token,
+            type: "image"
+        });
+
+    }
+
+    /**
+     * ***************************************************************************
+     * Показывает обложку при её наличии, иначе — плейсхолдер с иконкой.
+     * @param coverUrl - URL обложки (null — обложки нет).
+     * ***************************************************************************
+     */
+    _showCover(coverUrl: string | null): void {
+
+        const thumbImage = this.element.querySelector<HTMLImageElement>(":scope [data-thumbnail]");
+        const placeholderImage = this.element.querySelector<HTMLElement>(":scope [data-placeholder]");
+        if (!thumbImage || !placeholderImage) return;
+
+        // Ошибка самой обложки уводит строку в плейсхолдер, а не в битую картинку
+        thumbImage.onerror = () => {
+            thumbImage.classList.add("hidden");
+            placeholderImage.classList.remove("hidden");
+        };
+
+        if (coverUrl) {
+            thumbImage.classList.remove("hidden");
+            thumbImage.src = coverUrl;
+            placeholderImage.classList.add("hidden");
+        } else {
+            thumbImage.classList.add("hidden");
+            placeholderImage.classList.remove("hidden");
         }
 
     }
@@ -243,8 +304,13 @@ export class AudioItem {
         // Если играет наш трек
         if (info.trackId === this.data.id) {
             this._renderProgress(info);
-            // Кнопка создаётся в _setup — без неё переключать нечего
-            this.playButton?.setIcon(info.isPlaying ? "player-pause" : "player-play", { settings: { filled: true } });
+
+            // Эквалайзер на обложке; на паузе полоски замирают
+            if (this.eqEl) {
+                this.eqEl.classList.remove("hidden");
+                this.eqEl.classList.add("flex");
+                this.eqEl.classList.toggle("paused", !info.isPlaying);
+            }
         } else {
             // Если играет что-то другое или плеер закрыт
             this._resetUI();
@@ -327,7 +393,11 @@ export class AudioItem {
      */
     _resetUI(): void {
 
-        this.playButton?.setIcon("player-play", { settings: { filled: true } });
+        // Прячем эквалайзер
+        if (this.eqEl) {
+            this.eqEl.classList.add("hidden");
+            this.eqEl.classList.remove("flex");
+        }
         const originalDuration = this.data.metadata?.original?.duration;
         if (originalDuration && this.durationEl) this.durationEl.textContent = this._formatTime(originalDuration);
 

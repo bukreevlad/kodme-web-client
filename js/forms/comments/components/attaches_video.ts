@@ -12,6 +12,7 @@ import * as Attachments from "../../../utils/messages/attachments.js";
 
 // Импортируем forms
 import { MediaViewer } from "../../media-viewer/index.js";
+import { isDeletedAttach } from "../../../components/attach_deleted.js";
 
 // Импортируем типы
 import type { MediaItem } from "../../media-viewer/types.js";
@@ -87,6 +88,8 @@ export function createVideoItem(message: AttachParent, data: AttachmentData): HT
             // массив и temp-object-map к одному виду — индексация по ключу
             // объекта падала бы на массиве.
             for (const attach of Attachments.normalize(attachments)) {
+                // Удалённые файлы в просмотрщик не попадают — их больше нет
+                if (isDeletedAttach(attach)) continue;
                 if (isKind("image", attach.type || attach.mime_type)) mediaCount.push(attach);
                 if (isKind("video", attach.type || attach.mime_type)) mediaCount.push(attach);
             }
@@ -188,6 +191,8 @@ export function createVideoItem(message: AttachParent, data: AttachmentData): HT
             // элемента нужна контракту MediaViewer: id обязателен, у локального
             // вложения его ещё нет — передаём пустую строку
             Attachments.normalize(message.data.attachments).forEach(attach => {
+                // Удалённые файлы в просмотрщик не попадают — их больше нет
+                if (isDeletedAttach(attach)) return;
                 if (isKind("image", attach.type || attach.mime_type)) media.push({ ...attach, id: attach.id ?? "" });
                 if (isKind("video", attach.type || attach.mime_type)) media.push({ ...attach, id: attach.id ?? "" });
             });

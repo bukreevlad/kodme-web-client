@@ -5,24 +5,16 @@ import { IsMobile } from "../../../utils/helpers/is_mobile.js";
 import { GestureController } from "../../../utils/gesture_controller.js";
 import { getThumbnailSizeQuery } from "../../../utils/helpers/get_thumbnail_size_query.js";
 import { applyDurationLabel } from "../../../utils/media/apply_duration_label.js";
-import { shareDocuments } from "../../../utils/messages/share_documents.js";
 
 // Импортируем components
 import { Icons } from "../../../utils/icons.js";
-import { Overlay } from "../../../components/overlay/index.js";
-import { createPopoverMenu } from "../../../components/overlay/popover_menu.js";
-
-// Импортируем forms
-import { MusicTrackSettings } from "../../music-track-settings/index.js";
-import { MusicPlaylistPicker } from "../../music-playlist-picker/index.js";
+import { openTrackMenu } from "./track_context_menu.js";
 
 // Импортируем functions
 import { playTrackQueue } from "../functions/play_queue.js";
-import { openAuthor } from "../functions/open_author.js";
 
 // Импортируем типы
 import type { AudioPlayerCallback } from "../../../utils/audio/audio_player.js";
-import type { PopoverMenuItem } from "../../../components/overlay/popover_menu.js";
 import type { StoreEventName } from "../../../utils/store.js";
 import type { Music } from "../index.js";
 import { isMusicTrack } from "../types.js";
@@ -118,10 +110,11 @@ export function createTrackRow(form: Music, data: MusicTrack): HTMLElement {
         return new DOMParser().parseFromString(`
             <div class="item audio flex flex-row items-center w-full gap-2 p-1 rounded-lg hover:bg-[var(--second-bg)] active:bg-[var(--second-bg)] cursor-pointer">
                 <div data-media class="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-[var(--second-bg)]">
-                    <img data-thumbnail class="hidden w-full h-full object-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
-                    <div data-placeholder class="w-full h-full flex items-center justify-center text-[var(--text-muted)]">
+                    <div data-placeholder class="absolute inset-0 flex items-center justify-center text-[var(--text-muted)]">
                         ${Icons.icon("music")?.outerHTML ?? ""}
                     </div>
+                    <img data-lqip class="absolute inset-0 w-full h-full object-cover" draggable="false" />
+                    <img data-thumbnail class="hidden absolute inset-0 w-full h-full object-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
                     <div data-eq class="hidden absolute bottom-0 w-full h-full justify-center items-end gap-0.5 px-1 py-1 rounded bg-black/55">
                         <span></span><span></span><span></span><span></span><span></span>
                     </div>
@@ -164,6 +157,12 @@ export function createTrackRow(form: Music, data: MusicTrack): HTMLElement {
             applyDurationLabel(durationEl, durationMetadata(next));
 
             // Обложка: превью встроенной картинки альбома из metadata.thumbnails
+            // Подложка обложки: размытый LQIP из метадаты виден сразу
+            // и остаётся под обложкой после её загрузки
+            const lqipUrl = next.file?.metadata?.placeholder;
+            const lqipImage = element.querySelector<HTMLImageElement>(`:scope [data-lqip]`);
+            if (lqipUrl && lqipImage) lqipImage.src = lqipUrl;
+
             showCover(getCoverUrl(next));
 
         } catch (error) {
@@ -258,69 +257,6 @@ export function createTrackRow(form: Music, data: MusicTrack): HTMLElement {
             playTrackQueue(form, current);
         });
 
-        /**
-         * ***************************************************************************
-         * Открыть контекстное меню строки: автор, добавление в плейлист,
-         * настройки трека.
-         * ***************************************************************************
-         */
-        function openTrackMenu(): void {
-
-            // Над строкой идущей загрузки меню не открываем: настройки,
-            // шаринг и плейлисты требуют сохранённую запись
-            if (current.is_pending) return;
-
-            // Определение списка элементов меню
-            const menuItems: PopoverMenuItem[] = [];
-
-            // menu item: переход на страницу автора трека
-            const goToAuthor: PopoverMenuItem = {
-                text: t("forms.music.context_menu.go_to_author"),
-                iconName: "user",
-                onClick: () => openAuthor(current.owner_id, current.created_display_name)
-            };
-
-            // menu item: добавление трека в музыкальный плейлист
-            const addToPlaylist: PopoverMenuItem = {
-                text: t("forms.music.context_menu.add_to_playlist"),
-                iconName: "List",
-                onClick: () => new MusicPlaylistPicker({ trackId: current.id, options: { insertInto: form.content } })
-            };
-
-            // menu item: поделиться треком — сообщением с вложением в каналы
-            const share: PopoverMenuItem = {
-                text: t("forms.music.context_menu.share"),
-                iconName: "share",
-                onClick: () => shareDocuments(form.content, current.file?.id ? [current.file.id] : [], {
-                    success: t("forms.music.toasts.share_success"),
-                    not_found: t("forms.music.toasts.share_document_not_found")
-                })
-            };
-
-            // menu item: настройки трека
-            const settings: PopoverMenuItem = {
-                text: t("forms.music.context_menu.track_settings"),
-                iconName: "Settings",
-                onClick: () => new MusicTrackSettings({ trackId: current.id, options: { insertInto: form.content } })
-            };
-
-            menuItems.push(goToAuthor);
-            menuItems.push(addToPlaylist);
-            menuItems.push(share);
-            menuItems.push(settings);
-
-            // Создание и открытие контекстного меню на строке
-            const contextMenu = new Overlay(createPopoverMenu(menuItems), {
-                type: "popover",
-                targetNode: element,
-                targetNodeDirection: "bottom"
-            });
-
-            // Открываем меню
-            contextMenu.open();
-
-        }
-
         // Жест: правый клик (ПК) и долгий тап (мобильные) — одно меню
         gestureController = new GestureController(element, {
             tap: {
@@ -331,7 +267,7 @@ export function createTrackRow(form: Music, data: MusicTrack): HTMLElement {
                     if (!IsMobile.get()) return;
                     if (event.cancelable) event.preventDefault();
 
-                    openTrackMenu();
+                    openTrackMenu(form, current, event);
 
                 }
             },
@@ -344,7 +280,7 @@ export function createTrackRow(form: Music, data: MusicTrack): HTMLElement {
                 if (!IsMobile.get()) {
 
                     event.stopPropagation();
-                    openTrackMenu();
+                    openTrackMenu(form, current, event);
 
                 }
 

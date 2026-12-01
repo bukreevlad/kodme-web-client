@@ -309,7 +309,7 @@ export class SecretChatMessageItem {
 
             // Прочитано: две галочки
             case "read":
-                this.statusIcon.prepend(Icons.icon("checks", { classes: ["stroke-brand-600", "dark:stroke-brand-500"] })!);
+                this.statusIcon.prepend(Icons.icon("checks", { classes: ["stroke-[var(--color-brand)]"] })!);
                 break;
 
             // Ошибка доставки
@@ -344,6 +344,7 @@ export class SecretChatMessageItem {
                 }
             },
             tap: {
+                longTapTimeout: 500,
                 onTap: (event) => {
                     // Если нажали на ссылку или кнопку — выходим из onTap,
                     // это позволит браузеру выстрелить обычный 'click'
@@ -357,6 +358,16 @@ export class SecretChatMessageItem {
                         if (event.cancelable) event.preventDefault();
                         contextMenuHandler(event, this);
                     }
+                },
+                onLongTap: (event) => {
+
+                    // Долгий тап — контекстное меню сообщения
+                    if (IsMobile.get()) {
+                        if (event.cancelable) event.preventDefault();
+                        event.stopPropagation();
+                        contextMenuHandler(event, this);
+                    }
+
                 }
             },
             swipe: {

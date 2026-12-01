@@ -142,7 +142,7 @@ function createMenuItem(item: PopoverMenuItem) {
     // Текущий выбор: подсветка строки и галочка справа
     if (item.isActive) {
         itemElement.classList.add("text-[var(--color-brand)]", "font-semibold");
-        const check = Icons.icon("check", { classes: ["stroke-brand-600", "dark:stroke-brand-500"] });
+        const check = Icons.icon("check", { classes: ["stroke-[var(--color-brand)]"] });
         if (check) {
             check.classList.add("ml-auto", "shrink-0");
             itemElement.append(check);

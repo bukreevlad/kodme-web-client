@@ -404,7 +404,7 @@ export class MessageItem {
                     } else if (displayLastViewedId < this.data.id) {
                         this.statusIcon.prepend(Icons.icon("check")!);
                     } else {
-                        this.statusIcon.prepend(Icons.icon("checks", { classes: ["stroke-brand-600", "dark:stroke-brand-500"] })!);
+                        this.statusIcon.prepend(Icons.icon("checks", { classes: ["stroke-[var(--color-brand)]"] })!);
                     }
 
                 }
@@ -522,6 +522,7 @@ export class MessageItem {
                 }
             },
             tap: {
+                longTapTimeout: 500,
                 onTap: (event) => {
                     // Если нажали на ссылку или кнопку — выходим из onTap,
                     // Это позволит браузеру выстрелить обычный 'click', который поймает ваш Urlify.
@@ -535,6 +536,16 @@ export class MessageItem {
                         if (event.cancelable) event.preventDefault();
                         contextMenuHandler(event, this);
                     }
+                },
+                onLongTap: (event) => {
+
+                    // Долгий тап — контекстное меню сообщения
+                    if (IsMobile.get()) {
+                        if (event.cancelable) event.preventDefault();
+                        event.stopPropagation();
+                        contextMenuHandler(event, this);
+                    }
+
                 }
             },
             swipe: {
@@ -661,7 +672,7 @@ export class MessageItem {
             if (lastViewedId != null && lastViewedId < this.data.id) {
                 this.statusIcon.prepend(Icons.icon("check")!);
             } else {
-                this.statusIcon.prepend(Icons.icon("checks", { classes: ["stroke-brand-600", "dark:stroke-brand-500"] })!);
+                this.statusIcon.prepend(Icons.icon("checks", { classes: ["stroke-[var(--color-brand)]"] })!);
             }
         }
 

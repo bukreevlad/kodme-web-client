@@ -81,6 +81,15 @@
     },
     "markdown": {
       "code_block": "Code block"
+    },
+    "attach_deleted": {
+      "image": "Image deleted",
+      "video": "Video deleted",
+      "video_note": "Video message deleted",
+      "audio": "Track deleted",
+      "audio_note": "Voice message deleted",
+      "document": "File deleted",
+      "unavailable": "File is no longer available"
     }
   },
   "utils": {

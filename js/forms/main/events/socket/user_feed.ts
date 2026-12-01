@@ -20,7 +20,9 @@ const USER_FEED_TYPES: Readonly<Record<UserFeedEventType, true>> = {
     folder_created: true,
     folder_removed: true,
     channel_moved_to_folder: true,
-    channel_removed_from_folder: true
+    channel_removed_from_folder: true,
+    read_state_updated: true,
+    participant_viewed: true
 };
 
 /**

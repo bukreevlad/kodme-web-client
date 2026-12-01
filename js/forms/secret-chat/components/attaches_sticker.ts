@@ -2,6 +2,8 @@
 import { Logger } from "../../../utils/logs/logger.js";
 
 // Импортируем handlers
+import { IsMobile } from "../../../utils/helpers/is_mobile.js";
+import { GestureController } from "../../../utils/gesture_controller.js";
 import { contextMenuHandler } from "./handlers/context_menu.js";
 
 // Импортируем типы
@@ -55,12 +57,28 @@ export function createStickerItem(message: SecretChatMessageItem): HTMLImageElem
 
         // Долгое нажатие/ПКМ по стикеру — контекстное меню сообщения:
         // тап занят отображением, меню остаётся по удержанию
-        element.addEventListener("contextmenu", (event) => {
+        new GestureController(element, {
+            threshold: 5,
+            onContextMenu: (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (!IsMobile.get()) {
+                    contextMenuHandler(event, message);
+                }
+            },
+            tap: {
+                longTapTimeout: 500,
+                onLongTap: (event) => {
 
-            event.preventDefault();
-            event.stopPropagation();
-            contextMenuHandler(event, message);
+                    // Если мобильная версия
+                    if (IsMobile.get()) {
+                        if (event.cancelable) event.preventDefault();
+                        event.stopPropagation();
+                        contextMenuHandler(event, message);
+                    }
 
+                }
+            }
         });
 
         return element;

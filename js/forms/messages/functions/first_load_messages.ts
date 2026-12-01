@@ -13,6 +13,7 @@ import { getMessagesHistoryRequest } from "../requests/get_messages_history.js";
 
 // Импортируем functions
 import { messageHistory } from "./load_more_messages.js";
+import { getSessionUserId } from "../../main/functions/session_identity.js";
 
 // Импортируем config
 import { MESSAGES_WINDOW_SIZE } from "../../../config/constants.js";
@@ -308,10 +309,11 @@ function _renderMessages(form: Messages, messages: MessageRecord[], isNeverRead:
 
     messages.forEach((message) => {
         // Фиксируем id сообщения, перед которым будет стоять линия непрочитанных.
-        // НЕ фиксируем, если канал ни разу не читался или это pending-сообщение
-        // (null-проверка якоря закрывает тип: в этой ветке lastViewedId
-        // обязателен — isNeverRead гарантирует его наличие)
-        if (!isPending && !isNeverRead && !form.unreadMarkerBeforeId && lastViewedId != null && message.id > lastViewedId) {
+        // НЕ фиксируем, если канал ни разу не читался, это pending-сообщение
+        // или сообщение своё (свои сервер в непрочитанных не считает —
+        // null-сравнение ловит и их, и отсутствующий author_id)
+        if (!isPending && !isNeverRead && !form.unreadMarkerBeforeId && lastViewedId != null
+            && message.id > lastViewedId && message.author_id !== getSessionUserId()) {
             form.unreadMarkerBeforeId = message.id;
         }
 

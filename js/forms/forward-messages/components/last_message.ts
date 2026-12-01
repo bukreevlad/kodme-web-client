@@ -191,7 +191,7 @@ function renderMessage(data: ChannelRecord): HTMLElement | null {
             const lastViewedId = data.display_last_read_id;
             if (statusIcon) {
                 if (lastViewedId != null && lastViewedId >= data.last_message.id) {
-                    statusIcon.innerHTML = Icons.icon("checks", { classes: ["stroke-brand-600", "dark:stroke-brand-500"] })?.outerHTML ?? "";
+                    statusIcon.innerHTML = Icons.icon("checks", { classes: ["stroke-[var(--color-brand)]"] })?.outerHTML ?? "";
                 } else {
                     statusIcon.innerHTML = Icons.icon("check")?.outerHTML ?? "";
                 }

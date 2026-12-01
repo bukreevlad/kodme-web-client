@@ -64,6 +64,7 @@ export function attachRowActions(form: Comments, item: HTMLElement): void {
                 }
             },
             tap: {
+                longTapTimeout: 500,
                 onTap: (event) => {
 
                     // Если нажали на ссылку или кнопку — выходим из onTap,
@@ -77,6 +78,17 @@ export function attachRowActions(form: Comments, item: HTMLElement): void {
                         const data = getData();
                         if (data) contextMenuHandler(event, form, data);
                     }
+                },
+                onLongTap: (event) => {
+
+                    // Долгий тап — контекстное меню комментария
+                    if (IsMobile.get()) {
+                        if (event.cancelable) event.preventDefault();
+                        event.stopPropagation();
+                        const data = getData();
+                        if (data) contextMenuHandler(event, form, data);
+                    }
+
                 }
             },
             swipe: {

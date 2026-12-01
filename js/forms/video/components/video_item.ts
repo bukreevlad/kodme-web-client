@@ -5,23 +5,18 @@ import { IsMobile } from "../../../utils/helpers/is_mobile.js";
 import { GestureController } from "../../../utils/gesture_controller.js";
 import { getThumbnailSizeQuery } from "../../../utils/helpers/get_thumbnail_size_query.js";
 import { applyDurationLabel } from "../../../utils/media/apply_duration_label.js";
-import { shareDocuments } from "../../../utils/messages/share_documents.js";
 
 // Импортируем forms
 import { MediaViewer } from "../../media-viewer/index.js";
-import { VideoPlaylistPicker } from "../../video-playlist-picker/index.js";
-import { VideoSettings } from "../../video-settings/index.js";
 
 // Импортируем functions
 import { openAuthor } from "../functions/open_author.js";
 
 // Импортируем components
-import { Overlay } from "../../../components/overlay/index.js";
-import { createPopoverMenu } from "../../../components/overlay/popover_menu.js";
+import { openCardMenu } from "./video_item_context_menu.js";
 
 // Импортируем типы
 import { isVideoItem } from "../types.js";
-import type { PopoverMenuItem } from "../../../components/overlay/popover_menu.js";
 import type { StoreEventName } from "../../../utils/store.js";
 import type { Thumbnail } from "../../../utils/helpers/get_thumbnail_size_query.js";
 import type { MediaItem } from "../../media-viewer/types.js";
@@ -86,7 +81,7 @@ export function createVideoItem(form: Video, data: VideoItem): HTMLElement {
         return new DOMParser().parseFromString(`
             <div class="item flex flex-col gap-1 p-0 bg-[var(--second-bg)] cursor-pointer rounded-lg overflow-hidden transition-all duration-200 motion-reduce:transition-none motion-safe:hover:scale-[1.02] motion-safe:hover:shadow-md motion-safe:active:scale-[.99]">
                 <div data-media class="relative flex flex-col gap-0 self-center w-full h-full aspect-16/9">
-                    <img data-thumbnail class="w-full h-full aspect-16/9 object-cover bg-[var(--second-bg)]" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
+                    <img data-thumbnail class="w-full h-full aspect-16/9 object-cover bg-[var(--second-bg)] z-1" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
                     <div data-placeholder class="absolute w-full h-full aspect-16/9 bg-[var(--second-bg)] pointer-events-none">
                         <img data-img-placeholder class="absolute w-full h-full aspect-16/9 object-cover bg-[var(--second-bg)]" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false"/>
                     </div>
@@ -121,6 +116,12 @@ export function createVideoItem(form: Video, data: VideoItem): HTMLElement {
             const duration = element.querySelector<HTMLElement>(":scope [data-duration]");
 
             // Обложка: документ-обложка, иначе превью самого файла
+            // Подложка обложки: размытый LQIP из метадаты виден сразу
+            // и остаётся под обложкой после её загрузки
+            const lqipUrl = next.file?.metadata?.placeholder;
+            const lqipImage = element.querySelector<HTMLImageElement>(`:scope [data-img-placeholder]`);
+            if (lqipUrl && lqipImage) lqipImage.src = lqipUrl;
+
             showCover(getCoverUrl(next));
 
             // Бейдж длительности (прячется, если длительность неизвестна)
@@ -191,8 +192,7 @@ export function createVideoItem(form: Video, data: VideoItem): HTMLElement {
             thumbImage.classList.remove("hidden");
             thumbImage.src = coverUrl;
 
-            // Обложка есть — плейсхолдер прячем
-            placeholderImage.classList.add("hidden");
+            // Плейсхолдер (LQIP) не прячем — обложка ложится поверх него
 
         } else {
             showPlaceholder();
@@ -267,72 +267,6 @@ export function createVideoItem(form: Video, data: VideoItem): HTMLElement {
             openAuthor(current.owner_id, current.created_display_name);
         });
 
-        /**
-         * ***************************************************************************
-         * Открыть контекстное меню карточки: переход к автору, добавление
-         * в плейлист, поделиться, настройки видео.
-         * ***************************************************************************
-         */
-        function openCardMenu(): void {
-
-            // Над карточкой идущей загрузки меню не открываем: настройки
-            // и шаринг требуют сохранённую запись
-            if (current.is_pending) return;
-
-            // Определение списка элементов меню
-            const menuItems: PopoverMenuItem[] = [];
-
-            // menu item
-            const addToPlaylist: PopoverMenuItem = {
-                text: t("forms.video.context_menu.add_to_playlist"),
-                iconName: "List",
-                onClick: () => new VideoPlaylistPicker({ videoId: current.id, options: { insertInto: form.content } })
-            };
-
-            // menu item: поделиться видео — сообщением с вложением в каналы
-            const share: PopoverMenuItem = {
-                text: t("forms.video.context_menu.share"),
-                iconName: "share",
-                onClick: () => {
-                    const documentId = current.document_id ?? current.file?.id;
-                    shareDocuments(form.content, documentId ? [documentId] : [], {
-                        success: t("forms.video.toasts.share_success"),
-                        not_found: t("forms.video.toasts.share_document_not_found")
-                    });
-                }
-            };
-
-            // menu item
-            const settings: PopoverMenuItem = {
-                text: t("forms.video.context_menu.video_settings"),
-                iconName: "Settings",
-                onClick: () => new VideoSettings({ videoId: current.id, options: { insertInto: form.content } })
-            };
-
-            // menu item
-            const goToAuthor: PopoverMenuItem = {
-                text: t("forms.video.context_menu.go_to_author"),
-                iconName: "user",
-                onClick: () => openAuthor(current.owner_id, current.created_display_name)
-            };
-
-            menuItems.push(goToAuthor);
-            menuItems.push(addToPlaylist);
-            menuItems.push(share);
-            menuItems.push(settings);
-
-            // Создание и открытие контекстного меню на карточке
-            const contextMenu = new Overlay(createPopoverMenu(menuItems), {
-                type: "popover",
-                targetNode: element,
-                targetNodeDirection: "bottom"
-            });
-
-            // Открываем меню
-            contextMenu.open();
-
-        }
-
         // Жест: правый клик (ПК) и долгий тап (мобильные) — одно меню
         const gestureController = new GestureController(element, {
             tap: {
@@ -343,7 +277,7 @@ export function createVideoItem(form: Video, data: VideoItem): HTMLElement {
                     if (!IsMobile.get()) return;
                     if (event.cancelable) event.preventDefault();
 
-                    openCardMenu();
+                    openCardMenu(form, current, event);
 
                 }
             },
@@ -356,7 +290,7 @@ export function createVideoItem(form: Video, data: VideoItem): HTMLElement {
                 if (!IsMobile.get()) {
 
                     event.stopPropagation();
-                    openCardMenu();
+                    openCardMenu(form, current, event);
 
                 }
 

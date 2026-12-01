@@ -78,7 +78,7 @@ export function createVideoPlaylistItemRow(form: VideoPlaylistDetail, data: Vide
         return new DOMParser().parseFromString(`
             <div class="item flex flex-col gap-1 p-0 bg-[var(--second-bg)] cursor-pointer rounded-lg overflow-hidden">
                 <div data-media class="relative flex flex-col gap-0 self-center w-full h-full aspect-16/9">
-                    <img data-thumbnail class="w-full h-full aspect-16/9 object-cover bg-[var(--second-bg)]" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
+                    <img data-thumbnail class="w-full h-full aspect-16/9 object-cover bg-[var(--second-bg)] z-1" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
                     <div data-placeholder class="absolute w-full h-full aspect-16/9 bg-[var(--second-bg)] pointer-events-none">
                         <img data-img-placeholder class="absolute w-full h-full aspect-16/9 object-cover bg-[var(--second-bg)]" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false"/>
                     </div>
@@ -142,6 +142,12 @@ export function createVideoPlaylistItemRow(form: VideoPlaylistDetail, data: Vide
             const creator = element.querySelector<HTMLElement>(":scope [data-creator]");
 
             // Обложка: документ-обложка видео, иначе превью файла
+            // Подложка обложки: размытый LQIP из метадаты виден сразу
+            // и остаётся под обложкой после её загрузки
+            const lqipUrl = next.video.file?.metadata?.placeholder;
+            const lqipImage = element.querySelector<HTMLImageElement>(`:scope [data-img-placeholder]`);
+            if (lqipUrl && lqipImage) lqipImage.src = lqipUrl;
+
             showCover(getCoverUrl(next));
 
             // Отображаем данные
@@ -201,7 +207,8 @@ export function createVideoPlaylistItemRow(form: VideoPlaylistDetail, data: Vide
 
             thumbImage.classList.remove("hidden");
             thumbImage.src = coverUrl;
-            placeholderImage.classList.add("hidden");
+
+            // Плейсхолдер (LQIP) не прячем — обложка ложится поверх него
 
         } else {
             showPlaceholder();

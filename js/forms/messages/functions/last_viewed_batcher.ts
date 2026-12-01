@@ -16,7 +16,12 @@ import { Logger } from "../../../utils/logs/logger.js";
  *   промежуточные значения терялись без пользы.
  *
  * Решение: храним последний message_id и отправляем его не чаще, чем раз в
- * `intervalMs`, а при закрытии чата — досылаем (flush).
+ * `intervalMs`, а при закрытии чата — досылаем (flush). Неудачная отправка
+ * не теряет отметку: она возвращается в очередь и повторяется через
+ * `retryIntervalMs`.
+ *
+ * Счётчик непрочитанных батчер НЕ считает: сервер возвращает авторитетное
+ * число в ответе на отметку (см. `requests/update_last_read_id.js`).
  *
  * Экземпляр живёт на форме (`form.lastViewedBatcher`): у каждого чата своя
  * отметка, глобальное состояние смешивало бы каналы.
@@ -30,8 +35,8 @@ import { Logger } from "../../../utils/logs/logger.js";
  */
 type LastViewedId = string;
 
-/** Функция отправки отметки: (messageId, сколько сообщений прочитано с прошлой отправки). */
-export type LastViewedFlushCallback = (messageId: LastViewedId, readCount: number) => void | Promise<void>;
+/** Функция отправки отметки. */
+export type LastViewedFlushCallback = (messageId: LastViewedId) => void | Promise<void>;
 
 /**
  * ***************************************************************************
@@ -43,6 +48,9 @@ export class LastViewedBatcher {
     /** Минимальный интервал между отправками в миллисекундах. */
     intervalMs: number;
 
+    /** Интервал повтора после неудачной отправки в миллисекундах. */
+    retryIntervalMs: number;
+
     /** Функция отправки (задаётся вызывающим кодом, null после destroy). */
     flushCallback: LastViewedFlushCallback | null;
 
@@ -51,12 +59,6 @@ export class LastViewedBatcher {
 
     /** Последний message_id, который нужно отправить. */
     pendingMessageId: LastViewedId | null;
-
-    /** Сколько сообщений было прочитано с момента последней отправки.
-     * Именно на это число уменьшается счётчик непрочитанных: вычитать
-     * «минус один» на каждое событие обсервера нельзя — при батче один
-     * запрос закрывает сразу десяток прочитанных сообщений. */
-    readCount: number;
 
     /** Таймер отложенной отправки. */
     timerId: ReturnType<typeof setTimeout> | null;
@@ -75,12 +77,17 @@ export class LastViewedBatcher {
      */
     constructor(options: {
         intervalMs?: number;
+        retryIntervalMs?: number;
         flushCallback?: LastViewedFlushCallback;
         context?: string;
     } = {}) {
 
         // Отправляем не чаще раза в интервал (защита от сетевого шторма)
         this.intervalMs = options.intervalMs ?? 700;
+
+        // Повтор после ошибки — реже обычной отправки: не долбим сервер,
+        // который и так недоступен
+        this.retryIntervalMs = options.retryIntervalMs ?? 5000;
 
         // Что именно отправлять — задаётся вызывающим кодом (обычно это функция
         // UpdateLastViewedMessageIdRequest с формой). Опциональность нормализуем
@@ -92,9 +99,6 @@ export class LastViewedBatcher {
 
         // Последний message_id, который нужно отправить
         this.pendingMessageId = null;
-
-        // Сколько сообщений было прочитано с момента последней отправки
-        this.readCount = 0;
 
         // Таймер отложенной отправки
         this.timerId = null;
@@ -125,9 +129,6 @@ export class LastViewedBatcher {
         if (this.pendingMessageId === null || isNewer(messageId, this.pendingMessageId)) {
             this.pendingMessageId = messageId;
         }
-
-        // Считаем прочитанные сообщения: по ним батчер пересчитает непрочитанные
-        this.readCount += 1;
 
         // Отправка уже идёт — запомним и отправим следом
         if (this.isFlushing) {
@@ -171,21 +172,19 @@ export class LastViewedBatcher {
 
         const messageId = this.pendingMessageId;
         this.pendingMessageId = null;
-
-        // Забираем счётчик прочитанных и сразу обнуляем: если отправка упадёт,
-        // значения всё равно не восстановить — на следующем такте счётчик
-        // будет посчитан заново от серверного значения.
-        const readCount = this.readCount;
-        this.readCount = 0;
         this.isFlushing = true;
 
         try {
             // После destroy колбэк обнулён — отправлять нечего
-            await this.flushCallback?.(messageId, readCount);
+            await this.flushCallback?.(messageId);
         } catch (error) {
 
-            // Отметка о прочтении не критична: логируем и идём дальше.
+            // Отметка о прочтении не критична, но её не теряем: логируем
+            // и возвращаем в очередь — отправится повтором
             Logger.error(`${this.context}: не удалось отправить отметку о прочтении ${messageId}.`, error);
+            if (this.pendingMessageId === null || isNewer(messageId, this.pendingMessageId)) {
+                this.pendingMessageId = messageId;
+            }
 
         } finally {
 
@@ -196,6 +195,15 @@ export class LastViewedBatcher {
                 const queued = this.queuedWhileFlushing;
                 this.queuedWhileFlushing = null;
                 this.schedule(queued);
+            }
+
+            // Осталась невысланная отметка (повтор после ошибки): schedule()
+            // выше уже поставил таймер — не дублируем
+            if (this.pendingMessageId !== null && this.timerId === null) {
+                this.timerId = setTimeout(() => {
+                    this.timerId = null;
+                    this.flush();
+                }, this.retryIntervalMs);
             }
 
         }
@@ -219,7 +227,6 @@ export class LastViewedBatcher {
         // Чистим состояние
         this.pendingMessageId = null;
         this.queuedWhileFlushing = null;
-        this.readCount = 0;
         this.isFlushing = false;
         this.flushCallback = null;
 

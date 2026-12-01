@@ -9,6 +9,7 @@ import * as Attachments from "../../../utils/messages/attachments.js";
 
 // Импортируем forms
 import { MediaViewer } from "../../media-viewer/index.js";
+import { isDeletedAttach } from "../../../components/attach_deleted.js";
 
 // Импортируем типы
 import { normalizeAttachments, sortAttachmentsByFiles } from "./types.js";
@@ -89,6 +90,8 @@ export function createImageItem(message: AttachParent, data: AttachmentData): HT
             // массив и temp-object-map к одному виду — индексация по ключу
             // объекта падала бы на массиве.
             for (const attach of Attachments.normalize(attachments)) {
+                // Удалённые файлы в просмотрщик не попадают — их больше нет
+                if (isDeletedAttach(attach)) continue;
                 if (isKind("image", attach.type || attach.mime_type)) mediaCount.push(attach);
                 if (isKind("video", attach.type || attach.mime_type)) mediaCount.push(attach);
             }
@@ -179,6 +182,8 @@ export function createImageItem(message: AttachParent, data: AttachmentData): HT
             // значение id и локальные поля (_file) сохраняются как есть.
             const ordered = sortAttachmentsByFiles(normalizeAttachments(message.data.attachments), message.data.files);
             for (const attach of ordered) {
+                // Удалённые файлы в просмотрщик не попадают — их больше нет
+                if (isDeletedAttach(attach)) continue;
 
                 // Просмотрщик открываем только готовым файлам (расшифрованный
                 // оригинал в _file): до прихода оригинала показывать нечего

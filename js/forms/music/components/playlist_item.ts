@@ -13,12 +13,10 @@ import { MusicPlaylistDetail } from "../../music-playlist-detail/index.js";
 import { openAuthor } from "../functions/open_author.js";
 
 // Импортируем components
-import { Overlay } from "../../../components/overlay/index.js";
-import { createPopoverMenu } from "../../../components/overlay/popover_menu.js";
+import { openCardMenu } from "./playlist_item_context_menu.js";
 
 // Импортируем типы
 import { isMusicPlaylist } from "../types.js";
-import type { PopoverMenuItem } from "../../../components/overlay/popover_menu.js";
 import type { StoreEventName } from "../../../utils/store.js";
 import type { Thumbnail } from "../../../utils/helpers/get_thumbnail_size_query.js";
 import type { Music } from "../index.js";
@@ -202,7 +200,11 @@ export function createMusicPlaylistItem(form: Music, data: MusicPlaylist): HTMLE
      * @param url - URL обложки трека (null — обложки нет).
      * ***************************************************************************
      */
-    function fillCell(cell: HTMLElement, url: string | null): void {
+    function fillCell(cell: HTMLElement, url: string | null, lqip?: string | null): void {
+
+        // Размытый LQIP из метадаты — подложка под обложкой ячейки
+        cell.style.backgroundImage = lqip ? `url("${lqip}")` : "";
+        cell.style.backgroundSize = "cover";
 
         const image = cell.querySelector<HTMLImageElement>(":scope [data-cell-img]");
         const icon = cell.querySelector<HTMLElement>(":scope [data-cell-icon]");
@@ -264,7 +266,10 @@ export function createMusicPlaylistItem(form: Music, data: MusicPlaylist): HTMLE
         };
 
         // Обложка во весь квадрат; ошибка загрузки уводит в иконку
-        const showCover = (url: string) => {
+        const showCover = (url: string, lqip?: string | null) => {
+            // Размытый LQIP из метадаты — подложка под обложкой
+            coverImage.style.backgroundImage = lqip ? `url("${lqip}")` : "";
+            coverImage.style.backgroundSize = "cover";
             hideLayers();
             coverImage.onerror = () => showPlaceholder();
             coverImage.classList.remove("hidden");
@@ -274,13 +279,14 @@ export function createMusicPlaylistItem(form: Music, data: MusicPlaylist): HTMLE
         // ---------- ОБЛОЖКА ПЛЕЙЛИСТА ----------
         const coverUrl = getCoverUrl(next);
         if (coverUrl) {
-            showCover(coverUrl);
+            showCover(coverUrl, next.thumbnail?.metadata?.placeholder ?? null);
             return;
         }
         // ---------- ОБЛОЖКА ПЛЕЙЛИСТА ----------
 
         // Обложки первых треков по позициям: без обложки — null (плитка)
-        const covers = (next.top_tracks ?? []).slice(0, 4).map((track) => getTrackCoverUrl(track));
+        const top = (next.top_tracks ?? []).slice(0, 4);
+        const covers = top.map((track) => getTrackCoverUrl(track));
         const filled = covers.filter((url): url is string => Boolean(url));
 
         // ---------- МОЗАИКА ТРЕКОВ ----------
@@ -292,7 +298,7 @@ export function createMusicPlaylistItem(form: Music, data: MusicPlaylist): HTMLE
             grid.classList.remove("hidden");
             grid.classList.add("grid");
 
-            cells.forEach((cell, index) => fillCell(cell, covers[index] ?? null));
+            cells.forEach((cell, index) => fillCell(cell, covers[index] ?? null, top[index]?.placeholder ?? null));
             return;
         }
         // ---------- МОЗАИКА ТРЕКОВ ----------
@@ -300,7 +306,7 @@ export function createMusicPlaylistItem(form: Music, data: MusicPlaylist): HTMLE
         // Единственная обложка трека — во весь квадрат
         const single = filled[0];
         if (single) {
-            showCover(single);
+            showCover(single, top[covers.indexOf(single)]?.placeholder ?? null);
             return;
         }
 
@@ -324,32 +330,6 @@ export function createMusicPlaylistItem(form: Music, data: MusicPlaylist): HTMLE
             openAuthor(current.owner_id, current.created_display_name);
         });
 
-        /**
-         * ***************************************************************************
-         * Открыть контекстное меню карточки: переход к автору.
-         * ***************************************************************************
-         */
-        function openCardMenu(): void {
-
-            // menu item
-            const goToAuthor: PopoverMenuItem = {
-                text: t("forms.music.context_menu.go_to_author"),
-                iconName: "user",
-                onClick: () => openAuthor(current.owner_id, current.created_display_name)
-            };
-
-            // Создание и открытие контекстного меню на карточке
-            const contextMenu = new Overlay(createPopoverMenu([goToAuthor]), {
-                type: "popover",
-                targetNode: element,
-                targetNodeDirection: "bottom"
-            });
-
-            // Открываем меню
-            contextMenu.open();
-
-        }
-
         // Жест: правый клик (ПК) и долгий тап (мобильные) — одно меню
         const gestureController = new GestureController(element, {
             tap: {
@@ -360,7 +340,7 @@ export function createMusicPlaylistItem(form: Music, data: MusicPlaylist): HTMLE
                     if (!IsMobile.get()) return;
                     if (event.cancelable) event.preventDefault();
 
-                    openCardMenu();
+                    openCardMenu(current, event);
 
                 }
             },
@@ -373,7 +353,7 @@ export function createMusicPlaylistItem(form: Music, data: MusicPlaylist): HTMLE
                 if (!IsMobile.get()) {
 
                     event.stopPropagation();
-                    openCardMenu();
+                    openCardMenu(current, event);
 
                 }
 

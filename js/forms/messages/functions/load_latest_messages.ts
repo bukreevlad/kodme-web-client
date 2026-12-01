@@ -14,6 +14,7 @@ import { getMessagesHistoryRequest } from "../requests/get_messages_history.js";
 
 // Импортируем functions
 import { messageHistory } from "./load_more_messages.js";
+import { getSessionUserId } from "../../main/functions/session_identity.js";
 
 // Импортируем config
 import { MESSAGES_WINDOW_SIZE } from "../../../config/constants.js";
@@ -198,12 +199,13 @@ async function rebuildWindow(form: Messages, messages: MessageRecord[]): Promise
     // Страховка порядка: хвост должен идти строго по возрастанию id
     messages.sort((a, b) => a.id.localeCompare(b.id));
 
-    // Фиксируем маркер непрочитанных перед первым сообщением новее last_viewed
-    // (канал может быть ещё не загружен — тогда маркер не фиксируем)
+    // Фиксируем маркер непрочитанных перед первым ЧУЖИМ сообщением новее
+    // last_viewed (свои сервер в непрочитанных не считает; канал может быть
+    // ещё не загружен — тогда маркер не фиксируем)
     const lastViewedId = form.channel?.last_read_id;
     const isNeverRead = !lastViewedId || lastViewedId === ZERO_UUID || lastViewedId === ZERO_UUID_V7;
     if (!isNeverRead) {
-        const firstUnread = messages.find((message) => message.id > lastViewedId);
+        const firstUnread = messages.find((message) => message.id > lastViewedId && message.author_id !== getSessionUserId());
         if (firstUnread) form.unreadMarkerBeforeId = firstUnread.id;
     }
 

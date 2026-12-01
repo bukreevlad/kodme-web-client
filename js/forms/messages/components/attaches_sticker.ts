@@ -4,7 +4,8 @@ import { CacheManager } from "../../../utils/cache_manager.js";
 import { forStorage } from "../../../utils/network/storage_url.js";
 
 // Импортируем handlers
-import { contextMenuHandler } from "./handlers/context_menu.js";
+import { IsMobile } from "../../../utils/helpers/is_mobile.js";
+import { GestureController } from "../../../utils/gesture_controller.js";import { contextMenuHandler } from "./handlers/context_menu.js";
 import { openStickerPakHandler } from "./handlers/open_sticker_pak.js";
 
 // Импортируем типы
@@ -58,12 +59,28 @@ export function createStickerItem(message: MessageItem): HTMLImageElement | null
 
         // Долгое нажатие/ПКМ по стикеру — контекстное меню сообщения: на
         // мобильных тап занят набором, меню остаётся по удержанию
-        element.addEventListener("contextmenu", (event) => {
+        new GestureController(element, {
+            threshold: 5,
+            onContextMenu: (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (!IsMobile.get()) {
+                    contextMenuHandler(event, message);
+                }
+            },
+            tap: {
+                longTapTimeout: 500,
+                onLongTap: (event) => {
 
-            event.preventDefault();
-            event.stopPropagation();
-            contextMenuHandler(event, message);
+                    // Если мобильная версия
+                    if (IsMobile.get()) {
+                        if (event.cancelable) event.preventDefault();
+                        event.stopPropagation();
+                        contextMenuHandler(event, message);
+                    }
 
+                }
+            }
         });
 
         return element;

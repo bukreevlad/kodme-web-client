@@ -15,6 +15,8 @@ import { addFolderTab } from "./add_folder_tab.js";
 import { removeFolderTab } from "./remove_folder_tab.js";
 import { addChannelToFolderPane, removeChannelFromFolderPane } from "./folder_pane.js";
 import { updateFolderUnread } from "./update_folder_unread.js";
+import { applyReadState, isReadStateData } from "./apply_read_state.js";
+import { applyParticipantReadState, isParticipantReadStateData } from "./apply_participant_read_state.js";
 
 // Импортируем events (апплайеры событий к локальным хранилищам и UI)
 import { applyChannelNew } from "../events/socket/channels/new.js";
@@ -155,6 +157,21 @@ async function dispatch(event: UserFeedEvent): Promise<void> {
             const channelId = payloadString(event, "channel_id");
             if (!channelId) return;
             await applyChannelRemove({ channel_id: channelId });
+            return;
+        }
+
+        // Своя позиция чтения: отметка с другого устройства либо догонка —
+        // позиция и серверный счётчик перетирают локальные значения
+        case "read_state_updated": {
+            if (!isReadStateData(event.payload)) return;
+            await applyReadState(event.payload);
+            return;
+        }
+
+        // Собеседник прочитал диалог: галочки на своих сообщениях
+        case "participant_viewed": {
+            if (!isParticipantReadStateData(event.payload)) return;
+            await applyParticipantReadState(event.payload);
             return;
         }
 

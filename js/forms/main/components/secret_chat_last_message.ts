@@ -73,7 +73,7 @@ export function createSecretChatLastMessage(item: SecretChatItem): HTMLElement |
             // invariant: иконки check/checks входят в набор Icons
             const lastViewedId = item.data.display_last_read_id;
             if (lastViewedId != null && lastViewedId >= data.id) {
-                statusIcon.innerHTML = Icons.icon("checks", { classes: ["stroke-brand-600", "dark:stroke-brand-500"] })?.outerHTML ?? "";
+                statusIcon.innerHTML = Icons.icon("checks", { classes: ["stroke-[var(--color-brand)]"] })?.outerHTML ?? "";
             } else {
                 statusIcon.innerHTML = Icons.icon("check")?.outerHTML ?? "";
             }

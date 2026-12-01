@@ -51,6 +51,9 @@ export interface TrackFilePayload {
         /** Превью обложки из встроенного picture (обработаны сервером). */
         thumbnails?: Thumbnail[];
 
+        /** LQIP-placeholder (data-URI размытого превью). */
+        placeholder?: string | null;
+
         /** Осциллограмма 0..1. */
         wave_form?: number[] | null;
 
@@ -166,6 +169,9 @@ export interface MusicPlaylist extends StoreItem {
             /** Превью по ширинам. */
             thumbnails?: Thumbnail[];
 
+            /** LQIP-placeholder (data-URI размытого превью). */
+            placeholder?: string | null;
+
         } | null;
 
     } | null;
@@ -188,6 +194,9 @@ export interface MusicPlaylistTopTrack {
 
     /** Превью обложки трека из метадаты файла. */
     thumbnails?: Thumbnail[] | null;
+
+    /** LQIP-placeholder (data-URI размытого превью). */
+    placeholder?: string | null;
 
 }
 

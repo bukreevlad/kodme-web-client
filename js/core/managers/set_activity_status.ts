@@ -54,6 +54,18 @@ export class ActivityStatusManager {
     }
 
     /**
+     * Является ли канал диалогом: в диалоге статус активности показываем
+     * без имени собеседника.
+     * @param {string} channelId - Id канала
+     * @returns {boolean} - true, если канал — диалог
+     */
+    private static _isDialogChannel(channelId: string): boolean {
+        const messagesForm = FormsRegistry.getOwner<Messages>(`messages:${channelId}`);
+        if (messagesForm?.channel) return messagesForm.channel.kind === "dialog";
+        return FormsRegistry.getOwner<Main>("main")?.store?.get(channelId)?.kind === "dialog";
+    }
+
+    /**
      * ***************************************************************************
      * Регистрация активности пользователя в канале
      * @param {ActivityData} [data] - Входные данные
@@ -177,6 +189,9 @@ export class ActivityStatusManager {
         const activeUsers = this.channels.get(channelId);
         if (!activeUsers || activeUsers.size === 0) return;
 
+        // В диалоге имя не показываем: и так понятно, кто печатает
+        const isDialog = ActivityStatusManager._isDialogChannel(channelId);
+
         // Группируем по экшенам
         const groups: Partial<Record<ActivityAction, string[]>> = {};
         for (const user of activeUsers.values()) {
@@ -203,14 +218,6 @@ export class ActivityStatusManager {
             if (usersInAction === undefined || currentAction === undefined) return;
 
             const count = usersInAction.length;
-
-            const maxNamesToShow = 3;
-            let namesString = usersInAction.slice(0, maxNamesToShow).join(", ");
-
-            if (count > maxNamesToShow) {
-                namesString += ` ${t("forms.main.components.channels.last_message.status_activity.and_or")} ${count - maxNamesToShow}`;
-            }
-
             const isMultiple = count > 1;
             let actionText = "";
 
@@ -235,8 +242,19 @@ export class ActivityStatusManager {
                     break;
             }
 
-            // Финальная строка
-            finalString = `${namesString} ${actionText}`;
+            // Финальная строка: в диалоге имя собеседника не добавляем
+            if (isDialog) {
+                finalString = actionText;
+            } else {
+                const maxNamesToShow = 3;
+                let namesString = usersInAction.slice(0, maxNamesToShow).join(", ");
+
+                if (count > maxNamesToShow) {
+                    namesString += ` ${t("forms.main.components.channels.last_message.status_activity.and_or")} ${count - maxNamesToShow}`;
+                }
+
+                finalString = `${namesString} ${actionText}`;
+            }
 
         }
 

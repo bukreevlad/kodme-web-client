@@ -8,6 +8,7 @@ import { createAudioItem } from "./attaches_audio.js";
 import { createVideoItem } from "./attaches_video.js";
 import { createVideoNoteItem } from "./attaches_video_note.js";
 import { createDocumentItem } from "./attaches_document.js";
+import { createDeletedAttach, isDeletedAttach, resolveDeletedKind } from "../../../components/attach_deleted.js";
 import { createImageItem } from "./attaches_image.js";
 
 // Импортируем типы
@@ -79,6 +80,22 @@ export function commentAttaches(comment: CommentRecord, item: HTMLElement): void
 
             // Тип вложения определяет единый классификатор
             const type = AttachClassifier.classify(attachment);
+            // Удалённый файл: заглушка по виду контента — действия
+            // не начинаются, файла в хранилище больше нет
+            if (isDeletedAttach(attachment)) {
+                const isNote = AttachClassifier.isAudioNote(attachment) || AttachClassifier.isVideoNote(attachment);
+                const kind = resolveDeletedKind(type, isNote);
+                const deleted = createDeletedAttach(attachment, kind);
+                if (kind === "audio" || kind === "audio_note") {
+                    audiosContainer.append(deleted);
+                } else if (kind === "document") {
+                    documentsContainer.append(deleted);
+                } else {
+                    mediaContainer.append(deleted);
+                }
+                continue;
+            }
+
 
             // Изображение
             if (type === AttachClassifier.ATTACH_TYPES.IMAGE) {

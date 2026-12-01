@@ -5,7 +5,6 @@ import { IsMobile } from "../../../utils/helpers/is_mobile.js";
 import { GestureController } from "../../../utils/gesture_controller.js";
 import { getThumbnailSizeQuery } from "../../../utils/helpers/get_thumbnail_size_query.js";
 import { applyDurationLabel } from "../../../utils/media/apply_duration_label.js";
-import { shareDocuments } from "../../../utils/messages/share_documents.js";
 
 // Импортируем handlers
 import { moveItem } from "../handlers/move_item.js";
@@ -15,10 +14,9 @@ import { removeItem } from "../handlers/remove_item.js";
 import { toPlayerMetadata } from "../../music/functions/play_queue.js";
 
 // Импортируем components
+import { openRowMenu } from "./item_row_context_menu.js";
 import { Buttons } from "../../../components/buttons.js";
 import { Icons } from "../../../utils/icons.js";
-import { Overlay } from "../../../components/overlay/index.js";
-import { createPopoverMenu } from "../../../components/overlay/popover_menu.js";
 
 // Импортируем типы
 import { isMusicPlaylistItemRow } from "../types.js";
@@ -26,7 +24,6 @@ import type { AudioPlayerTrack } from "../../../utils/audio/audio_player.js";
 import type { StoreEventName } from "../../../utils/store.js";
 import type { Thumbnail } from "../../../utils/helpers/get_thumbnail_size_query.js";
 import type { MusicPlaylistDetail } from "../index.js";
-import type { PopoverMenuItem } from "../../../components/overlay/popover_menu.js";
 import { t } from "../../../utils/i18n/index.js";
 import type { MusicPlaylistItemRow } from "../types.js";
 
@@ -87,10 +84,11 @@ export function createMusicPlaylistItemRow(form: MusicPlaylistDetail, data: Musi
         return new DOMParser().parseFromString(`
             <div class="item flex flex-row gap-2 p-1 items-center  hover:bg-[var(--second-bg)] active:bg-[var(--second-bg)] cursor-pointer rounded-lg">
                 <div data-media class="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-[var(--second-bg)]">
-                    <img data-thumbnail class="hidden w-full h-full object-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
-                    <div data-placeholder class="w-full h-full flex items-center justify-center text-[var(--text-muted)]">
+                    <div data-placeholder class="absolute inset-0 flex items-center justify-center text-[var(--text-muted)]">
                         ${Icons.icon("music")?.outerHTML ?? ""}
                     </div>
+                    <img data-lqip class="absolute inset-0 w-full h-full object-cover" draggable="false" />
+                    <img data-thumbnail class="hidden absolute inset-0 w-full h-full object-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
                 </div>
                 <div class="flex flex-col gap-0 justify-center min-w-0 flex-1">
                     <span data-title class="font-semibold truncate"></span>
@@ -156,6 +154,12 @@ export function createMusicPlaylistItemRow(form: MusicPlaylistDetail, data: Musi
             const tags = track.file?.metadata?.tags;
 
             // Обложка: превью встроенной картинки альбома из metadata.thumbnails
+            // Подложка обложки: размытый LQIP из метадаты виден сразу
+            // и остаётся под обложкой после её загрузки
+            const lqipUrl = next.track.file?.metadata?.placeholder;
+            const lqipImage = element.querySelector<HTMLImageElement>(`:scope [data-lqip]`);
+            if (lqipUrl && lqipImage) lqipImage.src = lqipUrl;
+
             showCover(getCoverUrl(next));
 
             // Длительность из метадаты (бейдж прячется, если её нет)
@@ -245,35 +249,6 @@ export function createMusicPlaylistItemRow(form: MusicPlaylistDetail, data: Musi
         // в позиционном порядке
         element.addEventListener("click", () => playQueue());
 
-        /**
-         * ***************************************************************************
-         * Открыть контекстное меню строки: поделиться треком.
-         * ***************************************************************************
-         */
-        function openRowMenu(): void {
-
-            // menu item: поделиться треком — сообщением с вложением в каналы
-            const share: PopoverMenuItem = {
-                text: t("forms.music.context_menu.share"),
-                iconName: "share",
-                onClick: () => shareDocuments(form.content, current.track.file?.id ? [current.track.file.id] : [], {
-                    success: t("forms.music.toasts.share_success"),
-                    not_found: t("forms.music.toasts.share_document_not_found")
-                })
-            };
-
-            // Создание и открытие контекстного меню на строке
-            const contextMenu = new Overlay(createPopoverMenu([share]), {
-                type: "popover",
-                targetNode: element,
-                targetNodeDirection: "bottom"
-            });
-
-            // Открываем меню
-            contextMenu.open();
-
-        }
-
         // Жест: правый клик (ПК) и долгий тап (мобильные) — одно меню
         const gestureController = new GestureController(element, {
             tap: {
@@ -284,7 +259,7 @@ export function createMusicPlaylistItemRow(form: MusicPlaylistDetail, data: Musi
                     if (!IsMobile.get()) return;
                     if (event.cancelable) event.preventDefault();
 
-                    openRowMenu();
+                    openRowMenu(form, current, event);
 
                 }
             },
@@ -297,7 +272,7 @@ export function createMusicPlaylistItemRow(form: MusicPlaylistDetail, data: Musi
                 if (!IsMobile.get()) {
 
                     event.stopPropagation();
-                    openRowMenu();
+                    openRowMenu(form, current, event);
 
                 }
 

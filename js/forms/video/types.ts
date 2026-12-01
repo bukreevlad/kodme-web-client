@@ -27,6 +27,9 @@ export interface CastThumbnail {
         /** Список серверных миниатюр. */
         thumbnails?: Thumbnail[];
 
+        /** LQIP-placeholder (data-URI размытого превью). */
+        placeholder?: string | null;
+
     } | null;
 
 }
@@ -141,6 +144,9 @@ export interface VideoFilePayload {
 
         /** Превью по ширинам. */
         thumbnails?: Thumbnail[];
+
+        /** LQIP-placeholder (data-URI размытого превью). */
+        placeholder?: string | null;
 
         /** Рендеринги качества (меню качества плеера). */
         renditions?: MediaRendition[];
@@ -258,6 +264,9 @@ export interface VideoPlaylistTopVideo {
 
     /** Превью обложки по ширинам. */
     thumbnails?: Thumbnail[] | null;
+
+    /** LQIP-placeholder (data-URI размытого превью). */
+    placeholder?: string | null;
 
 }
 

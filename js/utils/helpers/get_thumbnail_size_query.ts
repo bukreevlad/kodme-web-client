@@ -16,7 +16,10 @@ export interface Thumbnail {
  */
 export interface ThumbnailSizeQuery {
 
-    /** Ближайшая большая (или самая большая) миниатюра либо false. */
+    /**
+     * Подобранная миниатюра либо false (превью нет — вызывающий показывает
+     * оригинал файла или заглушку).
+     */
     thumb: Thumbnail | false;
 
     /** Строка вида "?size=1200" или пустая строка. */
@@ -25,7 +28,9 @@ export interface ThumbnailSizeQuery {
 }
 
 /**
- * Возвращает query-параметр размера для ближайшей большей миниатюры.
+ * Подбор миниатюры под целевой размер: сначала самая большая не шире
+ * заданного, иначе — самая маленькая шире заданного (чтобы хватило на
+ * место), иначе false — превью нет.
  * @param thumbnails - Массив объектов миниатюр [{width: 100, ...}].
  * @param targetSize - Желаемая ширина в пикселях (по умолчанию 800).
  * @returns Объект { thumb, string } (см. ThumbnailSizeQuery).
@@ -46,9 +51,10 @@ export function getThumbnailSizeQuery(
     // Делаем копию через [...spread], чтобы не сломать данные в других частях приложения.
     const sortedThumbnails = [...thumbnails].sort((a, b) => a.width - b.width);
 
-    // Ищем первую миниатюру, которая больше или равна целевому размеру
-    const match = sortedThumbnails.find(t => t.width >= targetSize)
-        || sortedThumbnails[sortedThumbnails.length - 1]; // или берем самую большую
+    // Цепочка подбора: не шире заданного (самая большая из них),
+    // иначе — первая шире заданного (самая маленькая из них)
+    const match = [...sortedThumbnails].reverse().find(t => t.width <= targetSize)
+        || sortedThumbnails.find(t => t.width > targetSize);
 
     // Возвращаем результат
     return {

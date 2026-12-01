@@ -40,6 +40,17 @@ export async function applyMessageNew(data: unknown, live = true): Promise<void>
         // Нагрузка сокета типизирована как unknown: работаем только с записью сообщения
         if (!isMessageRecord(data)) return;
 
+        // Форма чата: открыта ли сейчас
+        const form = FormsRegistry.getOwner<Messages>(`messages:${data.channel_id}`);
+
+        // Читатель у нижнего края: сообщение станет видимым сразу и observer
+        // сам отметит его прочитанным — счётчик не инкрементируем
+        const isSeenAtOnce = form ? MessageList.isLastItemVisible(form) : false;
+
+        // Непрочитанными становятся только чужие ещё невиданные сообщения:
+        // свои сервер в total_unread_messages тоже не считает
+        const shouldIncrement = data.author_id !== getSessionUserId() && !isSeenAtOnce;
+
         // Подготавливаем данные для IndexedDB
         const cleanData = cleanMessage(data);
 
@@ -56,9 +67,8 @@ export async function applyMessageNew(data: unknown, live = true): Promise<void>
             entityDB.last_message_id = data.id;
             entityDB.last_message = cleanData;
 
-            // Увеличиваем счетчик, если чат сейчас не открыт
-            const currentForm = FormsRegistry.getOwner<Messages>(`messages:${data.channel_id}`);
-            if (!currentForm) {
+            // Увеличиваем счетчик непрочитанных
+            if (shouldIncrement) {
                 entityDB.total_unread_messages = (parseUnread(entityDB.total_unread_messages) || 0) + 1;
             }
 
@@ -73,8 +83,7 @@ export async function applyMessageNew(data: unknown, live = true): Promise<void>
 
         // ======================================
 
-        // Отображаем или обновляем сообщение
-        const form = FormsRegistry.getOwner<Messages>(`messages:${data.channel_id}`);
+        // Отображаем или обновляем сообщение (форма найдена выше)
         if (form) {
 
             Logger.debug(`[app][ws]: Проверяем наличие serverId: ${data.id} в сторе формы.`);
@@ -111,11 +120,11 @@ export async function applyMessageNew(data: unknown, live = true): Promise<void>
 
                 // Подтягиваем список к новому сообщению только если
                 // последний элемент реально был виден ДО вставки (читатель
-                // сидел внизу); сам скролл выполняется в подписке
-                // item::added после синхронизации окна — иначе
-                // restoreAnchor обрывает анимацию. Фоновые подгрузки
-                // истории этим признаком не пользуются
-                if (MessageList.isLastItemVisible(form)) form._stickToBottom = true;
+                // сидел внизу — признак вычислен в начале обработчика); сам
+                // скролл выполняется в подписке item::added после синхронизации
+                // окна — иначе restoreAnchor обрывает анимацию. Фоновые
+                // подгрузки истории этим признаком не пользуются
+                if (isSeenAtOnce) form._stickToBottom = true;
 
                 form.store.add(data, options);
             }
@@ -137,8 +146,8 @@ export async function applyMessageNew(data: unknown, live = true): Promise<void>
             channelStore.last_message_id = data.id;
             channelStore.last_message = data;
 
-            // Если форма не открыта
-            if (!form) {
+            // Увеличиваем счетчик непрочитанных
+            if (shouldIncrement) {
                 channelStore.total_unread_messages = (parseUnread(channelStore.total_unread_messages) || 0) + 1;
             }
             main.store.update(channelStore.id, channelStore);

@@ -1,5 +1,5 @@
 // Импортируем сторонние пакеты
-import jsmediatags from "jsmediatags";
+import { parseBlob, selectCover } from "music-metadata";
 
 // Импортируем utils
 import { Logger } from "../logs/logger.js";
@@ -15,6 +15,8 @@ export interface AudioTagsResult {
     tags: MediaTags;
     /** Blob вложенной обложки либо null. */
     coverBlob: Blob | null;
+    /** Длительность в секундах из контейнера либо null. */
+    duration: number | null;
 }
 
 /**
@@ -36,13 +38,12 @@ const DURATION_TIMEOUT_MS = 5000;
  * ***************************************************************************
  * Читает длительность аудиофайла через нативный HTMLMediaElement.
  *
- * jsmediatags длительность не отдаёт, а распарсить контейнер вручную — лишний
- * код. Браузер уже умеет: достаточно смонтировать файл и дождаться
- * loadedmetadata. Потоковые m3u8/аудио без полного тела здесь не ожидаем —
- * на вход всегда приходит локальный File.
+ * Запасной источник длительности: если контейнер её не сообщил (битый
+ * заголовок), браузер умеет больше. Потоковые m3u8/аудио без полного тела
+ * здесь не ожидаем — на вход всегда приходит локальный File.
  *
  * @param {File|Blob} file - Аудиофайл.
- * @returns {Promise<number|null>} - Длительность в секундах или null.
+ * @returns {Promise<number|null>} - Длительность в секундах либо null.
  * ***************************************************************************
  */
 function readDuration(file: MediaInput): Promise<number | null> {
@@ -98,60 +99,58 @@ function readDuration(file: MediaInput): Promise<number | null> {
 
 /**
  * ***************************************************************************
- * Читает ID3/Vorbis-теги и вытаскивает встроенную обложку.
+ * Читает теги контейнера и вытаскивает встроенную обложку.
  *
- * Функция не бросает исключений: отсутствие тегов — это норма (запись с
- * телефона, WAV без ID3), а не ошибка. В этом случае просто возвращаем
- * пустые теги и coverBlob = null.
+ * Парсер общий с сервером (music-metadata): понимает MP4 (в т.ч. файлы
+ * Apple с расширенным mdat), ID3, Vorbis и FLAC. Функция не бросает
+ * исключений: отсутствие тегов — это норма (запись с телефона, WAV без
+ * тегов), а не ошибка — возвращаем пустые теги и coverBlob = null.
  *
  * @param {File|Blob} file - Аудиофайл.
- * @returns {Promise<{tags: Object, coverBlob: Blob|null}>} - Теги и обложка.
+ * @returns {Promise<AudioTagsResult>} - Теги, обложка и длительность.
  * ***************************************************************************
  */
-function readTags(file: MediaInput): Promise<AudioTagsResult> {
-    return new Promise<AudioTagsResult>((resolve) => {
+async function readTags(file: MediaInput): Promise<AudioTagsResult> {
 
-        const empty = (): AudioTagsResult => ({
-            tags: { album: null, genre: null, title: null, artist: null },
-            coverBlob: null
-        });
+    const empty: AudioTagsResult = {
+        tags: { album: null, genre: null, title: null, artist: null },
+        coverBlob: null,
+        duration: null
+    };
 
-        try {
+    try {
 
-            jsmediatags.read(file, {
-                onSuccess: (tag) => {
-                    const raw = tag?.tags || {};
+        const parsed = await parseBlob(file);
+        const common = parsed.common;
 
-                    // Формат обложки приходит как mime ("image/jpeg"), но у
-                    // части контейнеров — просто "JPG". Приводим к mime, иначе
-                    // генератор миниатюр не сможет открыть Blob.
-                    let format = raw?.picture?.format || "";
-                    if (format && !format.includes("/")) format = `image/${format.toLowerCase()}`;
+        // Обложка: selectCover выбирает обложку альбома из всех картинок
+        const picture = selectCover(common.picture ?? []);
+        const coverBlob = picture
+            ? new Blob([new Uint8Array(picture.data)], { type: picture.format || "image/jpeg" })
+            : null;
 
-                    const coverBlob = raw?.picture?.data
-                        ? new Blob([new Uint8Array(raw.picture.data)], { type: format || "image/jpeg" })
-                        : null;
+        // Длительность из контейнера (null — контейнер не сообщил)
+        const parsedDuration = parsed.format.duration;
+        const duration = typeof parsedDuration === "number" && Number.isFinite(parsedDuration)
+            ? parsedDuration
+            : null;
 
-                    resolve({
-                        tags: {
-                            album: raw.album || null,
-                            genre: raw.genre || null,
-                            title: raw.title || null,
-                            artist: raw.artist || null
-                        },
-                        coverBlob
-                    });
-                },
+        return {
+            tags: {
+                album: common.album ?? null,
+                genre: common.genre?.[0] ?? null,
+                title: common.title ?? null,
+                artist: common.artist ?? null
+            },
+            coverBlob: coverBlob,
+            duration: duration
+        };
 
-                onError: () => resolve(empty())
-            });
+    } catch (error) {
+        Logger.warn("[AudioMetadataExtractor] Ошибка чтения тегов:", error);
+        return empty;
+    }
 
-        } catch (error) {
-            Logger.warn("[AudioMetadataExtractor] Ошибка чтения тегов:", error);
-            resolve(empty());
-        }
-
-    });
 }
 
 /**
@@ -163,18 +162,17 @@ function readTags(file: MediaInput): Promise<AudioTagsResult> {
  * работали с локальным файлом и с уже загруженным.
  *
  * @param {File|Blob} file - Аудиофайл (mp3, m4a, flac, wav, ogg).
- * @returns {Promise<{metadata: Object, coverBlob: Blob|null}>} - Метадата и обложка.
+ * @returns {Promise<AudioMetadataResult>} - Метадата и обложка.
  * ***************************************************************************
  */
 export async function extractAudioMetadata(file: MediaInput): Promise<AudioMetadataResult> {
     try {
 
-        // Длительность и теги читаем параллельно: оба ходят в один файл,
-        // но в разные подсистемы браузера.
-        const [duration, { tags, coverBlob }] = await Promise.all([
-            readDuration(file),
-            readTags(file)
-        ]);
+        // Теги, обложка и длительность — одним проходом парсера
+        const { tags, coverBlob, duration } = await readTags(file);
+
+        // Контейнер не сообщил длительность — спрашиваем браузер
+        const finalDuration = duration ?? await readDuration(file);
 
         return {
             metadata: {
@@ -185,7 +183,7 @@ export async function extractAudioMetadata(file: MediaInput): Promise<AudioMetad
                     size: file.size,
                     width: 0,
                     height: 0,
-                    duration: duration
+                    duration: finalDuration
                 },
                 qualities: [],
                 wave_form: [],
@@ -198,6 +196,7 @@ export async function extractAudioMetadata(file: MediaInput): Promise<AudioMetad
     } catch (error) {
         Logger.warn("[AudioMetadataExtractor] Ошибка сбора метадаты:", error);
 
+        // Возвращаем пустую метадату, чтобы не блокировать обработку
         return {
             metadata: {
                 hls: false,
