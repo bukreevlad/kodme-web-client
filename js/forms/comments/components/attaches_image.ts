@@ -9,6 +9,9 @@ import { getThumbnailSizeQuery } from "../../../utils/helpers/get_thumbnail_size
 import * as StorageUrl from "../../../utils/network/storage_url.js";
 import * as Attachments from "../../../utils/messages/attachments.js";
 
+// Импортируем components
+import { Placeholder } from "../../../components/placeholder.js";
+
 // Импортируем forms
 import { MediaViewer } from "../../media-viewer/index.js";
 import { isDeletedAttach } from "../../../components/attach_deleted.js";
@@ -49,7 +52,6 @@ export function createImageItem(message: AttachParent, data: AttachmentData): HT
         return new DOMParser().parseFromString(`
 
             <div class="item image relative flex flex-row items-center justify-center rounded-sm p-0 bg-[var(--second-bg)] cursor-pointer overflow-hidden">
-                <img data-placeholder src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="object-cover w-full h-full absolute" draggable="false" />
                 <img data-image src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="z-1 object-cover w-full h-full" draggable="false" />
                 <div data-progress-wrap class="z-2 absolute w-full h-full pointer-events-none"></div>
             </div>
@@ -71,11 +73,10 @@ export function createImageItem(message: AttachParent, data: AttachmentData): HT
             current = data;
 
             // Устанавливаем элементы
-            const placeholder = element.querySelector<HTMLImageElement>(":scope [data-placeholder]");
             const image = element.querySelector<HTMLImageElement>(":scope [data-image]");
 
-            // Оба узла входят в шаблон — без них плитку не перерисовать
-            if (!placeholder || !image) return;
+            // Узел входит в шаблон — без него плитку не перерисовать
+            if (!image) return;
 
             // Вычисляем aspect-ratio. Фолбэк не задаём: у плитки в CSS свой
             // квадрат, а у одиночной картинки — 16/9, и инлайновый 1/1 их бы
@@ -103,13 +104,12 @@ export function createImageItem(message: AttachParent, data: AttachmentData): HT
             // Видимый thumbnail входит в список: именно он занимает место
             // вместо оригинала (как в attaches_video)
             if (mediaCount.length === 1) {
-                applyAspectRatio([element, placeholder, image], width ?? undefined, height ?? undefined);
+                applyAspectRatio([element, image], width ?? undefined, height ?? undefined);
             }
 
-            // Если есть placeholder у картинки
-            if (data?.metadata?.placeholder) {
-                placeholder.src = data?.metadata?.placeholder;
-            }
+            // Подложка: размытый LQIP из метадаты виден сразу и прячется
+            // после загрузки картинки (components/placeholder)
+            Placeholder.underImage(image, data?.metadata?.placeholder);
 
             // Ссылка, которой владеем мы (создали сами). Ссылки из
             // metadata.thumbnails принадлежат генератору, и их revoke здесь

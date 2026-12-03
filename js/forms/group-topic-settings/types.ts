@@ -17,6 +17,9 @@ export interface GroupTopicSettingsRecord {
     /** Описание. */
     about?: string | null;
 
+    /** Id родительской группы. */
+    parent_channel_id?: string | null;
+
     /** Тема публичная. */
     visibility?: "public" | "private";
 

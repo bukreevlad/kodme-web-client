@@ -128,10 +128,16 @@ export type ChannelFeedEventType =
     | "member_left"
     | "member_banned"
     | "member_unbanned"
+    | "member_muted"
+    | "member_unmuted"
     | "channel_created"
     | "channel_removed"
     | "channel_updated"
-    | "topic_created";
+    | "topic_created"
+    | "topic_removed"
+    | "topic_updated"
+    | "message_pinned"
+    | "message_unpinned";
 
 /**
  * Событие ленты канала: живой толчок `[channel]: feed` и элемент догонки
@@ -154,6 +160,8 @@ export interface ChannelFeedEvent {
 export type UserFeedEventType =
     | "channel_created"
     | "channel_removed"
+    | "member_muted"
+    | "member_unmuted"
     | "user_updated"
     | "folder_created"
     | "folder_removed"

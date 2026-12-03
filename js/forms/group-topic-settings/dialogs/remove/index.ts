@@ -12,8 +12,10 @@ import { Logger } from "../../../../utils/logs/logger.js";
 import { Overlay } from "../../../../components/overlay/index.js";
 import { Buttons } from "../../../../components/buttons.js";
 
-// Импортируем forms
+// Импортируем handlers
+import { confirmHandler } from "./handlers/confirm.js";
 
+// Импортируем forms
 import { t } from "../../../../utils/i18n/index.js";
 
 /**
@@ -34,11 +36,17 @@ export interface RemoveGroupTopicData {
     /** Id темы. */
     channelId: string;
 
+    /** Название темы (показывается в предупреждении). */
+    topicName?: string | null;
+
+    /** Id родительской группы (для возврата в «Общий» чат). */
+    parentChannelId?: string | null;
+
     /** Настройки формы. */
     options?: RemoveGroupTopicOptions;
 
-    /** Callback, вызываемый с флагом подтверждения. */
-    callback: (confirmed: boolean) => void;
+    /** Callback после удаления темы. */
+    callback?: ((confirmed: boolean) => void) | null;
 
 }
 
@@ -48,7 +56,11 @@ export class RemoveGroupTopic {
 
     // Переменные формы
     channelId: string;
-    callback: (confirmed: boolean) => void;
+    topicName: string | null;
+    parentChannelId: string | null;
+    callback: ((confirmed: boolean) => void) | null;
+    confirmButton: Buttons;
+    isApplying: boolean;
 
     // Каркас: шаблон, модалка, контент и instance скролла
     options: RemoveGroupTopicOptions;
@@ -59,12 +71,15 @@ export class RemoveGroupTopic {
 
     /**
      * ***************************************************************************
-     * Диалог подтверждения удаления темы.
+     * Диалог подтверждения удаления темы: предупреждает, что все сообщения
+     * темы будут удалены безвозвратно.
      * @param data - Данные.
      * @param data.channelId - Id темы.
+     * @param data.topicName - Название темы (показывается в предупреждении).
+     * @param data.parentChannelId - Id родительской группы.
      * @param data.options - Настройки формы.
      * @param data.options.insertInto - Куда вставить форму.
-     * @param data.callback - Callback.
+     * @param data.callback - Callback после удаления темы.
      * ***************************************************************************
      */
     constructor(data: RemoveGroupTopicData) {
@@ -89,7 +104,20 @@ export class RemoveGroupTopic {
 
         // Переменные формы
         this.channelId = data.channelId;
-        this.callback = data.callback;
+        this.topicName = data.topicName ?? null;
+        this.parentChannelId = data.parentChannelId ?? null;
+        this.callback = data.callback ?? null;
+
+        // Кнопка подтверждения создаётся экземпляром — на неё вешается лоадер
+        this.confirmButton = Buttons.danger({
+            shape: "square",
+            attributes: ["action-remove"],
+            classes: ["w-full"],
+            text: t("forms.group_topic_settings.dialogs.remove.action_remove")
+        });
+
+        // Идёт ли удаление темы (защита от повторного нажатия)
+        this.isApplying = false;
 
         // Проверяем, существует ли уже экземпляр
         const opened = FormsRegistry.getOwner<RemoveGroupTopic>("group-topic-settings-dialogs-remove");
@@ -164,9 +192,8 @@ export class RemoveGroupTopic {
             let headerClose = this.tpl.querySelector(":scope >.header [action-close]");
             headerClose?.addEventListener("click", () => this.modal?.close());
 
-            // Удалить
-            let remove = this.tpl.querySelector(":scope >.footer [action-remove]");
-            remove?.addEventListener("click", () => this.callback(true));
+            // Удалить (лоадер вешает обработчик на кнопку)
+            this.confirmButton.dom.addEventListener("click", () => confirmHandler(this));
 
             // Отмена
             let close = this.tpl.querySelector(":scope >.footer [action-close]");
@@ -194,12 +221,24 @@ export class RemoveGroupTopic {
             const content = this.tpl.querySelector<HTMLElement>(":scope >.content");
             this.content = content;
 
+            // Предупреждение называет тему: удаление касается именно её
+            // (текст — через textContent, имя темы не попадает в разметку)
+            const description = this.tpl.querySelector<HTMLElement>(":scope >.content [data-description]");
+            if (description) {
+                description.textContent = this.topicName
+                    ? t("forms.group_topic_settings.dialogs.remove.description", { name: this.topicName })
+                    : t("forms.group_topic_settings.dialogs.remove.description_no_name");
+            }
+
             // Инициализируем скролл (скролл-контейнер входит в шаблон)
             if (content) {
                 this.osListScrollInstance = OverlayScrollbars(content, {
                     scrollbars: { autoHide: "scroll" }, overflow: { x: "hidden", y: "scroll" }
                 });
             }
+
+            // Кнопка подтверждения подменяет слот шаблона (лоадер — на ней)
+            this.tpl.querySelector("[data-confirm-slot]")?.replaceWith(this.confirmButton.dom);
 
         } catch (error) {
             Logger.error(error);
@@ -247,12 +286,12 @@ export class RemoveGroupTopic {
                 </div>
                  <div class="${CDM_MODAL_CONTENT_CLASSES()}">
 
-                        <span class="text-secondary text-sm">${t("forms.group_topic_settings.dialogs.remove.description")}</span>
+                        <span data-description class="text-secondary text-sm"></span>
 
                 </div>
                 <div class="${CDM_MODAL_FOOTER_CLASSES()}">
                     ${Buttons.create({ attributes: ["action-close"], classes: ["w-full"], text: t("forms.group_topic_settings.dialogs.remove.action_close") })}
-                    ${Buttons.danger({ attributes: ["action-remove"], classes: ["w-full"], text: t("forms.group_topic_settings.dialogs.remove.action_remove") })}
+                    <div data-confirm-slot></div>
                 </div>
             </div>
 

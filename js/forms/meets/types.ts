@@ -24,6 +24,9 @@ export interface MeetThumbnail {
         /** Список серверных миниатюр. */
         thumbnails?: Thumbnail[];
 
+        /** LQIP-placeholder (data-URI размытого превью). */
+        placeholder?: string | null;
+
     };
 
 }

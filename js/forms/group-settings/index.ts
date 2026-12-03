@@ -30,6 +30,10 @@ import { ChannelManageInvites } from "../channel-manage-invites/index.js";
 import { GroupSettingLink } from "../group-setting-link/index.js";
 import { GroupTopicsManager } from "../group-topics-manager/index.js";
 import { GroupModeratorsManager } from "../group-moderators-manager/index.js";
+import { GroupModerationLog } from "../group-moderation-log/index.js";
+
+// Импортируем shared
+import { applySettingsAccess } from "./functions/settings_access.js";
 
 // Импортируем типы
 import type { GroupSettingsRecord } from "./types.js";
@@ -219,6 +223,10 @@ export class GroupSettings {
             let manageModerators = this.tpl.querySelector(":scope >.content [action-moderator-manager]");
             manageModerators?.addEventListener("click", () => new GroupModeratorsManager({ channelId: this.channelId }));
 
+            // Журнал модерации группы
+            let moderationLog = this.tpl.querySelector(":scope >.content [action-moderation-log]");
+            moderationLog?.addEventListener("click", () => new GroupModerationLog({ channelId: this.channelId, name: this.settings?.name ?? undefined }));
+
             // Полное удаление
             let remove = this.tpl.querySelector(":scope >.content [action-remove]");
             remove?.addEventListener("click", () => removeHandler(this));
@@ -292,6 +300,10 @@ export class GroupSettings {
 
         // Без шаблона заполнять нечего
         if (!this.tpl) return;
+
+        // Режим доступа: модератор с правом редактирования видит только
+        // название, описание и аватар
+        applySettingsAccess(this.tpl, data);
 
         // Устанавливаем элементы
         let avatar = this.tpl.querySelector<HTMLElement>(":scope >.content .cdm-avatar");
@@ -386,7 +398,7 @@ export class GroupSettings {
                             ${Inputs.textarea({ placeholder: t("forms.group_settings.about"), name: "about", rows: 4 })}
                         </div>
 
-                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                        <div data-owner-only class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
                             <span class="flex flex-row gap-2 items-center font-semibold">
                                 <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
                                     ${Icons.icon("link", { settings: { size: 20 } })?.outerHTML ?? ""}
@@ -396,7 +408,7 @@ export class GroupSettings {
                             ${Buttons.create({ attributes: ["action-set-link"], text: t("forms.group_settings.not_select") })}
                         </div>
 
-                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                        <div data-owner-only class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
                             <span class="flex flex-row gap-2 items-center font-semibold">
                                 <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
                                     ${Icons.icon("world", { settings: { size: 20 } })?.outerHTML ?? ""}
@@ -414,7 +426,7 @@ export class GroupSettings {
         })}
                         </div>
 
-                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                        <div data-owner-only class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
                             <span class="flex flex-row gap-2 items-center font-semibold">
                                 <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
                                     ${Icons.icon("pencil", { settings: { size: 20 } })?.outerHTML ?? ""}
@@ -428,7 +440,7 @@ export class GroupSettings {
         ])}
                         </div>
 
-                        <div data-invites class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                        <div data-invites data-owner-only class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
                             <span class="flex flex-row gap-2 items-center font-semibold">
                                 <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
                                     ${Icons.icon("user-plus", { settings: { size: 20 } })?.outerHTML ?? ""}
@@ -439,7 +451,7 @@ export class GroupSettings {
                             ${Buttons.create({ attributes: ["action-manage-invites"], text: t("forms.group_settings.invites") })}
                         </div>
 
-                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                        <div data-manage-topics class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
                             <span class="flex flex-row gap-2 items-center font-semibold">
                                 <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
                                     ${Icons.icon("folder", { settings: { size: 20 } })?.outerHTML ?? ""}
@@ -449,7 +461,7 @@ export class GroupSettings {
                             ${Buttons.create({ attributes: ["action-topic-manager"], text: t("forms.group_settings.topic_manager") })}
                         </div>
 
-                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                        <div data-owner-only class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
                             <span class="flex flex-row gap-2 items-center font-semibold">
                                 <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
                                     ${Icons.icon("user-shield", { settings: { size: 20 } })?.outerHTML ?? ""}
@@ -460,7 +472,18 @@ export class GroupSettings {
                             ${Buttons.create({ attributes: ["action-moderator-manager"], text: t("forms.group_settings.moderators_manager") })}
                         </div>
 
-                        <div data-invites class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                        <div data-moderation-log class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                            <span class="flex flex-row gap-2 items-center font-semibold">
+                                <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
+                                    ${Icons.icon("history", { settings: { size: 20 } })?.outerHTML ?? ""}
+                                </span>
+                                ${t("forms.group_settings.moderation_log")}
+                            </span>
+                            <span class="text-sm text-secondary">${t("forms.group_settings.moderation_log_desc")}</span>
+                            ${Buttons.create({ attributes: ["action-moderation-log"], text: t("forms.group_settings.moderation_log") })}
+                        </div>
+
+                        <div data-invites data-owner-only class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
                             <span class="flex flex-row gap-2 items-center font-semibold">
                                 <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
                                     ${Icons.icon("trash", { settings: { size: 20 } })?.outerHTML ?? ""}

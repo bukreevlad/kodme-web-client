@@ -9,6 +9,7 @@ import { DurationFormatter } from "../../../utils/date/duration_formatter.js";
 
 // Импортируем components
 import { MediaViewer } from "../../media-viewer/index.js";
+import { Placeholder } from "../../../components/placeholder.js";
 
 // Импортируем handlers
 import { ContextMenuHandler } from "./handlers/context_menu.js";
@@ -36,9 +37,6 @@ export class VideoItem {
 
     /** Корневой DOM-элемент строки. */
     element: HTMLElement;
-
-    /** Плейсхолдер-заглушка под превью. */
-    placeholder: HTMLImageElement | null = null;
 
     /** Превью видео. */
     image: HTMLImageElement | null = null;
@@ -104,7 +102,6 @@ export class VideoItem {
         const tpl = new DOMParser().parseFromString(`
 
             <div class="item image relative flex flex-row items-center justify-center p-0 aspect-1/1 rounded-sm bg-[var(--second-bg)] cursor-pointer overflow-hidden">
-                <img data-placeholder src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="object-cover w-full h-full absolute" draggable="false" />
                 <img data-image src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="z-1 object-cover w-full h-full" draggable="false" />
                 <div data-duration class="z-3 absolute py-[0.15rem] px-[0.45rem] rounded-xl pointer-events-none bottom-1 left-1 bg-[var(--color-black)]/50 text-sm text-[var(--color-white)]"></div>
                 <div data-progress-wrap class="z-2 absolute w-full h-full pointer-events-none"></div>
@@ -132,7 +129,6 @@ export class VideoItem {
             this.data = data;
 
             // Устанавливаем элементы
-            this.placeholder = this.element.querySelector(":scope [data-placeholder]");
             this.image = this.element.querySelector(":scope [data-image]");
             this.duration = this.element.querySelector(":scope [data-duration]");
 
@@ -144,10 +140,9 @@ export class VideoItem {
             const duration = new DurationFormatter(durationInMs).getFormattedDuration({ includeSeconds: true, includeDays: false });
             if (this.duration) this.duration.textContent = duration;
 
-            // Если есть placeholder у картинки
-            if (this.data?.metadata?.placeholder && this.placeholder) {
-                this.placeholder.src = this.data?.metadata?.placeholder;
-            }
+            // Подложка: размытый LQIP из метадаты виден сразу и прячется
+            // после загрузки превью (components/placeholder)
+            Placeholder.underImage(this.image, this.data?.metadata?.placeholder);
 
             // Очищаем ссылку от утечки памяти
             if (this.image?.src.startsWith("blob:")) {
@@ -168,20 +163,26 @@ export class VideoItem {
                     const thumbnails = this.data?.metadata?.thumbnails;
                     const sizeQuery = getThumbnailSizeQuery(thumbnails, 800);
 
-                    // Формируем ссылку через StorageUrl + CacheManager:
-                    // StorageUrl берёт origin целиком, включая порт,
-                    // поэтому превью грузится и на нестандартных портах
-                    const mediaUrl = CacheManager.getMediaSrc({
-                        // GetThumbnailSizeQuery отдаёт размер в `thumb.width`,
-                        // а не в `size`; при отсутствии превью — `thumb: false`,
-                        // и тогда ссылка ведёт на оригинал без query
-                        url: StorageUrl.forStorage(this.data.id, { size: sizeQuery.thumb ? sizeQuery.thumb.width : undefined }),
-                        file_token: this.data.token,
-                        type: "image"
-                    });
+                    // Превью нет (маленькое видео или ещё не обработано):
+                    // кадр видео оригиналом-картинки не является — карточка
+                    // остаётся на LQIP-заглушке, как обложки аудио
+                    if (sizeQuery.thumb !== false) {
 
-                    // Устанавливаем ссылку
-                    if (this.image) this.image.src = mediaUrl;
+                        // Формируем ссылку через StorageUrl + CacheManager:
+                        // StorageUrl берёт origin целиком, включая порт,
+                        // поэтому превью грузится и на нестандартных портах
+                        const mediaUrl = CacheManager.getMediaSrc({
+                            // GetThumbnailSizeQuery отдаёт размер в `thumb.width`,
+                            // а не в `size`
+                            url: StorageUrl.forStorage(this.data.id, { size: sizeQuery.thumb.width }),
+                            file_token: this.data.token,
+                            type: "image"
+                        });
+
+                        // Устанавливаем ссылку
+                        if (this.image) this.image.src = mediaUrl;
+
+                    }
 
                 } catch {
                     // Тут можно поставить картинку "ошибка загрузки"

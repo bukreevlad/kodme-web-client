@@ -13,6 +13,7 @@ import { getThumbnailSizeQuery } from "../../../utils/helpers/get_thumbnail_size
 
 // Импортируем components
 import { Icons } from "../../../utils/icons.js";
+import { Placeholder } from "../../../components/placeholder.js";
 
 // Импортируем handlers
 import { ContextMenuHandler } from "./handlers/context_menu.js";
@@ -119,7 +120,6 @@ export class AudioItem {
                     <div data-placeholder class="absolute inset-0 flex items-center justify-center text-[var(--text-muted)]">
                         ${Icons.icon("music")?.outerHTML ?? ""}
                     </div>
-                    <img data-lqip class="absolute inset-0 w-full h-full object-cover" draggable="false" />
                     <img data-thumbnail class="hidden absolute inset-0 w-full h-full object-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
                     <div data-eq class="hidden absolute bottom-0 w-full h-full justify-center items-end gap-0.5 px-1 py-1 rounded bg-black/55">
                         <span></span><span></span><span></span><span></span><span></span>
@@ -165,11 +165,9 @@ export class AudioItem {
             // Текстовые узлы входят в шаблон строки — без них нечего заполнять
             if (!this.titleEl || !this.artistEl || !this.durationEl) return;
 
-            // Подложка обложки: размытый LQIP из метадаты виден сразу
-            // и остаётся под обложкой после её загрузки
-            const lqipUrl = this.data.metadata?.placeholder;
-            const lqipImage = this.element.querySelector<HTMLImageElement>(":scope [data-lqip]");
-            if (lqipUrl && lqipImage) lqipImage.src = lqipUrl;
+            // Подложка обложки: размытый LQIP из метадаты (components/placeholder)
+            const thumbImage = this.element.querySelector<HTMLImageElement>(":scope [data-thumbnail]");
+            Placeholder.underImage(thumbImage, this.data.metadata?.placeholder);
 
             // Обложка трека: превью встроенной картинки альбома
             this._showCover(this._coverUrl());

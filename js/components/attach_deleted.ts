@@ -6,6 +6,7 @@ import { t } from "../utils/i18n/index.js";
 
 // Импортируем components
 import { Toast } from "./toast.js";
+import { Placeholder } from "./placeholder.js";
 
 /**
  * Вид контента удалённого вложения.
@@ -155,7 +156,6 @@ function _mediaTemplate(attachment: DeletedAttachData, kind: DeletedAttachKind, 
 
     const element = new DOMParser().parseFromString(`
         <div class="deleted-media relative flex flex-col items-center justify-center gap-1 rounded-sm overflow-hidden aspect-16/9 bg-[var(--second-bg)] cursor-pointer">
-            <img data-lqip class="absolute inset-0 w-full h-full object-cover blur-lg scale-110" draggable="false" />
             <div class="absolute inset-0 bg-black/35"></div>
             <div class="relative z-1 flex flex-col items-center justify-center gap-1 px-3 text-center">
                 <span data-icon class="text-white/80"></span>
@@ -164,13 +164,10 @@ function _mediaTemplate(attachment: DeletedAttachData, kind: DeletedAttachKind, 
         </div>
     `, "text/html").querySelector<HTMLElement>(".deleted-media")!;
 
-    // Размытый LQIP — единственный доступный вид контента после удаления файлов
-    const lqip = element.querySelector<HTMLImageElement>(":scope [data-lqip]");
-    if (lqip && attachment.metadata?.placeholder) {
-        lqip.src = attachment.metadata.placeholder;
-    } else {
-        lqip?.classList.add("hidden");
-    }
+    // Размытый LQIP — единственный доступный вид контента после удаления
+    // файлов (components/placeholder: без LQIP подложка не создаётся)
+    const placeholder = new Placeholder(attachment.metadata?.placeholder, ["blur-lg", "scale-110"]);
+    element.prepend(placeholder.element);
 
     const icon = element.querySelector<HTMLElement>(":scope [data-icon]");
     if (icon) icon.append(Icons.icon(_icon(kind), { settings: { size: 28 } }) ?? document.createTextNode(""));

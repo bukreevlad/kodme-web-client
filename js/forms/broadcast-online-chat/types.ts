@@ -5,7 +5,8 @@ import type { StoreItem } from "../../utils/store.js";
  * ***************************************************************************
  * OnlineChatMessage - сообщение онлайн-чата трансляции в хранилище формы.
  *
- * Поля — только те, что реально читает код формы (имя автора и текст строки).
+ * Поля — только те, что реально читает код формы (имя автора, текст строки
+ * и признак системного действия).
  * ***************************************************************************
  */
 export interface OnlineChatMessage extends StoreItem {
@@ -19,8 +20,11 @@ export interface OnlineChatMessage extends StoreItem {
     /** Отображаемое имя автора. */
     display_name: string;
 
-    /** Текст сообщения. */
-    text: string;
+    /** Тип системного действия (задан — сообщение системное). */
+    action_type?: string | null;
+
+    /** Текст сообщения (null — сообщение без текста). */
+    text: string | null;
 
 }
 
@@ -39,4 +43,27 @@ export function isOnlineChatMessage(payload: unknown): payload is OnlineChatMess
         payload !== null &&
         "id" in payload &&
         typeof payload.id === "string";
+}
+
+/**
+ * ***************************************************************************
+ * isDisplayableOnlineChatMessage - отображаемость сообщения в чате трансляции.
+ *
+ * В чате трансляции показывается только текст: системные сообщения и строки
+ * без текста (стикеры, медиафайлы, голосовые, кружочки) не отображаются.
+ * @param data - Сообщение онлайн-чата.
+ * @returns true, если сообщение можно показать.
+ * ***************************************************************************
+ */
+export function isDisplayableOnlineChatMessage(data: OnlineChatMessage): boolean {
+
+    // Системные сообщения не отображаются
+    if (data.action_type) return false;
+
+    // Без текста показывать нечего (стикер, медиа, голосовое, кружок)
+    if (typeof data.text !== "string" || data.text.trim() === "") return false;
+
+    // Сообщение отображается
+    return true;
+
 }

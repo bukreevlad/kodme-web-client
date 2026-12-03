@@ -227,9 +227,12 @@ export class GroupProfileModerator {
             let canCleanMessages = this.tpl.querySelector<HTMLElement>(`:scope >.content [name="can-clean-messages"]`);
             let canRestrictMembers = this.tpl.querySelector<HTMLElement>(`:scope >.content [name="can-restrict-members"]`);
             let canPostingMessages = this.tpl.querySelector<HTMLElement>(`:scope >.content [name="can-posting-messages"]`);
+            let canPinMessages = this.tpl.querySelector<HTMLElement>(`:scope >.content [name="can-pin-messages"]`);
+            let canEditInfo = this.tpl.querySelector<HTMLElement>(`:scope >.content [name="can-edit-info"]`);
+            let canManageTopics = this.tpl.querySelector<HTMLElement>(`:scope >.content [name="can-manage-topics"]`);
 
             // Поля обязаны входить в шаблон — иначе заполнять нечего
-            if (!name || !link || !bio || !canDeletedMessage || !canCleanMessages || !canRestrictMembers || !canPostingMessages) return;
+            if (!name || !link || !bio || !canDeletedMessage || !canCleanMessages || !canRestrictMembers || !canPostingMessages || !canPinMessages || !canEditInfo || !canManageTopics) return;
 
             // Аватар
             new Avatars({
@@ -251,6 +254,9 @@ export class GroupProfileModerator {
             this.profile?.can_clean_messages && canCleanMessages.click();
             this.profile?.can_restrict_members && canRestrictMembers.click();
             this.profile?.can_posting_messages && canPostingMessages.click();
+            this.profile?.can_pin_messages && canPinMessages.click();
+            this.profile?.can_edit_info && canEditInfo.click();
+            this.profile?.can_manage_topics && canManageTopics.click();
 
             // Инициализируем скроллбар
             const content = this.content;
@@ -385,6 +391,66 @@ export class GroupProfileModerator {
                             </div>
                             ${Toggle.switch({
                                 name: "can-posting-messages",
+                                checked: false,
+                                toggleText: {
+                                    on: t("forms.group_moderator_profile.enabled"),
+                                    off: t("forms.group_moderator_profile.disabled")
+                                }
+                            })}
+                        </div>
+
+                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                            <div class="flex flex-col gap-1">
+                                <span class="flex flex-row gap-2 items-center font-semibold">
+                                    <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
+                                        ${Icons.icon("pin", { settings: { size: 20 } })?.outerHTML ?? ""}
+                                    </span>
+                                    ${t("forms.group_moderator_profile.pin_messages")}
+                                </span>
+                                <span class="text-sm text-secondary">${t("forms.group_moderator_profile.pin_messages_desc")}</span>
+                            </div>
+                            ${Toggle.switch({
+                                name: "can-pin-messages",
+                                checked: false,
+                                toggleText: {
+                                    on: t("forms.group_moderator_profile.enabled"),
+                                    off: t("forms.group_moderator_profile.disabled")
+                                }
+                            })}
+                        </div>
+
+                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                            <div class="flex flex-col gap-1">
+                                <span class="flex flex-row gap-2 items-center font-semibold">
+                                    <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
+                                        ${Icons.icon("pencil", { settings: { size: 20 } })?.outerHTML ?? ""}
+                                    </span>
+                                    ${t("forms.group_moderator_profile.edit_info")}
+                                </span>
+                                <span class="text-sm text-secondary">${t("forms.group_moderator_profile.edit_info_desc")}</span>
+                            </div>
+                            ${Toggle.switch({
+                                name: "can-edit-info",
+                                checked: false,
+                                toggleText: {
+                                    on: t("forms.group_moderator_profile.enabled"),
+                                    off: t("forms.group_moderator_profile.disabled")
+                                }
+                            })}
+                        </div>
+
+                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                            <div class="flex flex-col gap-1">
+                                <span class="flex flex-row gap-2 items-center font-semibold">
+                                    <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
+                                        ${Icons.icon("folder", { settings: { size: 20 } })?.outerHTML ?? ""}
+                                    </span>
+                                    ${t("forms.group_moderator_profile.manage_topics")}
+                                </span>
+                                <span class="text-sm text-secondary">${t("forms.group_moderator_profile.manage_topics_desc")}</span>
+                            </div>
+                            ${Toggle.switch({
+                                name: "can-manage-topics",
                                 checked: false,
                                 toggleText: {
                                     on: t("forms.group_moderator_profile.enabled"),

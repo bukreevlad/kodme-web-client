@@ -8,7 +8,7 @@ import { GroupTopics } from "../../group-topics/index.js";
 import { Messages } from "../../messages/index.js";
 
 // Импортируем functions
-import { updateFolderUnread } from "./update_folder_unread.js";
+import { updateUnreadIndicators } from "./update_unread_indicators.js";
 
 // Импортируем db
 import { channelsTable } from "../db.js";
@@ -96,7 +96,7 @@ export async function applyReadState(data: ReadStateData): Promise<void> {
             main.store.update(data.channel_id, { ...channelStore, ...storePatch });
 
             // Обновляем бейджи непрочитанных на вкладках папок
-            updateFolderUnread(main);
+            updateUnreadIndicators(main);
 
         }
 

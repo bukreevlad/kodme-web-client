@@ -8,6 +8,7 @@ import { applyDurationLabel } from "../../../utils/media/apply_duration_label.js
 
 // Импортируем components
 import { Icons } from "../../../utils/icons.js";
+import { Placeholder } from "../../../components/placeholder.js";
 import { openTrackMenu } from "./track_context_menu.js";
 
 // Импортируем functions
@@ -113,7 +114,6 @@ export function createTrackRow(form: Music, data: MusicTrack): HTMLElement {
                     <div data-placeholder class="absolute inset-0 flex items-center justify-center text-[var(--text-muted)]">
                         ${Icons.icon("music")?.outerHTML ?? ""}
                     </div>
-                    <img data-lqip class="absolute inset-0 w-full h-full object-cover" draggable="false" />
                     <img data-thumbnail class="hidden absolute inset-0 w-full h-full object-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
                     <div data-eq class="hidden absolute bottom-0 w-full h-full justify-center items-end gap-0.5 px-1 py-1 rounded bg-black/55">
                         <span></span><span></span><span></span><span></span><span></span>
@@ -157,11 +157,8 @@ export function createTrackRow(form: Music, data: MusicTrack): HTMLElement {
             applyDurationLabel(durationEl, durationMetadata(next));
 
             // Обложка: превью встроенной картинки альбома из metadata.thumbnails
-            // Подложка обложки: размытый LQIP из метадаты виден сразу
-            // и остаётся под обложкой после её загрузки
-            const lqipUrl = next.file?.metadata?.placeholder;
-            const lqipImage = element.querySelector<HTMLImageElement>(`:scope [data-lqip]`);
-            if (lqipUrl && lqipImage) lqipImage.src = lqipUrl;
+            // Подложка обложки: размытый LQIP из метадаты (components/placeholder)
+            Placeholder.underImage(thumbImage, next.file?.metadata?.placeholder);
 
             showCover(getCoverUrl(next));
 

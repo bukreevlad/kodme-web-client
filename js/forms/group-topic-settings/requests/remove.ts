@@ -16,16 +16,27 @@ export interface GroupTopicRemoveData {
 }
 
 /**
+ * Результат удаления темы: сервер сообщает, сколько сообщений удалено.
+ */
+export interface GroupTopicRemoveResult {
+
+    /** Число удалённых сообщений темы. */
+    removed_messages?: number;
+
+}
+
+/**
  * ***************************************************************************
  * Запрос полного удаления темы.
  * @param data - Данные запроса.
- * @returns Успешный ответ сервера без полезной нагрузки.
- * @throws Error сервера — разбирает вызывающий код (removeHandler).
+ * @returns Успешный ответ сервера с числом удалённых сообщений.
+ * @throws Error сервера — разбирает вызывающий код (обработчик подтверждения
+ *   диалога удаления).
  * ***************************************************************************
  */
-export async function removeRequest(data: GroupTopicRemoveData): Promise<Answer> {
+export async function removeRequest(data: GroupTopicRemoveData): Promise<Answer<GroupTopicRemoveResult>> {
 
     return await Socket.client.timeout(SOCKET_REQUEST_TIMEOUT)
-        .emitWithAck("[group-topic]: remove", data);
+        .emitWithAck<GroupTopicRemoveResult>("[group-topic]: remove", data);
 
 }

@@ -142,9 +142,9 @@ export function createVideoPlaylistItemRow(form: VideoPlaylistDetail, data: Vide
             const creator = element.querySelector<HTMLElement>(":scope [data-creator]");
 
             // Обложка: документ-обложка видео, иначе превью файла
-            // Подложка обложки: размытый LQIP из метадаты виден сразу
-            // и остаётся под обложкой после её загрузки
-            const lqipUrl = next.video.file?.metadata?.placeholder;
+            // Подложка обложки: размытый LQIP из метадаты источника обложки
+            // виден сразу и прячется после её загрузки
+            const lqipUrl = (next.video.thumbnail ?? next.video.file)?.metadata?.placeholder;
             const lqipImage = element.querySelector<HTMLImageElement>(`:scope [data-img-placeholder]`);
             if (lqipUrl && lqipImage) lqipImage.src = lqipUrl;
 
@@ -162,9 +162,10 @@ export function createVideoPlaylistItemRow(form: VideoPlaylistDetail, data: Vide
 
     /**
      * ***************************************************************************
-     * URL обложки видео строки: документ-обложка либо превью файла.
+     * URL обложки видео строки: документ-обложка (при пустых превью — оригинал)
+     * либо превью файла.
      * @param next - Данные строки.
-     * @returns URL обложки либо null, если превью нет.
+     * @returns URL обложки либо null (превью нет — остаётся заглушка).
      * ***************************************************************************
      */
     function getCoverUrl(next: VideoPlaylistItemRow): string | null {
@@ -180,6 +181,11 @@ export function createVideoPlaylistItemRow(form: VideoPlaylistDetail, data: Vide
 
         // Получение размера миниатюры
         const thumbnails: Thumbnail[] | undefined = source.metadata?.thumbnails;
+
+        // Превью нет: документ-обложка показывается оригиналом, а кадр видео
+        // оригиналом-картинки не является — остаётся заглушка
+        if (!thumbnails?.length && !next.video.thumbnail) return null;
+
         const thumbSize = getThumbnailSizeQuery(thumbnails, 400);
 
         // Формируем ссылку через CacheManager
@@ -206,9 +212,11 @@ export function createVideoPlaylistItemRow(form: VideoPlaylistDetail, data: Vide
         if (coverUrl) {
 
             thumbImage.classList.remove("hidden");
-            thumbImage.src = coverUrl;
 
-            // Плейсхолдер (LQIP) не прячем — обложка ложится поверх него
+            // Плейсхолдер с LQIP остаётся под обложкой и прячется
+            // после её загрузки
+            thumbImage.onload = () => placeholderImage.classList.add("hidden");
+            thumbImage.src = coverUrl;
 
         } else {
             showPlaceholder();

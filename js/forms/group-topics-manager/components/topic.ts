@@ -1,12 +1,16 @@
 // Импортируем utils
 import { Logger } from "../../../utils/logs/logger.js";
+import { GestureController } from "../../../utils/gesture_controller.js";
+import { IsMobile } from "../../../utils/helpers/is_mobile.js";
 
-// Импортируем forms
+// Импортируем handlers
+import { topicContextMenuHandler } from "../../group-topic-settings/handlers/topic_menu.js";
 
 // Импортируем типы
 import { isGroupTopicRecord } from "../types.js";
 import type { GroupTopicsManager } from "../index.js";
 import type { GroupTopicRecord } from "../types.js";
+import type { TopicMenuTarget } from "../../group-topic-settings/handlers/topic_menu.js";
 
 /**
  * ***************************************************************************
@@ -49,6 +53,9 @@ export class ThemeItem {
 
         // Устанавливаем начальные данные
         this._setup(this.data);
+
+        // Прикрепляем обработчики событий
+        this._actions();
 
         // Подписываем на обновление
         this._subscribeToUpdates();
@@ -101,6 +108,59 @@ export class ThemeItem {
         } catch (error) {
             Logger.error(error);
         }
+
+    }
+
+    /**
+     * ***************************************************************************
+     * Обработчики (Private Method).
+     * ***************************************************************************
+     */
+    _actions(): void {
+
+        // Данные пунктов меню темы (читаются в момент открытия меню):
+        // менеджер открывается из раздела «Управление темами», доступного
+        // только с правом управления темами
+        const target = (): TopicMenuTarget => ({
+            channelId: this.data.id,
+            topicName: this.data.display_name ?? null,
+            parentChannelId: this.form.channelId,
+            canManage: true
+        });
+
+        // Контекстное меню темы: на мобильных — долгий тап, на ПК — правый
+        // клик. Слушатель click не вешается: после долгого тапа браузер
+        // генерирует синтетический click
+        const gestureController = new GestureController(this.element, {
+            threshold: 5,
+            tap: {
+                longTapTimeout: 500,
+                onLongTap: (event) => {
+
+                    // Долгий тап — мобильное меню темы; на ПК то же делает правый клик
+                    if (!IsMobile.get()) return;
+                    if (event.cancelable) event.preventDefault();
+
+                    topicContextMenuHandler(event, target());
+
+                }
+            },
+            onContextMenu: (event) => {
+
+                event.preventDefault();
+                if (IsMobile.get()) return;
+
+                // На мобильных долгое удержание порождает и contextmenu, и
+                // долгий тап — меню открывает только один из них
+                event.stopPropagation();
+                topicContextMenuHandler(event, target());
+
+            }
+        });
+
+        // Контроллер жестов держит слушатели на document — снимаем их
+        // вместе со строкой при удалении из стора
+        this.form.store.addItemSubscription(this.data.id, () => gestureController.destroy());
 
     }
 

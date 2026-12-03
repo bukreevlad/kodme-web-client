@@ -1,5 +1,6 @@
 // Импортируем utils
 import { hashString } from "../../../utils/string/string_to_hash.js";
+import { unescapeHtml } from "../../../utils/string/unescape_html.js";
 import { Logger } from "../../../utils/logs/logger.js";
 
 // Импортируем типы
@@ -94,10 +95,10 @@ export function createMessageItem(data: OnlineChatMessage): HTMLElement {
             let name = element.querySelector<HTMLElement>("[data-display-name]");
             let text = element.querySelector<HTMLElement>("[data-text]");
 
-            // Отображаем данные
+            // Отображаем данные: текст приходит экранированным — раскодируем
             if (name) name.textContent = next.display_name;
             if (name) name.style.color = textColor;
-            if (text) text.textContent = next.text;
+            if (text) text.textContent = next.text ? unescapeHtml(next.text) : null;
 
         } catch (error) {
             Logger.error(error);

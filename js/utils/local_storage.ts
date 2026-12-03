@@ -65,10 +65,27 @@ export interface SessionUserSettings {
 }
 
 /**
+ * Настройки локальных уведомлений (session.settings.notifications):
+ * звук, вибрация и мигание заголовка вкладки при открытом приложении.
+ */
+export interface SessionNotificationsSettings {
+    /** Звук входящих сообщений. */
+    sound_enabled: boolean;
+    /** Громкость звука уведомлений (0–1). */
+    sound_volume: number;
+    /** Вибрация при входящих сообщениях (где поддерживается). */
+    vibrate_enabled: boolean;
+    /** Мигание заголовка вкладки при непрочитанных. */
+    title_blink_enabled: boolean;
+    [key: string]: unknown;
+}
+
+/**
  * Настройки сессии.
  */
 export interface SessionSettings {
     user: SessionUserSettings;
+    notifications: SessionNotificationsSettings;
     broadcasts: {
         /** Тип воспроизведения трансляций. */
         type_play: string;
@@ -314,6 +331,12 @@ export class LocalStorage {
                             color_scheme: "system"
                         },
                         locale: "ru",
+                    },
+                    notifications: {
+                        sound_enabled: true,
+                        sound_volume: 1,
+                        vibrate_enabled: true,
+                        title_blink_enabled: true
                     },
                     broadcasts: {
                         type_play: "hls",

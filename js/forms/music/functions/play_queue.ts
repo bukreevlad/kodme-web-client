@@ -25,9 +25,10 @@ export function toPlayerMetadata(file: TrackFilePayload): AudioPlayerTrack["meta
     if (md.tags?.title) tags.title = md.tags.title;
     if (Object.keys(tags).length > 0) metadata.tags = tags;
 
-    // Обложка и осциллограмма: валидные массивы (guard'ы плеера)
+    // Обложка, осциллограмма и LQIP-подложка: валидные значения
     if (md.thumbnails?.length) metadata.thumbnails = md.thumbnails;
     if (md.wave_form?.length) metadata.wave_form = md.wave_form;
+    if (md.placeholder) metadata.placeholder = md.placeholder;
 
     return Object.keys(metadata).length > 0 ? metadata : undefined;
 

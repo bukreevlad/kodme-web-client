@@ -32,10 +32,13 @@ export async function saveModeratorHandler(form: GroupProfileModerator): Promise
         let canCleanMessages = tpl.querySelector<HTMLInputElement>(`:scope >.content [name="can-clean-messages"]`);
         let canRestrictMembers = tpl.querySelector<HTMLInputElement>(`:scope >.content [name="can-restrict-members"]`);
         let canPostingMessages = tpl.querySelector<HTMLInputElement>(`:scope >.content [name="can-posting-messages"]`);
+        let canPinMessages = tpl.querySelector<HTMLInputElement>(`:scope >.content [name="can-pin-messages"]`);
+        let canEditInfo = tpl.querySelector<HTMLInputElement>(`:scope >.content [name="can-edit-info"]`);
+        let canManageTopics = tpl.querySelector<HTMLInputElement>(`:scope >.content [name="can-manage-topics"]`);
 
         // Профиль и переключатели обязаны быть — иначе сохранять нечего
         const profile = form.profile;
-        if (!profile || !canDeletedMessage || !canCleanMessages || !canRestrictMembers || !canPostingMessages) return;
+        if (!profile || !canDeletedMessage || !canCleanMessages || !canRestrictMembers || !canPostingMessages || !canPinMessages || !canEditInfo || !canManageTopics) return;
 
         // Делаем запрос на сервер
         let response = await saveModeratorRequest({
@@ -44,9 +47,12 @@ export async function saveModeratorHandler(form: GroupProfileModerator): Promise
             can_deleted_message: canDeletedMessage.checked,
             can_clean_messages: canCleanMessages.checked,
             can_restrict_members: canRestrictMembers.checked,
+            // Тумблера приглашений в форме нет — право не выдаём
             can_invite_users: false,
-            can_pin_messages: false,
+            can_pin_messages: canPinMessages.checked,
             can_posting_messages: canPostingMessages.checked,
+            can_edit_info: canEditInfo.checked,
+            can_manage_topics: canManageTopics.checked,
         });
 
         // Проверка ответа

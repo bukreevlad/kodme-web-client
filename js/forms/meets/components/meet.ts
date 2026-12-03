@@ -116,11 +116,13 @@ export function createMeetItem(form: Meets, data: MeetRecord): HTMLElement {
                     type: "image"
                 });
 
-                // Устанавливаем ссылку
-                if (thumbImage) thumbImage.src = mediaUrl;
-
-                // Обложка есть — плейсхолдер прячем
-                placeholderImage?.classList.add("hidden");
+                // Устанавливаем ссылку; плейсхолдер с LQIP остаётся под
+                // обложкой и прячется после её загрузки
+                if (thumbImage) {
+                    thumbImage.classList.remove("hidden");
+                    thumbImage.onload = () => placeholderImage?.classList.add("hidden");
+                    thumbImage.src = mediaUrl;
+                }
 
             } else {
 
@@ -129,6 +131,13 @@ export function createMeetItem(form: Meets, data: MeetRecord): HTMLElement {
                 thumbImage?.classList.add("hidden");
                 placeholderImage?.classList.remove("hidden");
 
+            }
+
+            // Мягкая заглушка: размытый LQIP из метадаты обложки (пустой
+            // src оставляет чистую поверхность)
+            if (placeholderImage) {
+                const lqipUrl = next.thumbnail?.metadata?.placeholder;
+                if (lqipUrl) placeholderImage.src = lqipUrl;
             }
 
             // Отображаем данные

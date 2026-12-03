@@ -12,6 +12,7 @@ import { t } from "../../utils/i18n/index.js";
 import { Store } from "../../utils/store.js";
 import { GestureController } from "../../utils/gesture_controller.js";
 import { AppStatus } from "../../utils/app_status.js";
+import { TabTitleNotifier } from "../../utils/notifications/tab_title_notifier.js";
 
 // Импортируем forms
 import { Search } from "../search/index.js";
@@ -23,7 +24,7 @@ import { getChannels } from "./functions/get_channels.js";
 import { getUpdates } from "./functions/get_updates.js";
 import { getUserUpdates } from "./functions/get_user_updates.js";
 import { showMainFolders } from "./functions/show_main_folders.js";
-import { updateFolderUnread } from "./functions/update_folder_unread.js";
+import { updateUnreadIndicators } from "./functions/update_unread_indicators.js";
 import { getSessionOrganisationName } from "./functions/session_identity.js";
 
 // Импортируем db
@@ -295,8 +296,8 @@ export class Main {
             // Записываем статус
             this.appStatus = new AppStatus(this.appName, organisationName);
 
-            // Заголовок браузера
-            document.title = organisationName;
+            // Заголовок браузера (с непрочитанными — через TabTitleNotifier)
+            TabTitleNotifier.setBaseTitle(organisationName);
 
             // Отображаем папки пользователя
             showMainFolders(this);
@@ -313,7 +314,7 @@ export class Main {
             await getChannels(this);
 
             // Обновляем бейджи непрочитанных на вкладках папок
-            updateFolderUnread(this);
+            updateUnreadIndicators(this);
 
         } catch (error) {
             Logger.error(error);
@@ -361,7 +362,7 @@ export class Main {
         await getUpdates(this);
 
         // Обновляем бейджи непрочитанных на вкладках папок
-        updateFolderUnread(this);
+        updateUnreadIndicators(this);
 
         // Устанавливаем статус
         this.appStatus?.clearStatus();

@@ -42,6 +42,8 @@ export interface AudioPlayerTrack {
     metadata?: {
         tags?: { artist?: string; title?: string };
         flags?: { is_audio_note?: boolean };
+        /** LQIP-placeholder (data-URI размытого превью обложки). */
+        placeholder?: string | null;
         [key: string]: unknown;
     };
 

@@ -170,6 +170,18 @@ export interface MessageRecord extends StoreItem {
     /** Личный флаг комментирования поста (null — наследует настройку канала). */
     is_commenting?: boolean | null;
 
+    /** Закреплено ли сообщение. */
+    is_pinned?: boolean;
+
+    /** Момент закрепления (ISO). */
+    pinned_at?: string | null;
+
+    /** Кто закрепил. */
+    pinned_by?: string | null;
+
+    /** Замучен ли автор сообщения модерацией (пункт «Размутить» в меню). */
+    author_is_muted?: boolean;
+
     /** Служебная подписка строки сообщения на обновление статуса прочтения. */
     __updateStatusRead__?: () => void;
 
@@ -255,6 +267,9 @@ export interface ChannelRecord extends StoreItem {
 
     /** Разрешено ли модератору писать в сущности с «Только администратор». */
     can_posting_messages?: boolean;
+
+    /** Разрешено ли управлять темами группы (создание, переименование, удаление). */
+    can_manage_topics?: boolean;
 
     /** Темы группы (приходят в списке чатов; в IndexedDB не сохраняются). */
     topics?: ChannelRecord[];

@@ -16,7 +16,7 @@ import { unmoveFromFolderRequest } from "../../../messages/requests/unmove_from_
 
 // Импортируем functions
 import { addChannelToFolderPane, removeChannelFromFolderPane } from "../../functions/folder_pane.js";
-import { updateFolderUnread } from "../../functions/update_folder_unread.js";
+import { updateUnreadIndicators } from "../../functions/update_unread_indicators.js";
 
 // Импортируем db
 import { channelsTable } from "../../db.js";
@@ -83,7 +83,7 @@ export async function moveToFolderHandler(channel: ChannelItem): Promise<void> {
                                 // Обновляем бейджи непрочитанных на вкладках папок
                                 const main = FormsRegistry.getOwner<Main>("main");
 
-                                if (main) updateFolderUnread(main);
+                                if (main) updateUnreadIndicators(main);
 
                                 // Toast
                                 Toast.success(t("forms.main.components.channels.context_menu.toasts.success_move_to_folder"), {
@@ -120,7 +120,7 @@ export async function moveToFolderHandler(channel: ChannelItem): Promise<void> {
                                 // Обновляем бейджи непрочитанных на вкладках папок
                                 const main = FormsRegistry.getOwner<Main>("main");
 
-                                if (main) updateFolderUnread(main);
+                                if (main) updateUnreadIndicators(main);
 
                                 // Toast
                                 Toast.success(t("forms.main.components.channels.context_menu.toasts.success_unmove_from_folder"), {

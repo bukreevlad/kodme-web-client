@@ -17,8 +17,12 @@ import { subscribeStoreEvents } from "./events/store/store_events.js";
 import { Overlay } from "../../components/overlay/index.js";
 import { Buttons } from "../../components/buttons.js";
 
+// Импортируем handlers
+import { createHandler } from "./handlers/create.js";
+
 // Импортируем functions
 import { showTopics } from "./functions/show_topics.js";
+import { updateCreateButton } from "./functions/update_create_button.js";
 
 // Импортируем типы
 import type { ChannelRecord } from "../main/types.js";
@@ -191,6 +195,10 @@ export class GroupTopics {
             let close = this.tpl.querySelector(":scope >.header [action-close]");
             close?.addEventListener("click", () => this.modal?.close());
 
+            // Создать тему
+            let create = this.tpl.querySelector(":scope >.header [action-create]");
+            create?.addEventListener("click", () => createHandler(this));
+
         } catch (error) {
             Logger.error(error);
         }
@@ -254,6 +262,9 @@ export class GroupTopics {
         // Записываем данные группы
         this.channel = data;
 
+        // Показ кнопки создания темы (по праву управления темами)
+        updateCreateButton(this);
+
         // Элементы задаются шаблоном в _onBeforeOpen — без них нечего обновлять
         const displayName = this.displayName;
         const subtitle = this.subtitle;
@@ -303,6 +314,7 @@ export class GroupTopics {
                             <span data-subtitle class="text-sm text-secondary"></span>
                         </div>
                     </div>
+                    ${Buttons.transparent({ shape: "circle", attributes: ["action-create", "title=" + t("forms.group_topics.create_topic"), "aria-label=" + t("forms.group_topics.create_topic")], icon: "Plus" })}
                 </div>
                  <div class="content w-full h-full flex flex-row gap-0 ${CDM_FORM_CONTENT_CLASSES()}">
                     <div data-list class="flex flex-col p-2 gap-0 w-full"></div>

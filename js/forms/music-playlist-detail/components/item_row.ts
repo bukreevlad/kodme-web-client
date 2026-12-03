@@ -16,6 +16,7 @@ import { toPlayerMetadata } from "../../music/functions/play_queue.js";
 // Импортируем components
 import { openRowMenu } from "./item_row_context_menu.js";
 import { Buttons } from "../../../components/buttons.js";
+import { Placeholder } from "../../../components/placeholder.js";
 import { Icons } from "../../../utils/icons.js";
 
 // Импортируем типы
@@ -87,7 +88,6 @@ export function createMusicPlaylistItemRow(form: MusicPlaylistDetail, data: Musi
                     <div data-placeholder class="absolute inset-0 flex items-center justify-center text-[var(--text-muted)]">
                         ${Icons.icon("music")?.outerHTML ?? ""}
                     </div>
-                    <img data-lqip class="absolute inset-0 w-full h-full object-cover" draggable="false" />
                     <img data-thumbnail class="hidden absolute inset-0 w-full h-full object-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
                 </div>
                 <div class="flex flex-col gap-0 justify-center min-w-0 flex-1">
@@ -154,11 +154,8 @@ export function createMusicPlaylistItemRow(form: MusicPlaylistDetail, data: Musi
             const tags = track.file?.metadata?.tags;
 
             // Обложка: превью встроенной картинки альбома из metadata.thumbnails
-            // Подложка обложки: размытый LQIP из метадаты виден сразу
-            // и остаётся под обложкой после её загрузки
-            const lqipUrl = next.track.file?.metadata?.placeholder;
-            const lqipImage = element.querySelector<HTMLImageElement>(`:scope [data-lqip]`);
-            if (lqipUrl && lqipImage) lqipImage.src = lqipUrl;
+            // Подложка обложки: размытый LQIP из метадаты (components/placeholder)
+            Placeholder.underImage(thumbImage, track.file?.metadata?.placeholder);
 
             showCover(getCoverUrl(next));
 

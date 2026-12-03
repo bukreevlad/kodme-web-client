@@ -7,6 +7,7 @@ import { getErrorName } from "../../../../../utils/helpers/error_util.js";
 // Импортируем forms
 import { Main } from "../../../index.js";
 import { GroupTopics } from "../../../../group-topics/index.js";
+import { GroupTopicsManager } from "../../../../group-topics-manager/index.js";
 import { Messages } from "../../../../messages/index.js";
 
 // Импортируем типы соседней формы (только для передачи канала в неё)
@@ -20,6 +21,7 @@ import { channelsTable, cleanChannel } from "../../../db.js";
 // Импортируем типы
 import { isChannelWithTopics } from "../../../types.js";
 import type { ChannelRecord } from "../../../types.js";
+import type { GroupTopicRecord } from "../../../../group-topics-manager/types.js";
 import { t } from "../../../../../utils/i18n/index.js";
 
 /**
@@ -71,6 +73,15 @@ export async function applyChannelUpdate(data: unknown): Promise<void> {
         if (updatedEntity.parent_channel_id) {
             const groupTopicsForm = FormsRegistry.getOwner<GroupTopics>(`group-topics:${updatedEntity.parent_channel_id}`);
             if (groupTopicsForm) groupTopicsForm.store.update(updatedEntity.id, updatedEntity);
+
+            // Менеджер тем группы: строка хранит только название и автора
+            const managerForm = FormsRegistry.getOwner<GroupTopicsManager>(`group-topics-manager:${updatedEntity.parent_channel_id}`);
+            const managerItem = managerForm?.store.get(updatedEntity.id);
+            if (managerForm && managerItem) {
+                const changes: Partial<GroupTopicRecord> = {};
+                if (updatedEntity.display_name != null) changes.display_name = updatedEntity.display_name;
+                managerForm.store.update(updatedEntity.id, changes);
+            }
         }
 
     } catch (error) {

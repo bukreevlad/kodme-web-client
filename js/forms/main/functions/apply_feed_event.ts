@@ -11,6 +11,8 @@ import { getUpdates } from "./get_updates.js";
 import { applyMessageNew } from "../events/socket/messages/new.js";
 import { applyMessageUpdate } from "../events/socket/messages/update.js";
 import { applyMessageRemove } from "../events/socket/messages/remove.js";
+import { applyMessagePinned } from "../events/socket/messages/pinned.js";
+import { applyMessageUnpinned } from "../events/socket/messages/unpinned.js";
 import { applyClearHistory } from "../events/socket/messages/clear_hystory.js";
 import { applyChannelNew } from "../events/socket/channels/new.js";
 import { applyChannelUpdate } from "../events/socket/channels/update.js";
@@ -18,6 +20,8 @@ import { applyChannelRemove } from "../events/socket/channels/remove.js";
 import { applyModerationCleaned } from "../events/socket/moderation/cleaned.js";
 import { applyMemberBanned } from "../events/socket/moderation/member_banned.js";
 import { applyMemberUnbanned } from "../events/socket/moderation/member_unbanned.js";
+import { applyMemberMuted } from "../events/socket/moderation/member_muted.js";
+import { applyMemberUnmuted } from "../events/socket/moderation/member_unmuted.js";
 
 // Импортируем requests
 import { getMessageDataRequest } from "../../messages/requests/get_data.js";
@@ -150,6 +154,57 @@ async function dispatch(event: ChannelFeedEvent, live: boolean): Promise<void> {
             const payload = { channel_id: event.channel_id, user_id: userId };
             if (event.type === "member_banned") await applyMemberBanned(payload);
             else await applyMemberUnbanned(payload);
+            return;
+        }
+
+        // Мут участника: отметка мута автора в локальных сообщениях
+        case "member_muted":
+        case "member_unmuted": {
+            const userId = stringField(event, "user_id");
+            if (!userId) return;
+            const payload = { channel_id: event.channel_id, user_id: userId };
+            if (event.type === "member_muted") await applyMemberMuted(payload);
+            else await applyMemberUnmuted(payload);
+            return;
+        }
+
+        // Сообщение закреплено: запись получает признак закрепления
+        case "message_pinned": {
+            const messageId = stringField(event, "message_id");
+            if (!messageId) return;
+            await applyMessagePinned({
+                message_id: messageId,
+                channel_id: event.channel_id,
+                pinned_by: stringField(event, "pinned_by") || null,
+                pinned_at: stringField(event, "pinned_at") || null
+            });
+            return;
+        }
+
+        // Сообщение откреплено (в том числе автоматически при удалении)
+        case "message_unpinned": {
+            const messageId = stringField(event, "message_id");
+            if (!messageId) return;
+            await applyMessageUnpinned({ message_id: messageId, channel_id: event.channel_id });
+            return;
+        }
+
+        // В группе удалена тема: убираем тему из хранилищ (id темы — в
+        // payload, событие приходит в ленте группы)
+        case "topic_removed": {
+            const topicId = stringField(event, "channel_id");
+            if (!topicId) return;
+            await applyChannelRemove({ channel_id: topicId });
+            return;
+        }
+
+        // В группе обновлена тема: данные темы дозапрашиваем свежими
+        // (id темы — в payload, событие приходит в ленте группы)
+        case "topic_updated": {
+            const topicId = stringField(event, "channel_id");
+            if (!topicId) return;
+            const response = await getChannelInfoRequest({ channel_id: topicId });
+            if (response.status && response.data) await applyChannelUpdate(response.data);
             return;
         }
 

@@ -2,11 +2,13 @@
 import { FormsRegistry } from "../../../../core/managers/forms_registry.js";
 import { Logger } from "../../../../utils/logs/logger.js";
 import { SecretChatsManager } from "../../../../core/managers/secret_chats_manager.js";
+import { secretMessagesTable } from "../../../../utils/secret_chats/secret_chats_db.js";
+import { notifyIncoming } from "../../../../utils/notifications/notify_incoming.js";
 
 // Импортируем functions
 import { updateSecretChatRow } from "../../functions/get_secret_chats.js";
 import { sortChatListVisually } from "../../functions/sort_chat_list.js";
-import { updateFolderUnread } from "../../functions/update_folder_unread.js";
+import { updateUnreadIndicators } from "../../functions/update_unread_indicators.js";
 
 // Импортируем forms
 import { Main } from "../../index.js";
@@ -45,7 +47,7 @@ export class SecretChatEvents {
                 if (!main) return;
 
                 // Обновляем бейджи непрочитанных на вкладках папок
-                updateFolderUnread(main);
+                updateUnreadIndicators(main);
 
                 // Визуальная сортировка списков, где лежит строка
                 const foldersTabs = main.foldersTabs;
@@ -66,7 +68,19 @@ export class SecretChatEvents {
         };
 
         // Новое/изменённое сообщение — обновляем превью и непрочитанные
-        manager.on("message::added", ({ chatId }) => refresh(chatId));
+        manager.on("message::added", ({ chatId, messageId }) => {
+
+            refresh(chatId);
+
+            // Звук и вибрация входящего: свои сообщения пропускаем
+            // (запись сообщения смотрим по его id)
+            secretMessagesTable().get(messageId).then((record) => {
+                if (record?.sender === "peer") notifyIncoming("messages");
+            }).catch((error) => {
+                Logger.error("[app][main][secret-chat-events]: ошибка чтения сообщения:", error);
+            });
+
+        });
         manager.on("message::updated", ({ chatId }) => refresh(chatId));
         manager.on("message::removed", ({ chatId }) => refresh(chatId));
 

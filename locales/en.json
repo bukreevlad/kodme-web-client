@@ -9,6 +9,7 @@
       "timeout": "The server did not respond in time. Check your connection",
       "network_error": "No connection to the server",
       "access_denied": "You don't have access to this action",
+      "edit_info_only": "Only the owner can change these settings",
       "rate_limit_exceeded": "Too many requests. Try again later",
       "text_or_attachments_required": "Type a message or attach a file",
       "text_too_long": "Message is too long",
@@ -17,6 +18,7 @@
       "file_too_large": "File is too large",
       "invalid_mime": "Invalid file type",
       "message_not_found": "Message not found",
+      "pin_limit_exceeded": "Pinned message limit exceeded",
       "invalid_name": "Invalid name",
       "unauthorized": "Sign in again",
       "attachments_max_count_exceeded": "Too many attachments in the message",
@@ -119,6 +121,9 @@
     },
     "file_renditions": {
       "original": "Original"
+    },
+    "notifications": {
+      "new_message": "New message"
     }
   },
   "forms": {
@@ -560,12 +565,6 @@
               "desc": "Follow the external link?",
               "cancel": "Cancel",
               "open": "Open"
-            },
-            "remove_message_confirm": {
-              "desc": "Delete the message?",
-              "for_all": "Delete for everyone",
-              "action_cancel": "Cancel",
-              "action_remove": "Delete"
             }
           },
           "context_menu": {
@@ -573,20 +572,20 @@
             "resend": "Send",
             "reply": "Reply",
             "forward": "Forward",
+            "pin": "Pin",
+            "unpin": "Unpin",
             "edit": "Edit",
             "remove": "Delete",
-            "clean_user": "Delete all messages by author",
-            "ban_user": "Ban member",
+            "remove_more": "Delete…",
             "unban_user": "Unban member"
           },
           "toasts": {
             "message_removed": "Message deleted",
             "message_copied": "Message copied",
             "message_forwarded": "Message forwarded",
-            "clean_success": "Member's messages deleted",
-            "ban_success": "Member banned",
             "unban_success": "Ban lifted",
-            "cannot_ban": "This member can't be banned"
+            "pin_success": "Message pinned",
+            "unpin_success": "Message unpinned"
           },
           "system_messages": {
             "USER_JOINED_GROUP": {
@@ -681,6 +680,14 @@
           },
           "moderator_badge": "moderator"
         },
+        "pinned_panel": {
+          "count": "Pinned: {{count}}",
+          "attachment": "Attachment"
+        },
+        "pinned_list": {
+          "title": "Pinned messages",
+          "empty": "No pinned messages"
+        },
         "reply_footer": {
           "image": "Image",
           "sticker": "Sticker",
@@ -735,19 +742,6 @@
           "for_all": "Delete for everyone",
           "action_cancel": "Cancel",
           "action_remove": "Delete"
-        },
-        "confirm_moderation": {
-          "action_close": "Cancel",
-          "clean": {
-            "title": "Delete all messages by this author?",
-            "description": "This member's messages will be deleted for everyone. This action cannot be undone.",
-            "action_remove": "Delete"
-          },
-          "ban": {
-            "title": "Ban member?",
-            "description": "The member will be removed from the channel and won't be able to post there.",
-            "action_remove": "Ban"
-          }
         }
       },
       "title": "Messages"
@@ -923,6 +917,32 @@
           "action_save": "Save",
           "action_close": "Cancel"
         }
+      }
+    },
+    "moderation_action": {
+      "title": "Delete message",
+      "title_member": "Member actions",
+      "remove_self": "Delete for me",
+      "for_all": "Delete for everyone",
+      "clean_user": "Delete all messages from this user",
+      "ban": "Ban member",
+      "mute": "Mute member",
+      "hint_ban": "the member will be removed and cannot return",
+      "hint_mute_until": "the member stays but cannot post until {{moment}}",
+      "hint_mute_forever": "the member stays but cannot post — forever",
+      "duration_1h": "1 hour",
+      "duration_8h": "8 hours",
+      "duration_1d": "1 day",
+      "duration_7d": "7 days",
+      "duration_forever": "forever",
+      "reason_label": "Reason",
+      "reason_placeholder": "Optional",
+      "action_cancel": "Cancel",
+      "action_apply": "Apply",
+      "action_delete": "Delete",
+      "toasts": {
+        "done": "Done",
+        "select_action": "Select an action"
       }
     },
     "secret_chat": {
@@ -1291,6 +1311,17 @@
       "comments_desc": "New comments on your posts.",
       "reply_message": "Replies to messages",
       "reply_message_desc": "When someone replies to your message in a group or group topic.",
+      "sound": "Notification sound",
+      "sound_desc": "Play a sound for incoming messages while the app is open.",
+      "sound_volume_desc": "Notification sound volume.",
+      "volume_25": "25%",
+      "volume_50": "50%",
+      "volume_75": "75%",
+      "volume_100": "100%",
+      "vibration": "Vibration",
+      "vibration_desc": "Vibrate on incoming messages. Not available on all devices.",
+      "title_blink": "Tab title blinking",
+      "title_blink_desc": "While there are unread messages, the tab title blinks with \"New message\" and their count.",
       "toasts": {
         "success_saved": "Settings saved",
         "success_enable": "Subscribed successfully",
@@ -1492,6 +1523,10 @@
       "can_posting_desc": "Whether all members or only the administrator can post in the community.",
       "commenting": "Commenting",
       "commenting_desc": "Allow commenting on community posts.",
+      "moderators_manager": "Moderation",
+      "moderators_manager_desc": "Manage the channel moderators",
+      "moderation_log": "Moderation log",
+      "moderation_log_desc": "History of moderation actions in the channel: bans, deletions, pins and other events.",
       "all_posting": "All members",
       "posting_all_desc": "Any community member will be able to post messages.",
       "admin_posting": "Administrator only",
@@ -1600,6 +1635,8 @@
       "topic_manager": "Topic management",
       "moderators_manager": "Moderation",
       "moderators_manager_desc": "Manage the group moderators",
+      "moderation_log": "Moderation log",
+      "moderation_log_desc": "History of moderation actions in the group: bans, deletions, pins and other events.",
       "invites": "Invites",
       "invites_desc": "Manage invites to the group.",
       "opened": "Open",
@@ -1767,14 +1804,20 @@
         "remove_avatar_error": "Failed to delete the avatar",
         "invalid_name": "Name must be 2 to 128 characters",
         "invalid_about": "Description can be at most 255 characters",
-        "success_remove": "Topic deleted"
+        "success_remove": "Topic deleted",
+        "success_remove_with_count": "Topic deleted, messages removed: {{count}}"
       },
       "remove": " Delete topic",
       "remove_desc": "Permanently delete the topic.",
+      "context_menu": {
+        "rename": "Rename",
+        "remove": "Delete"
+      },
       "dialogs": {
         "remove": {
           "title": "Delete topic",
-          "description": "Are you sure you want to delete the topic and all its data?",
+          "description": "All messages of the topic «{{name}}» will be deleted for all participants. This action cannot be undone",
+          "description_no_name": "All messages of the topic will be deleted for all participants. This action cannot be undone",
           "action_remove": "Delete",
           "action_close": "Close"
         }
@@ -2559,6 +2602,115 @@
         "link_invalid": "Invalid public name"
       }
     },
+    "channel_moderation_log": {
+      "title": "Moderation log",
+      "empty": {
+        "title": "No entries yet",
+        "desc": "Moderation actions will appear here"
+      },
+      "actions": {
+        "ban": "Ban",
+        "unban": "Unban",
+        "mute": "Mute",
+        "unmute": "Unmute",
+        "clean_user": "Delete all user messages",
+        "remove_message": "Delete message",
+        "pin": "Pin message",
+        "unpin": "Unpin message",
+        "edit_info": "Edit profile",
+        "topic_create": "Create topic",
+        "topic_rename": "Rename topic",
+        "topic_delete": "Delete topic",
+        "apply_actions": "Bulk action",
+        "unknown": "Unknown action"
+      },
+      "components": {
+        "entry": {
+          "reason": "Reason",
+          "actions_count": "Actions: {{count}}"
+        }
+      },
+      "toasts": {
+        "load_error": "Failed to load the moderation log"
+      }
+    },
+    "channel_moderators_manager": {
+      "title": "Moderation",
+      "components": {
+        "user": {
+          "can_deleted_message": "delete",
+          "can_clean_messages": "purge",
+          "can_restrict_members": "block",
+          "can_invite_users": "invite",
+          "can_pin_messages": "pin",
+          "can_posting_messages": "post",
+          "can_edit_info": "edit",
+          "can_manage_topics": "topics"
+        }
+      },
+      "empty": {
+        "title": "No moderators yet",
+        "desc": "Assign moderators — they will appear here"
+      },
+      "toasts": {
+        "load_error": "Failed to load the moderators",
+        "success_remove": "Moderator removed"
+      },
+      "dialogs": {
+        "remove": {
+          "title": "Remove moderator?",
+          "description": "The user will lose moderator rights but stay in the channel.",
+          "action_close": "Cancel",
+          "action_remove": "Remove"
+        },
+        "profile": {
+          "remove_post": "Delete messages",
+          "remove_post_desc": "Lets the moderator delete a chosen message of a channel member",
+          "user_all_post_remove": "Delete all messages",
+          "user_all_post_remove_desc": "Lets the moderator delete all messages of the chosen channel member",
+          "block_user": "Restrict members",
+          "block_user_desc": "Lets the moderator ban and restrict channel members",
+          "invite_users": "Invite members",
+          "invite_users_desc": "Lets the moderator invite users to the channel",
+          "pin_messages": "Pin messages",
+          "pin_messages_desc": "Lets the moderator pin and unpin messages in the channel",
+          "post_messages": "Posting messages",
+          "post_messages_desc": "Lets the moderator post in a channel where only an administrator can post",
+          "edit_info": "Edit profile",
+          "edit_info_desc": "Lets the moderator change the channel name, description and avatar",
+          "enabled": "Enabled",
+          "disabled": "Disabled",
+          "save": "Save",
+          "close": "Cancel",
+          "remove": "Remove",
+          "toasts": {
+            "success_save": "Settings updated"
+          }
+        }
+      }
+    },
+    "channel_moderator_create": {
+      "title": "Assign moderator",
+      "remove_post": "Delete messages",
+      "remove_post_desc": "Lets the moderator delete a chosen message of a channel member",
+      "user_all_post_remove": "Delete all messages",
+      "user_all_post_remove_desc": "Lets the moderator delete all messages of the chosen channel member",
+      "block_user": "Restrict members",
+      "block_user_desc": "Lets the moderator ban and restrict channel members",
+      "invite_users": "Invite members",
+      "invite_users_desc": "Lets the moderator invite users to the channel",
+      "pin_messages": "Pin messages",
+      "pin_messages_desc": "Lets the moderator pin and unpin messages in the channel",
+      "post_messages": "Posting messages",
+      "post_messages_desc": "Lets the moderator post in a channel where only an administrator can post",
+      "edit_info": "Edit profile",
+      "edit_info_desc": "Lets the moderator change the channel name, description and avatar",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "toasts": {
+        "success_add": "Moderator added to the channel"
+      }
+    },
     "contacts": {
       "title": "Contacts",
       "empty": {
@@ -2627,6 +2779,12 @@
       "block_user_desc": "The moderator can block a user in the group",
       "post_messages": "Posting messages",
       "post_messages_desc": "Lets the moderator post in a channel where only an administrator can post",
+      "pin_messages": "Pin messages",
+      "pin_messages_desc": "Lets the moderator pin and unpin messages in the chat",
+      "edit_info": "Edit profile",
+      "edit_info_desc": "Lets the moderator change the name, description and avatar",
+      "manage_topics": "Manage topics",
+      "manage_topics_desc": "Lets the moderator create, rename and delete group topics",
       "add": "Add",
       "close": "Cancel",
       "enabled": "Enabled",
@@ -2645,6 +2803,12 @@
       "block_user_desc": "The moderator can block a user in the group",
       "post_messages": "Posting messages",
       "post_messages_desc": "Lets the moderator post in a channel where only an administrator can post",
+      "pin_messages": "Pin messages",
+      "pin_messages_desc": "Lets the moderator pin and unpin messages in the chat",
+      "edit_info": "Edit profile",
+      "edit_info_desc": "Lets the moderator change the name, description and avatar",
+      "manage_topics": "Manage topics",
+      "manage_topics_desc": "Lets the moderator create, rename and delete group topics",
       "add": "Add",
       "close": "Cancel",
       "save": "Save",
@@ -2655,13 +2819,50 @@
       },
       "remove": "Remove"
     },
+    "group_moderation_log": {
+      "title": "Moderation log",
+      "empty": {
+        "title": "No entries yet",
+        "desc": "Moderation actions will appear here"
+      },
+      "actions": {
+        "ban": "Ban",
+        "unban": "Unban",
+        "mute": "Mute",
+        "unmute": "Unmute",
+        "clean_user": "Delete all user messages",
+        "remove_message": "Delete message",
+        "pin": "Pin message",
+        "unpin": "Unpin message",
+        "edit_info": "Edit profile",
+        "topic_create": "Create topic",
+        "topic_rename": "Rename topic",
+        "topic_delete": "Delete topic",
+        "apply_actions": "Bulk action",
+        "unknown": "Unknown action"
+      },
+      "components": {
+        "entry": {
+          "reason": "Reason",
+          "actions_count": "Actions: {{count}}"
+        }
+      },
+      "toasts": {
+        "load_error": "Failed to load the moderation log"
+      }
+    },
     "group_moderators_manager": {
       "title": "Moderation",
       "components": {
         "user": {
           "can_deleted_message": "delete",
           "can_clean_messages": "purge",
-          "can_restrict_members": "block"
+          "can_restrict_members": "block",
+          "can_invite_users": "invite",
+          "can_pin_messages": "pin",
+          "can_posting_messages": "post",
+          "can_edit_info": "edit",
+          "can_manage_topics": "topics"
         }
       },
       "empty": {
@@ -2714,6 +2915,7 @@
     },
     "group_topics": {
       "subtitle": "Group",
+      "create_topic": "Create topic",
       "components": {
         "channels": {
           "last_message": {
@@ -2930,36 +3132,16 @@
       },
       "toasts": {
         "load_error": "Failed to load members",
-        "clean_success": "Member's messages deleted",
-        "ban_success": "Member banned",
-        "unban_success": "Ban lifted",
-        "cannot_clean": "This member's messages can't be deleted",
-        "cannot_ban": "This member can't be banned"
+        "unban_success": "Ban lifted"
       },
       "context_menu": {
-        "clean_user": "Delete all messages by author",
-        "ban_user": "Ban member",
+        "moderate": "Member actions",
         "unban_user": "Unban member"
       },
       "components": {
         "member": {
           "moderator": "Moderator",
           "blocked": "Banned"
-        }
-      },
-      "dialogs": {
-        "confirm_moderation": {
-          "action_close": "Cancel",
-          "clean": {
-            "title": "Delete all messages by this author?",
-            "description": "This member's messages will be deleted for everyone. This action cannot be undone.",
-            "action_remove": "Delete"
-          },
-          "ban": {
-            "title": "Ban member?",
-            "description": "The member will be removed from the channel and won't be able to post there.",
-            "action_remove": "Ban"
-          }
         }
       }
     },

@@ -30,4 +30,13 @@ export interface GroupSettingsRecord {
     /** Документ изображения аватара. */
     avatar?: AvatarImageDocument | null;
 
+    /** Создатель группы. */
+    owner_id?: string;
+
+    /** Право модератора редактировать профиль (название, описание, аватар). */
+    can_edit_info?: boolean;
+
+    /** Право модератора управлять темами группы. */
+    can_manage_topics?: boolean;
+
 }

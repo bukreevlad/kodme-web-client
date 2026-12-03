@@ -20,6 +20,9 @@ export interface CastThumbnail {
     metadata?: {
         /** Доступные размеры обложки. */
         thumbnails?: Thumbnail[];
+
+        /** LQIP-placeholder (data-URI размытого превью). */
+        placeholder?: string | null;
     } | null;
 
 }

@@ -17,6 +17,7 @@ import { Overlay } from "../../components/overlay/index.js";
 import { Buttons } from "../../components/buttons.js";
 import { Inputs } from "../../components/inputs.js";
 import { Toggle } from "../../components/toggle.js";
+import { Placeholder } from "../../components/placeholder.js";
 
 // Импортируем handlers
 import { saveHandler } from "./handlers/save.js";
@@ -271,6 +272,10 @@ export class BroadcastSettings {
                 // Устанавливаем ссылку
                 if (this.thumbImage) this.thumbImage.src = mediaUrl;
 
+                // Подложка обложки: размытый LQIP из метадаты виден сразу
+                // и прячется после загрузки картинки (components/placeholder)
+                Placeholder.underImage(this.thumbImage, data.thumbnail?.metadata?.placeholder);
+
             }
 
             // Записываем данные (about опционален — нормализуем, чтобы в поле
@@ -358,8 +363,8 @@ export class BroadcastSettings {
                     <div class="flex flex-col gap-3 p-3 max-w-[var(--form-max-content-width)] m-auto w-full">
 
                         <div class="flex flex-col gap-3 pb-0 items-center">
-                            <div data-thumb-wrap class="relative flex flex-col items-center w-full h-full aspect-16/9 overflow-hidden rounded-md">
-                                <img data-thumbnail class="w-full h-full aspect-16/9 absolute bg-[var(--second-bg)] object-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+                            <div data-thumb-wrap class="relative flex flex-col items-center w-full h-full aspect-16/9 overflow-hidden rounded-md bg-[var(--second-bg)]">
+                                <img data-thumbnail class="w-full h-full aspect-16/9 absolute object-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
                             </div>
                             ${Buttons.primary({ attributes: ["action-choose-thumb"], classes: ["w-full"], text: t("forms.broadcast_settings.choose_thumb") })}
                         </div>

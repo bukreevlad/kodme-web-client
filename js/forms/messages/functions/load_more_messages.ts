@@ -127,9 +127,9 @@ export async function messageHistory(form: Messages, options: MessageHistoryOpti
             if (response.status && response.data && response.data.length > 0) {
                 messages = response.data;
 
-                // Если пользователь не подписан, то он не получает обновления от сервера
-                // И это вызовет проблемы, что сообщения не обновляются
-                // Сохраняем только для участника
+                // Кэш — только для участника: не участник читает
+                // подзагрузки напрямую с сервера, в IndexedDB ничего
+                // не остаётся
                 if (db && channel.is_subscribed) {
                     await putFullMessages(messages).catch((e: unknown) => Logger.error(e));
                 }

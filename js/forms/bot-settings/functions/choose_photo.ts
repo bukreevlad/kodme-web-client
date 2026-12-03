@@ -1,7 +1,7 @@
 // Импортируем utils
 import { Logger } from "../../../utils/logs/logger.js";
 import { parseError } from "../../../utils/network/parse_error.js";
-import { resolveMimeType } from "../../../utils/validation/file_validator.js";
+import { isImageFile, resolveMimeType } from "../../../utils/validation/file_validator.js";
 import { cropImage } from "../../../utils/image/image_cropper.js";
 import { uploadDerivedAssets, matchBlobsToTargets } from "../../../utils/media/upload_derived_assets.js";
 
@@ -35,12 +35,21 @@ export async function choosePhoto(form: BotSettings): Promise<void> {
         input.multiple = false;
         input.type = "file";
 
+        // Диалог показывает только картинки (accept — UX, реальная проверка ниже)
+        input.accept = "image/*";
+
         // Действие выбора файлов
         input.onchange = async (event) => {
 
             // Получаем выбранный файл (target — этот же input)
             const file = (event.target as HTMLInputElement).files?.[0];
             if (!file) return;
+
+            // Не картинка — дальше не пускаем (accept обходится через «выбрать всё»)
+            if (!isImageFile(file)) {
+                Toast.error(t("api.errors.invalid_mime_type"));
+                return;
+            }
 
             // Создаем Blob ссылку
             const blob = URL.createObjectURL(file);

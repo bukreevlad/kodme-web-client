@@ -370,6 +370,20 @@ export const GROUP_MODERATORS_SCROLL_THROTTLE_MS = 150;
 // первый и последний элементы списка, а не все дети
 export const GROUP_MODERATORS_LOAD_AHEAD_PX = 250;
 
+// Размер одной страницы журнала модерации.
+// Сервер по умолчанию отдаёт 50 и ограничивает limit диапазоном 1..100
+export const GROUP_MODERATION_LOG_PAGE_SIZE = 50;
+
+// Троттлинг проверки догрузки при скролле журнала модерации (мс).
+// Те же причины, что у CHANNEL_PROFILE_SCROLL_THROTTLE_MS: OverlayScrollbars
+// шлёт scroll на каждый тик прокрутки — десятки раз в секунду
+export const GROUP_MODERATION_LOG_SCROLL_THROTTLE_MS = 150;
+
+// За сколько пикселей до края списка начинать догрузку (px).
+// Журнал выдаётся свежими первыми и догружается вниз (старые записи):
+// проверяются только последний элемент списка и нижняя граница вьюпорта
+export const GROUP_MODERATION_LOG_LOAD_AHEAD_PX = 250;
+
 // Размер одной страницы списка тем группы.
 // Сервер по умолчанию отдаёт 35 и ограничивает offset диапазоном 1..100
 export const GROUP_TOPICS_PAGE_SIZE = 35;

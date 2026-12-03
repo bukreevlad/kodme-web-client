@@ -39,8 +39,20 @@ export interface GroupModeratorRecord extends StoreItem {
     /** Разрешено блокировать участников. */
     can_restrict_members?: boolean;
 
+    /** Разрешено приглашать пользователей (у групп не выставляется). */
+    can_invite_users?: boolean;
+
     /** Разрешено писать в сущности с «Только администратор». */
     can_posting_messages?: boolean;
+
+    /** Разрешено закреплять сообщения. */
+    can_pin_messages?: boolean;
+
+    /** Разрешено менять название, описание и аватар. */
+    can_edit_info?: boolean;
+
+    /** Разрешено создавать, переименовывать и удалять темы. */
+    can_manage_topics?: boolean;
 
 }
 
@@ -66,6 +78,12 @@ export interface GroupModeratorFlags {
 
     /** Писать в сущности с «Только администратор». */
     can_posting_messages: boolean;
+
+    /** Менять название, описание и аватар. */
+    can_edit_info: boolean;
+
+    /** Создавать, переименовывать и удалять темы. */
+    can_manage_topics: boolean;
 
 }
 

@@ -1,6 +1,7 @@
 // Импортируем utils
 import { Logger } from "../../../../utils/logs/logger.js";
 import { readEventPoint } from "../../../../utils/dom/read_event_point.js";
+import { t } from "../../../../utils/i18n/index.js";
 
 // Импортируем functions
 import { getSessionUserId } from "../../../main/functions/session_identity.js";
@@ -10,20 +11,20 @@ import { Overlay } from "../../../../components/overlay/index.js";
 import { createPopoverMenu } from "../../../../components/overlay/popover_menu.js";
 
 // Импортируем handlers
-import { cleanUserMessagesHandler } from "./clean_user_messages.js";
-import { banMemberHandler } from "./ban_member.js";
+import { moderateMemberHandler } from "./moderate_member.js";
 import { unbanMemberHandler } from "./unban_member.js";
 
 // Импортируем типы
 import type { PopoverMenuInput } from "../../../../components/overlay/popover_menu.js";
 import type { ChannelMembers } from "../../index.js";
 import type { MemberRecord } from "../../types.js";
-import { t } from "../../../../utils/i18n/index.js";
 
 /**
  * ***************************************************************************
  * Открытие контекстного меню участника с пунктами модерации.
  *
+ * «Действия с участником» открывают общий диалог действий (чистка, бан и
+ * мут по доступным правам), снятие блокировки идёт отдельным запросом.
  * Пункты показываются только при правах владельца или модератора с
  * нужным правом; цель должна отличаться от зрителя, не быть создателем
  * канала и не быть модератором — иначе меню не открывается.
@@ -57,32 +58,24 @@ export function openModerationMenu(form: ChannelMembers, member: MemberRecord, e
 
         const menuItems: PopoverMenuInput[] = [];
 
-        // Удалить все сообщения участника
-        if (canClean) {
+        // Действия модерации: общий диалог действий над участником
+        // (бан и мут уже заблокированного участника не предлагаются)
+        if (canClean || (canRestrict && !member.is_banned)) {
             menuItems.push({
-                text: t("forms.channel_members.context_menu.clean_user"),
-                iconName: "eraser",
+                text: t("forms.channel_members.context_menu.moderate"),
+                iconName: "shield",
                 cssClasses: ["text-[var(--color-red)]"],
-                onClick: () => cleanUserMessagesHandler(form, member)
+                onClick: () => moderateMemberHandler(form, member)
             });
         }
 
-        // Забанить / разблокировать участника
-        if (canRestrict) {
-            if (member.is_banned) {
-                menuItems.push({
-                    text: t("forms.channel_members.context_menu.unban_user"),
-                    iconName: "refresh",
-                    onClick: () => unbanMemberHandler(form, member)
-                });
-            } else {
-                menuItems.push({
-                    text: t("forms.channel_members.context_menu.ban_user"),
-                    iconName: "ban",
-                    cssClasses: ["text-[var(--color-red)]"],
-                    onClick: () => banMemberHandler(form, member)
-                });
-            }
+        // Разблокировать участника (снятие блокировки — вне диалога действий)
+        if (canRestrict && member.is_banned) {
+            menuItems.push({
+                text: t("forms.channel_members.context_menu.unban_user"),
+                iconName: "refresh",
+                onClick: () => unbanMemberHandler(form, member)
+            });
         }
 
         // ================================

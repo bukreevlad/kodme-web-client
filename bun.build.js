@@ -199,7 +199,7 @@ if (existsSync('node_modules/opus-recorder/dist/encoderWorker.min.js')) {
 }
 
 // Ресурсные папки
-const folders = ['img', 'locales', 'fonts'];
+const folders = ['img', 'locales', 'fonts', 'audio'];
 for (const folder of folders) {
     if (existsSync(folder)) {
         await Bun.$`cp -r ${folder} dist.new/`.quiet();

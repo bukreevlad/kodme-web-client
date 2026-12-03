@@ -14,7 +14,7 @@ import { getSessionMainFolders } from "./session_identity.js";
 import { addFolderTab } from "./add_folder_tab.js";
 import { removeFolderTab } from "./remove_folder_tab.js";
 import { addChannelToFolderPane, removeChannelFromFolderPane } from "./folder_pane.js";
-import { updateFolderUnread } from "./update_folder_unread.js";
+import { updateUnreadIndicators } from "./update_unread_indicators.js";
 import { applyReadState, isReadStateData } from "./apply_read_state.js";
 import { applyParticipantReadState, isParticipantReadStateData } from "./apply_participant_read_state.js";
 
@@ -159,6 +159,14 @@ async function dispatch(event: UserFeedEvent): Promise<void> {
             await applyChannelRemove({ channel_id: channelId });
             return;
         }
+
+        // Мут/снятие мута у самого пользователя: событие ленты канала уже
+        // отметило мут в сообщениях автора, личное дублирует его для жертвы.
+        // Показ ограничения придёт с ответом отправки (MEMBER_MUTED) —
+        // здесь событие только принимается, чтобы продвинуть ленту
+        case "member_muted":
+        case "member_unmuted":
+            return;
 
         // Своя позиция чтения: отметка с другого устройства либо догонка —
         // позиция и серверный счётчик перетирают локальные значения
@@ -315,7 +323,7 @@ async function applyFolderMembership(channelId: string, folderId: string, isMove
     else removeChannelFromFolderPane(folderId, updated);
 
     // Бейджи непрочитанных на вкладках папок
-    if (main) updateFolderUnread(main);
+    if (main) updateUnreadIndicators(main);
 
 }
 

@@ -9,7 +9,7 @@ import { Logger } from "../../../../../utils/logs/logger.js";
 import { BroadcastOnlineChat } from "../../../../broadcast-online-chat/index.js";
 
 // Импортируем типы
-import { isOnlineChatMessage } from "../../../../broadcast-online-chat/types.js";
+import { isDisplayableOnlineChatMessage, isOnlineChatMessage } from "../../../../broadcast-online-chat/types.js";
 
 /**
  * ***************************************************************************
@@ -32,9 +32,11 @@ export function subscribeMessageNew(): void {
             if (form) {
 
                 // Стор шлёт payload как unknown — сверяемся guard'ом.
+                // Показываем только текст: системные сообщения и строки без
+                // текста (стикеры, медиа, голосовые, кружочки) пропускаем.
                 // Опции добавления не нужны: подписчик item::added направление
                 // не читает, сообщения всегда идут в конец списка
-                if (isOnlineChatMessage(data)) {
+                if (isOnlineChatMessage(data) && isDisplayableOnlineChatMessage(data)) {
                     form.store.add(data);
                 }
 

@@ -28,6 +28,11 @@ import { getSettingsRequest } from "./requests/get_settings.js";
 // Импортируем forms
 import { ChannelManageInvites } from "../channel-manage-invites/index.js";
 import { ChannelSettingLink } from "../channel-setting-link/index.js";
+import { ChannelModeratorsManager } from "../channel-moderators-manager/index.js";
+import { ChannelModerationLog } from "../channel-moderation-log/index.js";
+
+// Импортируем shared
+import { applySettingsAccess } from "./functions/settings_access.js";
 
 // Импортируем типы
 import type { ChannelSettingsRecord } from "./types.js";
@@ -209,6 +214,14 @@ export class ChannelSettings {
             let manageInvites = this.tpl.querySelector(":scope >.content [action-manage-invites]");
             manageInvites?.addEventListener("click", () => new ChannelManageInvites({ channelId: this.channelId }));
 
+            // Управление модераторами канала
+            let manageModerators = this.tpl.querySelector(":scope >.content [action-moderator-manager]");
+            manageModerators?.addEventListener("click", () => new ChannelModeratorsManager({ channelId: this.channelId }));
+
+            // Журнал модерации канала
+            let moderationLog = this.tpl.querySelector(":scope >.content [action-moderation-log]");
+            moderationLog?.addEventListener("click", () => new ChannelModerationLog({ channelId: this.channelId, name: this.settings?.name ?? undefined }));
+
             // Полное удаление
             let remove = this.tpl.querySelector(":scope >.content [action-remove]");
             remove?.addEventListener("click", () => removeHandler(this));
@@ -282,6 +295,10 @@ export class ChannelSettings {
 
         // Без шаблона заполнять нечего
         if (!this.tpl) return;
+
+        // Режим доступа: модератор с правом редактирования видит только
+        // название, описание и аватар
+        applySettingsAccess(this.tpl, data);
 
         // Устанавливаем элементы
         let avatar = this.tpl.querySelector<HTMLElement>(":scope >.content .cdm-avatar");
@@ -381,7 +398,7 @@ export class ChannelSettings {
                             ${Inputs.textarea({ placeholder: t("forms.channel_settings.about"), name: "about", rows: 4 })}
                         </div>
 
-                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                        <div data-owner-only class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
                             <span class="flex flex-row gap-2 items-center font-semibold">
                                 <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
                                     ${Icons.icon("link", { settings: { size: 20 } })?.outerHTML ?? ""}
@@ -391,7 +408,7 @@ export class ChannelSettings {
                             ${Buttons.create({ shape: "square", attributes: ["action-set-link"], text: t("forms.channel_settings.not_select") })}
                         </div>
 
-                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                        <div data-owner-only class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
                             <span class="flex flex-row gap-2 items-center font-semibold">
                                 <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
                                     ${Icons.icon("world", { settings: { size: 20 } })?.outerHTML ?? ""}
@@ -409,7 +426,7 @@ export class ChannelSettings {
         })}
                         </div>
 
-                        <div data-invites class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                        <div data-invites data-owner-only class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
                             <span class="flex flex-row gap-2 items-center font-semibold">
                                 <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
                                     ${Icons.icon("user-plus", { settings: { size: 20 } })?.outerHTML ?? ""}
@@ -420,7 +437,7 @@ export class ChannelSettings {
                             ${Buttons.create({ attributes: ["action-manage-invites"], text: t("forms.channel_settings.invites") })}
                         </div>
 
-                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                        <div data-owner-only class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
                             <span class="flex flex-row gap-2 items-center font-semibold">
                                 <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
                                     ${Icons.icon("pencil", { settings: { size: 20 } })?.outerHTML ?? ""}
@@ -434,7 +451,7 @@ export class ChannelSettings {
         ])}
                         </div>
 
-                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                        <div data-owner-only class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
                             <span class="flex flex-row gap-2 items-center font-semibold">
                                 <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
                                     ${Icons.icon("message", { settings: { size: 20 } })?.outerHTML ?? ""}
@@ -452,7 +469,29 @@ export class ChannelSettings {
         })}
                         </div>
 
-                        <div data-invites class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                        <div data-owner-only class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                            <span class="flex flex-row gap-2 items-center font-semibold">
+                                <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
+                                    ${Icons.icon("user-shield", { settings: { size: 20 } })?.outerHTML ?? ""}
+                                </span>
+                                ${t("forms.channel_settings.moderators_manager")}
+                            </span>
+                            <span class="text-sm text-secondary">${t("forms.channel_settings.moderators_manager_desc")}</span>
+                            ${Buttons.create({ attributes: ["action-moderator-manager"], text: t("forms.channel_settings.moderators_manager") })}
+                        </div>
+
+                        <div data-moderation-log class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                            <span class="flex flex-row gap-2 items-center font-semibold">
+                                <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
+                                    ${Icons.icon("history", { settings: { size: 20 } })?.outerHTML ?? ""}
+                                </span>
+                                ${t("forms.channel_settings.moderation_log")}
+                            </span>
+                            <span class="text-sm text-secondary">${t("forms.channel_settings.moderation_log_desc")}</span>
+                            ${Buttons.create({ attributes: ["action-moderation-log"], text: t("forms.channel_settings.moderation_log") })}
+                        </div>
+
+                        <div data-invites data-owner-only class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
                             <span class="flex flex-row gap-2 items-center font-semibold">
                                 <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
                                     ${Icons.icon("trash", { settings: { size: 20 } })?.outerHTML ?? ""}

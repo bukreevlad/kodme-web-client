@@ -8,6 +8,7 @@ import * as StorageUrl from "../../../utils/network/storage_url.js";
 
 // Импортируем components
 import { MediaViewer } from "../../media-viewer/index.js";
+import { Placeholder } from "../../../components/placeholder.js";
 
 // Импортируем handlers
 import { ContextMenuHandler } from "./handlers/context_menu.js";
@@ -35,9 +36,6 @@ export class PhotoItem {
 
     /** Корневой DOM-элемент строки. */
     element: HTMLElement;
-
-    /** Плейсхолдер-заглушка под основной картинкой. */
-    placeholder: HTMLImageElement | null = null;
 
     /** Основная картинка. */
     image: HTMLImageElement | null = null;
@@ -100,7 +98,6 @@ export class PhotoItem {
         const tpl = new DOMParser().parseFromString(`
 
             <div class="item image relative flex flex-row items-center justify-center p-0 aspect-1/1 rounded-sm bg-[var(--second-bg)] cursor-pointer overflow-hidden">
-                <img data-placeholder src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="object-cover w-full h-full absolute" draggable="false" />
                 <img data-image src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="z-1 object-cover w-full h-full" draggable="false" />
                 <div data-progress-wrap class="z-2 absolute w-full h-full pointer-events-none"></div>
             </div>
@@ -127,13 +124,11 @@ export class PhotoItem {
             this.data = data;
 
             // Устанавливаем элементы
-            this.placeholder = this.element.querySelector(":scope [data-placeholder]");
             this.image = this.element.querySelector(":scope [data-image]");
 
-            // Если есть placeholder у картинки
-            if (this.data?.metadata?.placeholder && this.placeholder) {
-                this.placeholder.src = this.data.metadata.placeholder;
-            }
+            // Подложка: размытый LQIP из метадаты виден сразу и прячется
+            // после загрузки картинки (components/placeholder)
+            Placeholder.underImage(this.image, this.data?.metadata?.placeholder);
 
             // Очищаем ссылку от утечки памяти
             if (this.image?.src.startsWith("blob:")) {

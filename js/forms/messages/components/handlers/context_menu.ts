@@ -17,14 +17,17 @@ import { copyMessageHandler } from "./copy_message.js";
 import { replyMessageHandler } from "./reply_message.js";
 import { forwardMessageHandler } from "./forward_message.js";
 import { editMessageHandler } from "./edit_message.js";
-import { removeMessageHandler } from "./remove_message.js";
-import { cleanUserMessagesHandler } from "./clean_user_messages.js";
-import { banMemberHandler } from "./ban_member.js";
+import { moderateMessageHandler } from "./moderate_message.js";
+import { pinMessageHandler } from "./pin_message.js";
+import { unpinMessageHandler } from "./unpin_message.js";
 import { unbanMemberHandler } from "./unban_member.js";
 import { removeTemporaryMessageHandler } from "./remove_temporary_message.js";
 import { removePendingMessageHandler } from "./remove_pending_message.js";
 import { resendMessageHandler } from "./resend_message.js";
 import { sendReactionHandler } from "./send_reaction.js";
+
+// Импортируем functions
+import { canPinMessages } from "../functions/can_pin_messages.js";
 
 // Импортируем типы
 import type { PopoverMenuInput } from "../../../../components/overlay/popover_menu.js";
@@ -130,6 +133,31 @@ export async function contextMenuHandler(event: Event, message: MessageItem): Pr
 
         // ================================
 
+        // menu item: закрепление доступно для сохранённых сообщений;
+        // в диалоге и избранном — любому участнику, в остальных каналах —
+        // создателю или модератору (точную проверку выполняет сервер)
+        if (!message.data.is_error_sending && !message.data.is_temporary && !message.data.is_pending &&
+            canPinMessages(message.form.channel)
+        ) {
+            if (message.data.is_pinned) {
+                let unpin = {
+                    text: t("forms.messages.components.messages.context_menu.unpin"),
+                    iconName: "pinned-off",
+                    onClick: () => unpinMessageHandler(message)
+                };
+                menuItems.push(unpin);
+            } else {
+                let pin = {
+                    text: t("forms.messages.components.messages.context_menu.pin"),
+                    iconName: "pin",
+                    onClick: () => pinMessageHandler(message)
+                };
+                menuItems.push(pin);
+            }
+        }
+
+        // ================================
+
         // menu item
         let edit = {
             text: t("forms.messages.components.messages.context_menu.edit"),
@@ -147,14 +175,6 @@ export async function contextMenuHandler(event: Event, message: MessageItem): Pr
 
         // ================================
 
-        // menu item
-        let remove = {
-            text: t("forms.messages.components.messages.context_menu.remove"),
-            iconName: "trash",
-            cssClasses: ["text-[var(--color-red)]"],
-            onClick: () => removeMessageHandler(message)
-        };
-
         // Канал формы обязателен для проверки прав удаления — иначе
         // проверка упадёт в catch и меню не откроется
         if (!message.form.channel) return;
@@ -165,14 +185,6 @@ export async function contextMenuHandler(event: Event, message: MessageItem): Pr
             message.data.author_id === sessionUserId ||
             message.form.channel.owner_id === sessionUserId ||
             (message.form.channel.is_moderator && message.form.channel.can_deleted_message);
-
-        // Проверка
-        if (!message.data.is_error_sending &&
-            !message.data.is_temporary &&
-            !message.data.is_pending &&
-            canDelete) {
-            menuItems.push(remove);
-        }
 
         // ================================
 
@@ -191,32 +203,36 @@ export async function contextMenuHandler(event: Event, message: MessageItem): Pr
             moderationAuthor !== moderationChannel?.owner_id &&
             !message.data.is_moderator;
 
-        // Удалить все сообщения автора
-        if (canClean && moderationTargetAllowed && !message.data.is_pending && !message.data.is_temporary) {
-            menuItems.push({
-                text: t("forms.messages.components.messages.context_menu.clean_user"),
-                iconName: "eraser",
-                cssClasses: ["text-[var(--color-red)]"],
-                onClick: () => cleanUserMessagesHandler(message)
-            });
+        // ================================
+
+        // menu item: объединённый диалог действий — удаление сообщения,
+        // чистка сообщений автора, бан и мут (по доступным правам)
+        let moderate = {
+            text: t("forms.messages.components.messages.context_menu.remove_more"),
+            iconName: "trash",
+            cssClasses: ["text-[var(--color-red)]"],
+            onClick: () => moderateMessageHandler(message)
+        };
+
+        // Проверка
+        if (!message.data.is_error_sending &&
+            !message.data.is_temporary &&
+            !message.data.is_pending &&
+            (canDelete ||
+                (canClean && moderationTargetAllowed) ||
+                (canRestrict && moderationTargetAllowed && !message.data.author_is_blocked))) {
+            menuItems.push(moderate);
         }
 
-        // Забанить / разблокировать автора
-        if (canRestrict && moderationTargetAllowed) {
-            if (message.data.author_is_blocked) {
-                menuItems.push({
-                    text: t("forms.messages.components.messages.context_menu.unban_user"),
-                    iconName: "refresh",
-                    onClick: () => unbanMemberHandler(message)
-                });
-            } else {
-                menuItems.push({
-                    text: t("forms.messages.components.messages.context_menu.ban_user"),
-                    iconName: "ban",
-                    cssClasses: ["text-[var(--color-red)]"],
-                    onClick: () => banMemberHandler(message)
-                });
-            }
+        // ================================
+
+        // Разблокировать автора (снятие блокировки — вне диалога действий)
+        if (canRestrict && moderationTargetAllowed && message.data.author_is_blocked) {
+            menuItems.push({
+                text: t("forms.messages.components.messages.context_menu.unban_user"),
+                iconName: "refresh",
+                onClick: () => unbanMemberHandler(message)
+            });
         }
 
         // ================================

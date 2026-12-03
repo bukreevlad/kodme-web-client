@@ -33,4 +33,13 @@ export interface ChannelSettingsRecord {
     /** Документ изображения аватара. */
     avatar?: AvatarImageDocument | null;
 
+    /** Создатель канала. */
+    owner_id?: string;
+
+    /** Право модератора редактировать профиль (название, описание, аватар). */
+    can_edit_info?: boolean;
+
+    /** Право модератора управлять темами группы (для тем). */
+    can_manage_topics?: boolean;
+
 }

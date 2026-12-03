@@ -4,6 +4,9 @@ import { CacheManager } from "../utils/cache_manager.js";
 import { Icons } from "../utils/icons.js";
 import { getThumbnailSizeQuery } from "../utils/helpers/get_thumbnail_size_query.js";
 
+// Импортируем components
+import { Placeholder } from "./placeholder.js";
+
 // Импортируем типы
 import type { Thumbnail } from "../utils/helpers/get_thumbnail_size_query.js";
 
@@ -34,6 +37,8 @@ export interface AvatarImageDocument {
     metadata?: {
         /** Список серверных миниатюр. */
         thumbnails?: Thumbnail[];
+        /** LQIP-placeholder (data-URI размытого превью) либо null. */
+        placeholder?: string | null | undefined;
     };
 }
 
@@ -357,7 +362,7 @@ export class Avatars {
         this._currentType = "image";
 
         this.img = document.createElement("img");
-        this.img.className = "w-full h-full object-cover";
+        this.img.className = "relative w-full h-full object-cover";
         this.img.alt = this.options.name || "Avatar";
 
         // Получаем URL через CacheManager
@@ -370,6 +375,10 @@ export class Avatars {
 
         this.img.src = mediaUrl;
         this.wrap.appendChild(this.img);
+
+        // Подложка аватара: размытый LQIP из метадаты виден сразу
+        // и прячется после загрузки картинки (components/placeholder)
+        Placeholder.underImage(this.img, this.options.image?.metadata?.placeholder);
     }
 
     /**
@@ -382,12 +391,13 @@ export class Avatars {
         // Контейнер создаётся в _buildAvatar: без него некуда вставлять иконку
         if (!this.wrap) return;
 
-        // Удаляем старые элементы
+        // Удаляем старые элементы (подложка убирается вместе с картинкой)
         if (this.acronym) {
             this.acronym.remove();
             this.acronym = null;
         }
         if (this.img) {
+            Placeholder.remove(this.img);
             this.img.remove();
             this.img = null;
         }
@@ -424,8 +434,9 @@ export class Avatars {
         // Контейнер создаётся в _buildAvatar: без него некуда вставлять акроним
         if (!this.wrap) return;
 
-        // Удаляем старые элементы
+        // Удаляем старые элементы (подложка убирается вместе с картинкой)
         if (this.img) {
+            Placeholder.remove(this.img);
             this.img.remove();
             this.img = null;
         }

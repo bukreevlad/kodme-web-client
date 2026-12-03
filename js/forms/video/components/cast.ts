@@ -140,6 +140,11 @@ export function createCastItem(form: Video, data: BroadcastCast): HTMLElement {
             // с медиасервера не отдался
             const coverUrl = getCoverUrl(next);
 
+            // Мягкая заглушка: размытый LQIP из метадаты обложки (пустой
+            // src оставляет чистую поверхность)
+            const lqipUrl = next.thumbnail?.metadata?.placeholder;
+            if (lqipUrl && placeholderImage) placeholderImage.src = lqipUrl;
+
             // Эфир идёт — на карточке текущий кадр с медиасервера
             // (обновляется по таймеру); иначе обложка из БД/плейсхолдер
             if (next.is_live && next.access_token) {
@@ -212,10 +217,11 @@ export function createCastItem(form: Video, data: BroadcastCast): HTMLElement {
         if (coverUrl) {
 
             thumbImage.classList.remove("hidden");
-            thumbImage.src = coverUrl;
 
-            // Обложка есть — плейсхолдер прячем
-            placeholderImage.classList.add("hidden");
+            // Плейсхолдер с LQIP остаётся под обложкой и прячется
+            // после её загрузки
+            thumbImage.onload = () => placeholderImage.classList.add("hidden");
+            thumbImage.src = coverUrl;
 
         } else {
             showPlaceholder();

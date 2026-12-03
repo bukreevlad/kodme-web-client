@@ -432,6 +432,14 @@ export class MessageItem {
                 this.element.classList.remove("error");
             }
 
+            // Бейдж закрепления: маленькая иконка-признак у времени сообщения
+            if (data.is_pinned) {
+
+                // invariant: иконка pin входит в набор Icons — prepend не принимает null
+                this.statusIcon.prepend(Icons.icon("pin")!);
+
+            }
+
             // Служебный блок комментариев: посты сообществ, отправленные и с
             // разрешённым комментированием (null — пост наследует канал)
             const isCommentingAllowed = channel.is_commenting !== false && data.is_commenting !== false;

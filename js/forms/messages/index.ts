@@ -26,6 +26,9 @@ import { Avatars } from "../../components/avatars.js";
 import { Buttons } from "../../components/buttons.js";
 import { Inputs } from "../../components/inputs.js";
 
+// Импортируем components (вложенные)
+import { PinnedPanel } from "./components/pinned_panel.js";
+
 // Импортируем forms
 import { Main } from "../main/index.js";
 import { GroupTopics } from "../group-topics/index.js";
@@ -187,6 +190,7 @@ export class Messages {
         this.uploadAbort = null;                            // контроллер прерывания очереди отправки
         this.messageAbort = null;                           // отмена текущего сообщения очереди (удаление в полёте)
         this.botStatus = null;                              // статус бота (подпись под именем)
+        this.pinnedPanel = null;                            // панель закреплённых сообщений
 
         // =====================
         this.isMessagesLoading = false;     // флаг подзагрузки сообщений
@@ -304,6 +308,9 @@ export class Messages {
     /** Менеджер поллинга реакций; null после остановки (stopReactionsPolling). */
     reactionsUpdater: ReactionsUpdater | null;
     lastViewedBatcher: LastViewedBatcher;
+
+    /** Панель закреплённых сообщений (создаётся в _onOpen). */
+    pinnedPanel: PinnedPanel | null;
 
     // Подписки на события Store
     storeUnsubs: Array<() => void>;
@@ -644,6 +651,9 @@ export class Messages {
         // Устанавливаем обработчики
         this._handlers();
 
+        // Панель закреплённых сообщений (список подтягивает запросом)
+        this.pinnedPanel = new PinnedPanel(this);
+
         // Получаем сообщения
         firstLoadMessages(this);
 
@@ -868,6 +878,11 @@ export class Messages {
         // Очищаем хранилище
         this.store?.removeAll();
 
+        // Гасим панель закреплённых: отложенные обновления после закрытия
+        // чата не нужны (отписки стора снимает unsubscribeStoreEvents)
+        this.pinnedPanel?.destroy();
+        this.pinnedPanel = null;
+
         // Сбрасываем маркер непрочитанных и его observer
         this.unreadMarkerObserver?.disconnect();
         this.unreadMarkerObserver = null;
@@ -939,6 +954,15 @@ export class Messages {
                         </div>
                     </div>
                     ${Buttons.create({ intent: "transparent", shape: "circle", attributes: ["action-context-menu"], icon: "dots-vertical" })}
+                </div>
+
+                <div data-pinned-panel class="hidden absolute left-0 right-0 top-[var(--form-header-height)] z-10 flex-row items-center gap-2 px-3 min-h-[44px] cursor-pointer border-b border-[var(--border-color)] bg-[var(--form-bg)]">
+                    ${Icons.icon("pin", { classes: ["shrink-0", "text-secondary"] })?.outerHTML}
+                    <div class="flex flex-col flex-1 min-w-0 justify-center">
+                        <span data-pinned-preview class="text-sm text-secondary truncate"></span>
+                        <span data-pinned-counter class="text-xs text-muted truncate"></span>
+                    </div>
+                    ${Icons.icon("chevron-right", { classes: ["shrink-0", "text-muted"] })?.outerHTML}
                 </div>
 
                 <div class="content w-full h-full flex flex-col bg-[var(--color-black)]/5 dark:bg-[var(--color-black)]/20 ${CDM_FORM_CONTENT_CLASSES()}">

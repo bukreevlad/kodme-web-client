@@ -23,10 +23,16 @@ const FEED_TYPES: Readonly<Record<ChannelFeedEventType, true>> = {
     member_left: true,
     member_banned: true,
     member_unbanned: true,
+    member_muted: true,
+    member_unmuted: true,
     channel_created: true,
     channel_removed: true,
     channel_updated: true,
-    topic_created: true
+    topic_created: true,
+    topic_removed: true,
+    topic_updated: true,
+    message_pinned: true,
+    message_unpinned: true
 };
 
 /**

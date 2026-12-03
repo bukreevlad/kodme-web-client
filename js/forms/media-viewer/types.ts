@@ -22,6 +22,9 @@ export interface MediaItemMetadata {
     /** Оригинальный файл: ширина/высота для соотношения сторон. */
     original?: MediaOriginal;
 
+    /** LQIP-placeholder (data-URI размытого превью) либо null. */
+    placeholder?: string | null;
+
 }
 
 /**

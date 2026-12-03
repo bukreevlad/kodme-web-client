@@ -10,6 +10,7 @@ import { getThumbnailSizeQuery } from "../../../utils/helpers/get_thumbnail_size
 // Импортируем components
 import { Buttons } from "../../../components/buttons.js";
 import { ProgressIndicator } from "../../../components/progress.js";
+import { Placeholder } from "../../../components/placeholder.js";
 
 // Импортируем handlers (контекстное меню файла)
 import { openFileActions } from "./handlers/file_actions.js";
@@ -218,7 +219,8 @@ export function createCloudFileItem(
 
         // Размер иконки зависит от типа просмотра
         let iconSize = form.view === "grid" ? 28 : 20;
-        let imageClass = form.view === "grid" ? "w-12 h-12 object-cover rounded-xl" : "w-8 h-8 object-cover rounded-lg";
+        // relative — картинка позиционируется над LQIP-подложкой (порядок отрисовки)
+        let imageClass = form.view === "grid" ? "relative w-12 h-12 object-cover rounded-xl" : "relative w-8 h-8 object-cover rounded-lg";
 
         // Если изображение и есть токен — показываем превью
         if (isImage && data.token) {
@@ -240,6 +242,10 @@ export function createCloudFileItem(
             img.className = imageClass;
             img.loading = "lazy";
             iconWrap.appendChild(img);
+
+            // Подложка превью: размытый LQIP из метадаты виден сразу
+            // и прячется после загрузки картинки (components/placeholder)
+            Placeholder.underImage(img, data?.metadata?.placeholder, [form.view === "grid" ? "rounded-xl" : "rounded-lg"]);
             return;
         }
 

@@ -6,6 +6,9 @@ import { CacheManager } from "../../../utils/cache_manager.js";
 // Импортируем functions
 import { renderWaveForm } from "./render_wave_form.js";
 
+// Импортируем components
+import { Placeholder } from "../../../components/placeholder.js";
+
 // Импортируем типы
 import type { AudioPlayer } from "../index.js";
 import { isThumbnails } from "../types.js";
@@ -67,6 +70,10 @@ export function updateTrackInfo(form: AudioPlayer): void {
                 coverIcon.classList.remove("hidden");
                 coverImg.src = "";
             }
+
+            // Подложка обложки: размытый LQIP из метадаты виден сразу
+            // и прячется после загрузки обложки (components/placeholder)
+            Placeholder.underImage(coverImg, track.metadata?.placeholder);
         }
 
         // Тексты

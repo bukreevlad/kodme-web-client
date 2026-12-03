@@ -6,7 +6,9 @@ import { SOCKET_REQUEST_TIMEOUT } from "../../../config/constants.js";
 import type { Answer } from "../../../types/domain.js";
 
 /**
- * Данные запроса сохранения настроек канала.
+ * Данные запроса сохранения настроек канала (частичное обновление: присланные
+ * поля меняются, не присланные остаются прежними; поля visibility,
+ * posting_mode и is_commenting доступны только создателю).
  */
 export interface ChannelSettingsSaveData {
 
@@ -14,19 +16,19 @@ export interface ChannelSettingsSaveData {
     channel_id: string;
 
     /** Название. */
-    name: string;
+    name?: string | undefined;
 
     /** Описание. */
-    about: string;
+    about?: string | null | undefined;
 
     /** Публичный/Закрытый. */
-    visibility: "public" | "private";
+    visibility?: "public" | "private" | undefined;
 
     /** Кто может написать. */
-    posting_mode: "all" | "admins";
+    posting_mode?: "all" | "admins" | undefined;
 
     /** Разрешено комментирование. */
-    is_commenting: boolean;
+    is_commenting?: boolean | undefined;
 
 }
 

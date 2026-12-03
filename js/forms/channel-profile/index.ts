@@ -477,8 +477,17 @@ export class ChannelProfile {
         // invariant: сессия создаётся при логине — у неё всегда есть user с id
         const sessionUser = LocalStorage.session?.user as { id?: string } | null;
 
-        // Если это не автор
-        if (sessionUser?.id !== this.profile.owner_id) {
+        // Кнопка настроек доступна создателю сущности (для темы — и создателю
+        // родительской группы) и модераторам с правом редактирования профиля
+        // либо управления темами
+        const isCreator = sessionUser?.id === this.profile.owner_id
+            || (this.profile.parent_owner_id != null && sessionUser?.id === this.profile.parent_owner_id);
+        const canEditSettings = isCreator
+            || this.profile.can_edit_info === true
+            || this.profile.can_manage_topics === true;
+
+        // Если настройки редактировать нельзя
+        if (!canEditSettings) {
             settings.classList.add("hidden");
         }
 

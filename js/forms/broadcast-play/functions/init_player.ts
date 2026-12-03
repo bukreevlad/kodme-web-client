@@ -4,6 +4,7 @@ import { getThumbnailSizeQuery } from "../../../utils/helpers/get_thumbnail_size
 
 // Импортируем components
 import { VideoPlayer } from "../../../components/video_player.js";
+import { Placeholder } from "../../../components/placeholder.js";
 
 // Импортируем functions
 import { playerEvents } from "./player_events.js";
@@ -69,6 +70,10 @@ export function initPlayer(form: BroadcastPlay): void {
 
         // Устанавливаем постер
         if (form.player) form.player.poster = mediaUrl;
+
+        // Подложка постера: размытый LQIP из метадаты фоном видео — виден,
+        // пока постер/кадр не загрузились (components/placeholder)
+        Placeholder.asBackground(form.video, form.cast.thumbnail.metadata?.placeholder);
 
     }
 

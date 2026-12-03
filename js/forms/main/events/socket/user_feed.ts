@@ -16,6 +16,8 @@ import type { UserFeedEvent, UserFeedEventType } from "../../../../types/domain.
 const USER_FEED_TYPES: Readonly<Record<UserFeedEventType, true>> = {
     channel_created: true,
     channel_removed: true,
+    member_muted: true,
+    member_unmuted: true,
     user_updated: true,
     folder_created: true,
     folder_removed: true,

@@ -4,9 +4,6 @@
 import { FormsRegistry } from "../../core/managers/forms_registry.js";
 import { AudioPlayerManager } from "../../utils/audio/audio_player.js";
 import { Logger } from "../../utils/logs/logger.js";
-import { CacheManager } from "../../utils/cache_manager.js";
-import { getThumbnailSizeQuery } from "../../utils/helpers/get_thumbnail_size_query.js";
-import { Icons } from "../../utils/icons.js";
 
 // Импортируем forms
 import { AudioPlayer } from "../../forms/audio-player/index.js";
@@ -17,8 +14,7 @@ import { Overlay } from "../../components/overlay/index.js";
 import { Buttons } from "../../components/buttons.js";
 
 // Импортируем типы
-import type { AudioPlayerCallback, AudioPlayerState, AudioPlayerTrack, MiniAudioPlayerMountOptions } from "../../utils/audio/audio_player.js";
-import { isThumbnails } from "../audio-player/types.js";
+import type { AudioPlayerCallback, AudioPlayerState, MiniAudioPlayerMountOptions } from "../../utils/audio/audio_player.js";
 
 /**
  * ***************************************************************************
@@ -61,17 +57,14 @@ export class MiniAudioPlayer {
     /** Отображение названия трека. */
     title: HTMLElement | null = null;
 
-    /** Картинка обложки трека. */
-    coverImg: HTMLImageElement | null = null;
-
-    /** Плейсхолдер обложки (иконка, когда превью нет). */
-    coverIcon: HTMLElement | null = null;
+    /** Кнопка перехода к предыдущему треку. */
+    btnPrev: Buttons | null = null;
 
     /** Кнопка воспроизведения/паузы. */
     btnPlay: Buttons | null = null;
 
-    /** Кнопка разворота полного плеера. */
-    btnExpand: Buttons | null = null;
+    /** Кнопка перехода к следующему треку. */
+    btnNext: Buttons | null = null;
 
     /** Кнопка полного закрытия плеера. */
     btnClose: Buttons | null = null;
@@ -162,8 +155,6 @@ export class MiniAudioPlayer {
         this.durationEl = this.tpl.querySelector("[data-player-duration]");
         this.author = this.tpl.querySelector("[data-author]");
         this.title = this.tpl.querySelector("[data-title]");
-        this.coverImg = this.tpl.querySelector("[data-cover] [data-thumbnail]");
-        this.coverIcon = this.tpl.querySelector("[data-cover] [data-cover-icon]");
 
         // Устанавливаем изначальные статические данные трека
         this._updateTrackInfo();
@@ -256,14 +247,23 @@ export class MiniAudioPlayer {
         try {
 
             // Кнопки создаются при сборке шаблона — без них нечего слушать
-            if (!this.btnExpand || !this.btnPlay || !this.btnClose) return;
+            if (!this.tpl || !this.btnPrev || !this.btnPlay || !this.btnNext || !this.btnClose) return;
 
-            // Открыть большой проигрыватель (fullscreen форму)
-            // Мы вешаем событие на .dom ноду нашего JS-класса Buttons
-            this.btnExpand.dom.onclick = () => new AudioPlayer();
+            // Клик по плееру мимо кнопок — открыть полный проигрыватель
+            this.tpl.onclick = (e) => {
+                const target = e.target instanceof Element ? e.target : null;
+                if (target?.closest("button")) return;
+                new AudioPlayer();
+            };
+
+            // Предыдущий трек
+            this.btnPrev.dom.onclick = () => this.manager.prev();
 
             // Воспроизведение / Пауза
             this.btnPlay.dom.onclick = () => this.manager.toggle();
+
+            // Следующий трек
+            this.btnNext.dom.onclick = () => this.manager.next();
 
             // Полное закрытие
             this.btnClose.dom.onclick = () => this.manager.close();
@@ -287,48 +287,6 @@ export class MiniAudioPlayer {
         const title = this.title;
         if (author) author.textContent = track.author || "Unknown";
         if (title) title.textContent = track.title ? `- ${track.title}` : "";
-
-        // Обложка из метадаты трека (превью документа); без неё — иконка
-        this._renderCover(track);
-    }
-
-    /**
-     * ***************************************************************************
-     * Обложка трека: превью из metadata либо плейсхолдер с иконкой.
-     * ***************************************************************************
-     */
-    _renderCover(track: AudioPlayerTrack): void {
-
-        const coverImg = this.coverImg;
-        const coverIcon = this.coverIcon;
-        if (!coverImg || !coverIcon) return;
-
-        const thumbnails = track.metadata?.thumbnails;
-        let mediaUrl: string | null = null;
-
-        if (isThumbnails(thumbnails)) {
-
-            // Подбор превью под размер плитки мини-плеера
-            const sizeQuery = getThumbnailSizeQuery(thumbnails, 400);
-
-            // Формируем ссылку через CacheManager (id трека — id документа)
-            mediaUrl = CacheManager.getMediaSrc({
-                url: `${window.location.protocol}//${window.location.hostname}/api/v1/storage/${track.id}${sizeQuery.string}`,
-                file_token: track.token,
-                type: "image"
-            });
-
-        }
-
-        if (mediaUrl) {
-            coverIcon.classList.add("hidden");
-            coverImg.classList.remove("hidden");
-            coverImg.src = mediaUrl;
-        } else {
-            coverImg.classList.add("hidden");
-            coverIcon.classList.remove("hidden");
-            coverImg.src = "";
-        }
     }
 
     /**
@@ -340,18 +298,24 @@ export class MiniAudioPlayer {
         const track = this?.manager?.audioData;
         if (!track) return;
 
-        this._updateCallback = (info) => {
+        const callback: AudioPlayerCallback = (info) => {
             if (info.trackId && info.trackId !== this.currentTrackId) {
+                // Смена трека: переподписка под id нового трека
+                this.manager.unsubscribe(this.currentTrackId as string, callback);
                 this.currentTrackId = info.trackId;
+                this.manager.subscribe(info.trackId as string, callback);
                 this._updateTrackInfo();
             }
             this._renderUpdate(info);
         };
 
+        this._updateCallback = callback;
+
         // invariant: id трека из вложения — строка либо число; менеджер
         // хранит подписки в Map и сопоставляет их с trackId из broadcast
         // один в один, поэтому числовой id проходит как есть
-        this.manager.subscribe(track.id as string, this._updateCallback);
+        this.currentTrackId = track.id ?? null;
+        this.manager.subscribe(this.currentTrackId as string, callback);
     }
 
     /**
@@ -386,15 +350,16 @@ export class MiniAudioPlayer {
      */
     _onBeforeClose(): void {
 
-        const track = this?.manager?.audioData;
-        if (track && this._updateCallback) {
-            // invariant: тот же id, что и при подписке (см. _subscribe)
-            this.manager.unsubscribe(track.id as string, this._updateCallback);
+        // invariant: тот же id, что и при подписке (см. _subscribe)
+        if (this._updateCallback) {
+            this.manager.unsubscribe(this.currentTrackId as string, this._updateCallback);
         }
 
         // Очищаем события на DOM-элементах кнопок
+        if (this.tpl) this.tpl.onclick = null;
+        if (this.btnPrev) this.btnPrev.dom.onclick = null;
         if (this.btnPlay) this.btnPlay.dom.onclick = null;
-        if (this.btnExpand) this.btnExpand.dom.onclick = null;
+        if (this.btnNext) this.btnNext.dom.onclick = null;
         if (this.btnClose) this.btnClose.dom.onclick = null;
 
         if (this.controlsContainer) {
@@ -402,11 +367,11 @@ export class MiniAudioPlayer {
             this.controlsContainer.onmouseleave = null;
         }
 
+        this.btnPrev = null;
         this.btnPlay = null;
-        this.btnExpand = null;
+        this.btnNext = null;
         this.btnClose = null;
-        this.coverImg = null;
-        this.coverIcon = null;
+        this.currentTrackId = null;
         this.tpl = null;
         this._updateCallback = null;
 
@@ -420,21 +385,19 @@ export class MiniAudioPlayer {
     _template(): HTMLElement {
 
         // 1. Инициализируем чистые экземпляры в JS
+        this.btnPrev = Buttons.circle({ intent: "transparent", attributes: ["action-prev"], icon: { name: "player-skip-back", settings: { filled: true } } });
         this.btnPlay = Buttons.circle({ intent: "transparent", attributes: ["action-play-pause"], icon: "player-play" });
-        this.btnExpand = Buttons.circle({ intent: "transparent", attributes: ["action-expand"], icon: "arrows-maximize" });
+        this.btnNext = Buttons.circle({ intent: "transparent", attributes: ["action-next"], icon: { name: "player-skip-forward", settings: { filled: true } } });
         this.btnClose = Buttons.circle({ intent: "transparent", attributes: ["action-close"], icon: "X" });
 
         // 2. Оставляем в HTML семантические слоты-пустышки
         const htmlString = `
-            <div class="cdm-form audio-player-mini flex flex-row w-full items-center bg-[var(--form-bg)] border-t border-[var(--border-color)] p-1 gap-2">
+            <div class="cdm-form audio-player-mini flex flex-row w-full items-center bg-[var(--form-bg)] border-t border-[var(--border-color)] p-1 gap-2 cursor-pointer">
                 
-                <div data-cover class="relative w-10 h-10 shrink-0 rounded overflow-hidden bg-[var(--second-bg)] flex items-center justify-center text-[var(--text-muted)]">
-                    <img data-thumbnail class="hidden w-full h-full object-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" draggable="false" />
-                    <span data-cover-icon>${Icons.icon("music")?.outerHTML ?? ""}</span>
-                </div>
-
+                <div data-slot="prev"></div>
                 <div data-slot="play-pause"></div>
-                
+                <div data-slot="next"></div>
+
                 <div class="flex flex-col flex-1 justify-center overflow-hidden min-w-0">
                     <div class="flex flex-row items-center gap-1 min-w-0">
                         <span data-author class="text-sm font-semibold cursor-pointer truncate hover:underline"></span>
@@ -450,7 +413,6 @@ export class MiniAudioPlayer {
                     </div>
                 </div>
 
-                <div data-slot="expand"></div>
                 <div data-slot="close"></div>
 
             </div>
@@ -463,8 +425,9 @@ export class MiniAudioPlayer {
         const tpl = doc.querySelector<HTMLElement>(".cdm-form")!;
 
         // 3. Заменяем слоты на живые DOM-ноды наших кнопок (.dom)
+        tpl.querySelector('[data-slot="prev"]')?.replaceWith(this.btnPrev.dom);
         tpl.querySelector('[data-slot="play-pause"]')?.replaceWith(this.btnPlay.dom);
-        tpl.querySelector('[data-slot="expand"]')?.replaceWith(this.btnExpand.dom);
+        tpl.querySelector('[data-slot="next"]')?.replaceWith(this.btnNext.dom);
         tpl.querySelector('[data-slot="close"]')?.replaceWith(this.btnClose.dom);
 
         return tpl;

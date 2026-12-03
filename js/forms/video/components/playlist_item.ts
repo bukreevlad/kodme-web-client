@@ -14,6 +14,7 @@ import { openAuthor } from "../functions/open_author.js";
 
 // Импортируем components
 import { openCardMenu } from "./playlist_item_context_menu.js";
+import { Placeholder } from "../../../components/placeholder.js";
 
 // Импортируем типы
 import { isPlaylistItem } from "../types.js";
@@ -204,8 +205,7 @@ export function createPlaylistItem(form: Video, data: VideoPlaylist): HTMLElemen
     function fillCell(cell: HTMLElement, url: string | null, lqip?: string | null): void {
 
         // Размытый LQIP из метадаты — подложка под обложкой ячейки
-        cell.style.backgroundImage = lqip ? `url("${lqip}")` : "";
-        cell.style.backgroundSize = "cover";
+        Placeholder.asBackground(cell, lqip);
 
         const image = cell.querySelector<HTMLImageElement>(":scope [data-cell-img]");
         const icon = cell.querySelector<HTMLElement>(":scope [data-cell-icon]");
@@ -269,8 +269,7 @@ export function createPlaylistItem(form: Video, data: VideoPlaylist): HTMLElemen
         // Обложка во всю зону; ошибка загрузки уводит в иконку
         const showCover = (url: string, lqip?: string | null) => {
             // Размытый LQIP из метадаты — подложка под обложкой
-            coverImage.style.backgroundImage = lqip ? `url("${lqip}")` : "";
-            coverImage.style.backgroundSize = "cover";
+            Placeholder.asBackground(coverImage, lqip);
             hideLayers();
             coverImage.onerror = () => showPlaceholder();
             coverImage.classList.remove("hidden");

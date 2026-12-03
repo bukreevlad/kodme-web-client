@@ -1,20 +1,26 @@
 // Импортируем utils
-import { FormsRegistry } from "../../../core/managers/forms_registry.js";
 import { Logger } from "../../../utils/logs/logger.js";
+import { GestureController } from "../../../utils/gesture_controller.js";
+import { IsMobile } from "../../../utils/helpers/is_mobile.js";
 
 // Импортируем components
 import { Avatars } from "../../../components/avatars.js";
 
-// Импортируем forms
-import { Messages } from "../../messages/index.js";
+// Импортируем handlers
+import { topicContextMenuHandler } from "../../group-topic-settings/handlers/topic_menu.js";
 
 // Импортируем components
 import { createLastMessage } from "./channel_last_message.js";
+
+// Импортируем functions
+import { openChat } from "../functions/open_chat.js";
+import { canManageTopic } from "../functions/can_manage_topic.js";
 
 // Импортируем типы
 import { isChannelRecord } from "../../main/types.js";
 import type { GroupTopics } from "../index.js";
 import type { ChannelRecord } from "../../main/types.js";
+import type { TopicMenuTarget } from "../../group-topic-settings/handlers/topic_menu.js";
 import { I18n, t } from "../../../utils/i18n/index.js";
 
 /**
@@ -158,15 +164,52 @@ export class TopicItem {
      */
     _actions(): void {
 
-        // Открыть канал
-        this.element?.addEventListener("click", () => {
-            let instance = FormsRegistry.getOwner<Messages>(`messages:${this.data.id}`);
-            if (instance) {
-                instance?.modal?.activate();
-            } else {
-                new Messages({ channelId: this.data.id, ignoreGroupTopics: true });
+        // Меню действий показывается только у строк тем (не у «Общего» чата)
+        const isTopic = this.data.kind === "topic" || this.data.parent_channel_id != null;
+
+        // Данные пунктов меню темы (читаются в момент открытия меню)
+        const target = (): TopicMenuTarget => ({
+            channelId: this.data.id,
+            topicName: this.data.display_name ?? null,
+            parentChannelId: this.form.channel.id,
+            canManage: canManageTopic(this.form.channel, this.data)
+        });
+
+        // Жесты вместо голого click: на мобильных чат открывается тапом,
+        // контекстное меню темы — долгим тапом; на ПК меню вызывается правым
+        // кликом. Слушатель click не вешается: после долгого тапа браузер
+        // генерирует синтетический click, и чат открылся бы поверх меню
+        const gestureController = new GestureController(this.element, {
+            threshold: 5,
+            tap: {
+                longTapTimeout: 500,
+                onTap: () => openChat(this.data.id),
+                onLongTap: (event) => {
+
+                    // Долгий тап — мобильное меню темы; на ПК то же делает правый клик
+                    if (!isTopic || !IsMobile.get()) return;
+                    if (event.cancelable) event.preventDefault();
+
+                    topicContextMenuHandler(event, target());
+
+                }
+            },
+            onContextMenu: (event) => {
+
+                event.preventDefault();
+                if (!isTopic || IsMobile.get()) return;
+
+                // На мобильных долгое удержание порождает и contextmenu, и
+                // долгий тап — меню открывает только один из них
+                event.stopPropagation();
+                topicContextMenuHandler(event, target());
+
             }
         });
+
+        // Контроллер жестов держит слушатели на document — снимаем их
+        // вместе со строкой при удалении из стора
+        this.form.store.addItemSubscription(this.data.id, () => gestureController.destroy());
 
     }
 

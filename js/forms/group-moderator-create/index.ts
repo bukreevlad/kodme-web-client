@@ -393,6 +393,66 @@ export class GroupAddModerator {
                             })}
                         </div>
 
+                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                            <div class="flex flex-col gap-1">
+                                <span class="flex flex-row gap-2 items-center font-semibold">
+                                    <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
+                                        ${Icons.icon("pin", { settings: { size: 20 } })?.outerHTML ?? ""}
+                                    </span>
+                                    ${t("forms.group_moderator_add.pin_messages")}
+                                </span>
+                                <span class="text-sm text-secondary">${t("forms.group_moderator_add.pin_messages_desc")}</span>
+                            </div>
+                            ${Toggle.switch({
+                                name: "can-pin-messages",
+                                checked: false,
+                                toggleText: {
+                                    on: t("forms.group_moderator_add.enabled"),
+                                    off: t("forms.group_moderator_add.disabled")
+                                }
+                            })}
+                        </div>
+
+                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                            <div class="flex flex-col gap-1">
+                                <span class="flex flex-row gap-2 items-center font-semibold">
+                                    <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
+                                        ${Icons.icon("pencil", { settings: { size: 20 } })?.outerHTML ?? ""}
+                                    </span>
+                                    ${t("forms.group_moderator_add.edit_info")}
+                                </span>
+                                <span class="text-sm text-secondary">${t("forms.group_moderator_add.edit_info_desc")}</span>
+                            </div>
+                            ${Toggle.switch({
+                                name: "can-edit-info",
+                                checked: false,
+                                toggleText: {
+                                    on: t("forms.group_moderator_add.enabled"),
+                                    off: t("forms.group_moderator_add.disabled")
+                                }
+                            })}
+                        </div>
+
+                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                            <div class="flex flex-col gap-1">
+                                <span class="flex flex-row gap-2 items-center font-semibold">
+                                    <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
+                                        ${Icons.icon("folder", { settings: { size: 20 } })?.outerHTML ?? ""}
+                                    </span>
+                                    ${t("forms.group_moderator_add.manage_topics")}
+                                </span>
+                                <span class="text-sm text-secondary">${t("forms.group_moderator_add.manage_topics_desc")}</span>
+                            </div>
+                            ${Toggle.switch({
+                                name: "can-manage-topics",
+                                checked: false,
+                                toggleText: {
+                                    on: t("forms.group_moderator_add.enabled"),
+                                    off: t("forms.group_moderator_add.disabled")
+                                }
+                            })}
+                        </div>
+
                     </div>
 
                 </div>

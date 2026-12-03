@@ -90,16 +90,17 @@ export async function firstLoadMessages(form: Messages): Promise<void> {
                 messages = response.data;
                 Logger.debug(`[app][history]: Сервер вернул ${messages.length} сообщений`);
 
-                // Если пользователь не подписан, то он не получает обновления от сервера
-                // И это вызовет проблемы, что сообщения не обновляются
-                // Сохраняем только для участника (база может быть ещё не
-                // открыта — тогда и сохранять некуда)
+                // Сортируем по ID перед сохранением и рендером: порядок
+                // нужен и гостю, который кэш не пишет
+                if (messages.length > 0) messages.sort((a, b) => a.id.localeCompare(b.id));
+
+                // Кэш — только для участника: не участник читает историю
+                // напрямую с сервера, в IndexedDB ничего не остаётся
+                // (база может быть ещё не открыта — тогда и сохранять некуда)
                 if (form?.channel?.is_subscribed) {
 
                     if (messages.length > 0) {
 
-                        // Сортируем по ID перед сохранением и рендером
-                        messages.sort((a, b) => a.id.localeCompare(b.id));
                         await putFullMessages(messages);
 
                     } else if (form.channel.last_message) {

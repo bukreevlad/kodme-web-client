@@ -3,10 +3,11 @@ import { Logger } from "../utils/logs/logger.js";
 import { Icons } from "../utils/icons.js";
 
 /**
- * Тип отображения переключателя: свитч, классический чекбокс, радиокнопка
- * или «строка-карточка» внутри группы вариантов (см. `Toggle.cardGroup`).
+ * Тип отображения переключателя: свитч, классический чекбокс, радиокнопка,
+ * «строка-карточка» либо «строка-карточка» с чекбоксом для мультивыбора
+ * внутри группы вариантов (см. `Toggle.cardGroup`).
  */
-export type ToggleType = "switch" | "checkbox" | "radio" | "card";
+export type ToggleType = "switch" | "checkbox" | "radio" | "card" | "checkbox-card";
 
 /**
  * Динамический текст в зависимости от состояния инпута.
@@ -107,7 +108,8 @@ export class Toggle {
     static #inputBase = "absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 peer";
     static #indicatorBase = "shrink-0 transition-all duration-200";
 
-    // Варианты переключателей (Свитч, классический Чекбокс, Радиокнопка или Карточка).
+    // Варианты переключателей (Свитч, классический Чекбокс, Радиокнопка,
+    // Карточка или Карточка с чекбоксом).
     // Фокус-кольцо вешаем peer-focus-visible на индикатор: реальный input
     // прозрачный, его собственный outline пользователь не видит
     static #types: Record<ToggleType, ToggleTypeConfig> = {
@@ -136,6 +138,15 @@ export class Toggle {
             container: "w-full items-center gap-2.5 p-2.5 transition-colors duration-150 cursor-pointer has-checked:bg-[var(--color-brand)]/10 hover:bg-[var(--second-bg)] dark:hover:bg-[var(--color-white)]/[0.04] has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-[var(--color-brand)]",
             indicator: "ml-auto shrink-0 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-200 scale-90 peer-checked:scale-100 bg-[var(--color-black)]/10 dark:bg-[var(--color-white)]/15 peer-checked:bg-[var(--color-brand)]",
             extra: "[&_svg]:w-4 [&_svg]:h-4 [&_svg]:opacity-0 peer-checked:[&_svg]:opacity-100 [&_svg]:transition-opacity [&_svg]:duration-200 text-white"
+        },
+        // «Строка-карточка» с чекбоксом для мультивыбора: контейнер как у
+        // карточки (строка подсвечивается при выборе), индикатор — квадратная
+        // рамка с галочкой в позиции карточки (справа). Размер галочки задаёт
+        // extra: в индикатор она вставляется без своих классов (см. _createElement)
+        "checkbox-card": {
+            container: "w-full items-center gap-2.5 p-2.5 transition-colors duration-150 cursor-pointer has-checked:bg-[var(--color-brand)]/10 hover:bg-[var(--second-bg)] dark:hover:bg-[var(--color-white)]/[0.04] has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-[var(--color-brand)]",
+            indicator: "ml-auto w-6 h-6 border-2 border-[var(--color-black)]/25 dark:border-[var(--color-white)]/35 rounded-lg flex items-center justify-center peer-checked:bg-[var(--color-brand)] peer-checked:border-[var(--color-brand)] peer-hover:border-[var(--color-black)]/45 dark:peer-hover:border-[var(--color-white)]/55 peer-active:scale-95 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--color-brand)] text-white transition-colors duration-200 [&_svg]:opacity-0 [&_svg]:transition-opacity peer-checked:[&_svg]:opacity-100 [&>span]:opacity-0 [&>span]:transition-opacity peer-checked:[&>span]:opacity-100",
+            extra: "[&_svg]:w-3 [&_svg]:h-3 [&_svg]:stroke-[3]"
         }
     };
 
@@ -192,8 +203,12 @@ export class Toggle {
         const label = document.createElement("label");
         const typeConfig = Toggle.#types[this.options.type] || Toggle.#types.switch;
 
+        // Карточки (обычная и с чекбоксом) рендерятся строкой: текст слева,
+        // индикатор справа
+        const isCardRow = this.options.type === "card" || this.options.type === "checkbox-card";
+
         // Для карточек берём собственный контейнер (полноширинный, без отступа сверху)
-        const containerBase = this.options.type === "card" ? Toggle.#containerBase.replace("pt-0.5", "") : Toggle.#containerBase;
+        const containerBase = isCardRow ? Toggle.#containerBase.replace("pt-0.5", "") : Toggle.#containerBase;
         const containerClasses = [containerBase, typeConfig.container || "", ...this.options.classes].filter(Boolean).join(" ");
         label.classList.add(...Toggle.#normalizeClasses(containerClasses));
 
@@ -222,8 +237,9 @@ export class Toggle {
         const indicatorClasses = [Toggle.#indicatorBase, typeConfig.indicator, typeConfig.extra].filter(Boolean).join(" ");
         indicator.classList.add(...Toggle.#normalizeClasses(indicatorClasses));
 
-        // Если выбран тип 'card', вставляем иконку галочки внутрь кружка
-        if (this.options.type === "card") {
+        // Если выбрана карточка (обычная или с чекбоксом), вставляем иконку
+        // галочки внутрь индикатора
+        if (isCardRow) {
             const checkIcon = Icons?.icon ? Icons.icon("check") : null;
             if (checkIcon) {
                 indicator.appendChild(checkIcon);
@@ -249,11 +265,11 @@ export class Toggle {
 
         // Атрибуты (современный dataset или setAttribute) — переносим именно на input, а не на label
 
-        // У radio и карточки `value` — идентичность варианта, а не служебное
+        // У radio и карточек `value` — идентичность варианта, а не служебное
         // поле: значит, пустой `data-*` рядом с ним читать как источник
         // данных нельзя. Проверка вынесена сюда, до цикла, чтобы не искать
         // тип и значение на каждом атрибуте
-        const isOptionValue = (this.options.type === "radio" || this.options.type === "card") && Boolean(this.options.value);
+        const isOptionValue = (this.options.type === "radio" || isCardRow) && Boolean(this.options.value);
 
         this.options.attributes.forEach(attr => {
             if (!attr) return;
@@ -267,7 +283,7 @@ export class Toggle {
 
                 // Голое имя ставится пустым — так и задумано: это крючок
                 // присутствия (`required`, `data-audio`), значение в нём
-                // не предусмотрено. Но у radio и карточки `value` — это
+                // не предусмотрено. Но у radio и карточек `value` — это
                 // сам выбор, и data-атрибут без значения в такой связке
                 // почти наверняка ошибка вызова: обработчик получит `""`
                 // вместо данных и молча ничего не сделает. Молчаливую
@@ -322,7 +338,7 @@ export class Toggle {
                 textSpan.textContent = this.options.text;
 
                 // В карточке заголовок оставляем обычным (не жирным), как в списках настроек
-                if (this.options.type !== "card") textSpan.classList.add("font-semibold");
+                if (!isCardRow) textSpan.classList.add("font-semibold");
                 textContainer.appendChild(textSpan);
             }
 
@@ -345,8 +361,9 @@ export class Toggle {
             // а ЕСЛИ description есть — применим селектор через pure CSS/Tailwind:
 
             // В карточке текст идёт слева, а галочка справа — поэтому
-            // textContainer добавляем ДО индикатора только для типа "card".
-            if (this.options.type === "card") {
+            // textContainer добавляем ДО индикатора только для карточек
+            // (обычной и с чекбоксом).
+            if (isCardRow) {
                 if (iconElement) label.appendChild(iconElement);
                 label.appendChild(textContainer);
             }
@@ -359,7 +376,7 @@ export class Toggle {
         // Иконка встаёт перед текстом, индикатор — после. В карточке это
         // даёт «иконка + текст … галочка», в остальных типах —
         // «переключатель + иконка + текст»
-        if (iconElement && this.options.type !== "card") {
+        if (iconElement && !isCardRow) {
             label.appendChild(iconElement);
         } else if (iconElement && !textContainer) {
             // Карточка без текста, но с иконкой: иначе иконка потерялась бы
@@ -370,7 +387,7 @@ export class Toggle {
         label.appendChild(indicator);
 
         // Для остальных типов (switch/checkbox/radio) текст идёт после индикатора — прежний порядок
-        if (textContainer && this.options.type !== "card") {
+        if (textContainer && !isCardRow) {
             label.appendChild(textContainer);
         }
 
@@ -487,14 +504,19 @@ export class Toggle {
     /** Быстрое создание Радиокнопки. */
     static radio(options: ToggleOptions = {}) { return new Toggle({ ...options, type: "radio" }); }
 
+    /** Быстрое создание строки-карточки с чекбоксом (мультивыбор в cardGroup). */
+    static checkboxCard(options: ToggleOptions = {}) { return new Toggle({ ...options, type: "checkbox-card" }); }
+
     /**
      * ***************************************************************************
      * cardGroup - группа вариантов выбора как единый закруглённый контейнер.
      *
-     * Рендерит набор radio-карточек безрамочными строками внутри общего бокса
-     * с разделителями (divide-y): цельный вид вместо отдельных карточек с
-     * отступами. Возвращает готовую HTML-строку для вставки в шаблон.
-     * @param {ToggleOptions[]} options - Настройки вариантов (тип форсируется в card).
+     * Рендерит безрамочные строки внутри общего бокса с разделителями
+     * (divide-y): цельный вид вместо отдельных карточек с отступами. Строки
+     * card — взаимоисключающие radio-варианты, строки checkbox-card —
+     * мультивыбор (можно отметить несколько). Возвращает готовую HTML-строку
+     * для вставки в шаблон.
+     * @param {ToggleOptions[]} options - Настройки вариантов (checkbox-card сохраняется, иначе тип форсируется в card).
      * @returns {string} - HTML группирующего контейнера со строками.
      * ***************************************************************************
      */
@@ -508,8 +530,9 @@ export class Toggle {
      *
      * То же, что cardGroup, но возвращает готовый элемент — для мест, где строки
      * вставляются через replaceChildren/append, а не интерполяцией в шаблон
-     * (например, списки устройств в настройках встречи).
-     * @param {ToggleOptions[]} options - Настройки вариантов (тип форсируется в card).
+     * (например, списки устройств в настройках встречи). Строки checkbox-card
+     * образуют мультивыбор, остальные становятся radio-карточками.
+     * @param {ToggleOptions[]} options - Настройки вариантов (checkbox-card сохраняется, иначе тип форсируется в card).
      * @returns {HTMLElement} - Группирующий контейнер со строками.
      * ***************************************************************************
      */
@@ -519,9 +542,10 @@ export class Toggle {
         const container = document.createElement("div");
         container.classList.add(...Toggle.#cardGroupClasses.split(" "));
 
-        // Каждый вариант — карточка-строка внутри общего контейнера
+        // Каждый вариант — строка внутри общего контейнера: строки
+        // мультивыбора остаются checkbox-card, остальные — radio-карточки
         options.forEach(opt => {
-            container.appendChild(new Toggle({ ...opt, type: "card" }).dom);
+            container.appendChild(new Toggle({ ...opt, type: opt.type === "checkbox-card" ? "checkbox-card" : "card" }).dom);
         });
 
         return container;

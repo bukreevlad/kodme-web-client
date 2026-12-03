@@ -28,18 +28,23 @@ export async function addModeratorHandler(form: GroupAddModerator): Promise<bool
         let canCleanMessages = form.tpl?.querySelector<HTMLInputElement>(`:scope >.content [name="can-clean-messages"]`);
         let canRestrictMembers = form.tpl?.querySelector<HTMLInputElement>(`:scope >.content [name="can-restrict-members"]`);
         let canPostingMessages = form.tpl?.querySelector<HTMLInputElement>(`:scope >.content [name="can-posting-messages"]`);
+        let canPinMessages = form.tpl?.querySelector<HTMLInputElement>(`:scope >.content [name="can-pin-messages"]`);
+        let canEditInfo = form.tpl?.querySelector<HTMLInputElement>(`:scope >.content [name="can-edit-info"]`);
+        let canManageTopics = form.tpl?.querySelector<HTMLInputElement>(`:scope >.content [name="can-manage-topics"]`);
 
         // Делаем запрос на сервер
         let response = await addModeratorRequest({
             channel_id: form.channelId,
             user_id: form.user.id,
-            // Чекбокс, которого нет в шаблоне, — то же, что выключенный
             can_deleted_message: canDeletedMessage?.checked ?? false,
             can_clean_messages: canCleanMessages?.checked ?? false,
             can_restrict_members: canRestrictMembers?.checked ?? false,
+            // Тумблера приглашений в форме нет — право не выдаём
             can_invite_users: false,
-            can_pin_messages: false,
+            can_pin_messages: canPinMessages?.checked ?? false,
             can_posting_messages: canPostingMessages?.checked ?? false,
+            can_edit_info: canEditInfo?.checked ?? false,
+            can_manage_topics: canManageTopics?.checked ?? false,
         });
 
         // Проверка ответа

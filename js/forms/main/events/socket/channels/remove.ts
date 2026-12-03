@@ -7,6 +7,10 @@ import { getErrorName } from "../../../../../utils/helpers/error_util.js";
 import { Main } from "../../../index.js";
 import { Messages } from "../../../../messages/index.js";
 import { GroupTopics } from "../../../../group-topics/index.js";
+import { GroupTopicsManager } from "../../../../group-topics-manager/index.js";
+
+// Импортируем functions
+import { openChat } from "../../../../group-topics/functions/open_chat.js";
 
 // Импортируем components
 import { Toast } from "../../../../../components/toast.js";
@@ -80,6 +84,12 @@ export async function applyChannelRemove(data: unknown): Promise<void> {
 
         }
 
+        // Чат удалённой темы открыт — после зачистки пользователь возвращается
+        // в «Общий» чат группы (у группы с темами чат тоже закрывается, но
+        // возвращаться некуда — навигация только для темы)
+        const topicChatWasOpen = entity?.parent_channel_id != null
+            && FormsRegistry.getOwner<Messages>(`messages:${entityId}`) != null;
+
         // Массовая очистка сообщений (для всех найденных id)
         for (const id of idsToRemove) {
 
@@ -129,12 +139,23 @@ export async function applyChannelRemove(data: unknown): Promise<void> {
 
         });
 
-        // Если удаленный объект сам был темой, уведомляем форму родительской группы
+        // Если удаленный объект сам был темой, уведомляем формы родительской группы
         if (entity?.parent_channel_id) {
             const parentGroupForm = FormsRegistry.getOwner<GroupTopics>(`group-topics:${entity.parent_channel_id}`);
             if (parentGroupForm) {
                 parentGroupForm.store.remove(entityId);
             }
+
+            // Открытый менеджер тем группы тоже переживает удаление строки
+            const managerForm = FormsRegistry.getOwner<GroupTopicsManager>(`group-topics-manager:${entity.parent_channel_id}`);
+            if (managerForm) {
+                managerForm.store.remove(entityId);
+            }
+        }
+
+        // Удалённая тема была открыта чатом — возвращаемся в «Общий» чат группы
+        if (topicChatWasOpen && entity?.parent_channel_id) {
+            openChat(entity.parent_channel_id);
         }
 
         Logger.debug(`[app][ws][channel:remove]: Полная зачистка завершена для ${idsToRemove.length} сущностей`);

@@ -2,6 +2,7 @@
 import { FormsRegistry } from "../../../../../core/managers/forms_registry.js";
 import { Logger } from "../../../../../utils/logs/logger.js";
 import { ElectronNotifications } from "../../../../../utils/electron_notifications.js";
+import { notifyIncoming } from "../../../../../utils/notifications/notify_incoming.js";
 
 // Импортируем forms
 import { Main } from "../../../index.js";
@@ -9,7 +10,7 @@ import { Messages } from "../../../../messages/index.js";
 
 // Импортируем functions
 import { sortChatListVisually } from "../../../functions/sort_chat_list.js";
-import { updateFolderUnread } from "../../../functions/update_folder_unread.js";
+import { updateUnreadIndicators } from "../../../functions/update_unread_indicators.js";
 import { getSessionUserId } from "../../../functions/session_identity.js";
 import { MessageList } from "../../../../messages/functions/message_list.js";
 
@@ -54,11 +55,15 @@ export async function applyMessageNew(data: unknown, live = true): Promise<void>
         // Подготавливаем данные для IndexedDB
         const cleanData = cleanMessage(data);
 
-        // Если пользователь не подписан, то он не получает обновления от сервера
-        await putFullMessages([cleanData]);
-
         // Получаем канал из IndexedDB
         const entityDB = await channelsTable().get(data.channel_id);
+
+        // Кэш сообщений — кроме явно не-участника (is_subscribed = false):
+        // гость читает историю напрямую с сервера, в IndexedDB ничего
+        // не остаётся
+        if (entityDB?.is_subscribed !== false) {
+            await putFullMessages([cleanData]);
+        }
 
         // Если есть канал
         if (entityDB) {
@@ -67,8 +72,9 @@ export async function applyMessageNew(data: unknown, live = true): Promise<void>
             entityDB.last_message_id = data.id;
             entityDB.last_message = cleanData;
 
-            // Увеличиваем счетчик непрочитанных
-            if (shouldIncrement) {
+            // Увеличиваем счетчик непрочитанных (только участнику:
+            // у гостя счётчика непрочитанного нет)
+            if (shouldIncrement && entityDB.is_subscribed !== false) {
                 entityDB.total_unread_messages = (parseUnread(entityDB.total_unread_messages) || 0) + 1;
             }
 
@@ -146,14 +152,22 @@ export async function applyMessageNew(data: unknown, live = true): Promise<void>
             channelStore.last_message_id = data.id;
             channelStore.last_message = data;
 
-            // Увеличиваем счетчик непрочитанных
-            if (shouldIncrement) {
+            // Увеличиваем счетчик непрочитанных (только участнику:
+            // у гостя счётчика непрочитанного нет)
+            if (shouldIncrement && channelStore.is_subscribed !== false) {
                 channelStore.total_unread_messages = (parseUnread(channelStore.total_unread_messages) || 0) + 1;
             }
             main.store.update(channelStore.id, channelStore);
 
             // Обновляем бейджи непрочитанных на вкладках папок
-            updateFolderUnread(main);
+            updateUnreadIndicators(main);
+
+            // Звук и вибрация входящего: чужие сообщения в каналах
+            // без мьюта, в том числе при открытом этом чате
+            if (live && channelStore.notifications?.mode === "all"
+                && data.author_id !== getSessionUserId()) {
+                notifyIncoming("messages");
+            }
 
             // Нативное уведомление десктоп-обёртки: Electron без
             // push-сервиса — уведомляем сами при неактивном окне.

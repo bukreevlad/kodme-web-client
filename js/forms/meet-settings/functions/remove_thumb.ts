@@ -4,6 +4,7 @@ import { parseError } from "../../../utils/network/parse_error.js";
 
 // Импортируем components
 import { Toast } from "../../../components/toast.js";
+import { Placeholder } from "../../../components/placeholder.js";
 
 // Импортируем requests
 import { removeThumbRequest } from "../requests/remove_thumb.js";
@@ -29,8 +30,9 @@ export async function removeThumb(form: MeetSettings): Promise<void> {
         // Запрашиваем удаление на сервере (идемпотентно)
         await removeThumbRequest({ meet_id: form.meetId });
 
-        // Возвращаем обложку к заглушке
+        // Возвращаем обложку к заглушке и убираем LQIP-подложку
         if (form.thumbImage) form.thumbImage.src = THUMB_PLACEHOLDER;
+        Placeholder.remove(form.thumbImage);
 
         // Toast
         Toast.success(t("forms.meet_settings.toasts.success_remove_thumb"));

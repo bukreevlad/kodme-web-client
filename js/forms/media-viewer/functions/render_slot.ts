@@ -2,6 +2,9 @@
 import { CacheManager } from "../../../utils/cache_manager.js";
 import { getThumbnailSizeQuery } from "../../../utils/helpers/get_thumbnail_size_query.js";
 
+// Импортируем components
+import { Placeholder } from "../../../components/placeholder.js";
+
 // Импортируем functions
 import { createPlayer } from "./create_player.js";
 
@@ -32,7 +35,7 @@ export async function renderSlot(
     const isVideo = data?.mime_type?.startsWith("video/");
 
     const canvas = document.createElement('div');
-    canvas.className = "cdm-iv-canvas will-change-[transform,opacity] [backface-visibility:hidden] flex items-center justify-center w-full h-full";
+    canvas.className = "cdm-iv-canvas relative will-change-[transform,opacity] [backface-visibility:hidden] flex items-center justify-center w-full h-full";
 
     if (isActive) {
         form.elements.canvas = canvas;
@@ -40,14 +43,17 @@ export async function renderSlot(
 
     if (isVideo) {
         const video = document.createElement('video');
-        video.className = "cdm-iv-image w-full h-full object-contain rounded-md select-none";
+        // relative — видео позиционируется над LQIP-подложкой (порядок отрисовки)
+        video.className = "cdm-iv-image relative w-full h-full object-contain rounded-md select-none";
         video.setAttribute('playsinline', '');
         video.draggable = false;
 
         // Постер для НЕактивных слотов. Локальный файл ещё не на сервере,
         // поэтому серверный URL вернул бы 404 — берём локальное превью.
+        // Пустой список — превью нет (маленькое видео): без постера остаётся
+        // заглушка, кадр видео оригиналом-картинки не является
         const thumbnails = data?.metadata?.thumbnails;
-        if (thumbnails && !isActive) {
+        if (thumbnails && thumbnails.length > 0 && !isActive) {
             const sizeParam = getThumbnailSizeQuery(thumbnails, 800);
             const thumb = sizeParam.thumb;
 
@@ -65,6 +71,11 @@ export async function renderSlot(
         }
 
         canvas.appendChild(video);
+
+        // Подложка слота: размытый LQIP из метадаты виден сразу и прячется
+        // после готовности видео (components/placeholder)
+        Placeholder.underImage(video, data?.metadata?.placeholder);
+
         slotEl?.appendChild(canvas);
 
         // Плеер создаём только для активного слота
@@ -74,7 +85,8 @@ export async function renderSlot(
 
     } else {
         const img = document.createElement('img');
-        img.className = "cdm-iv-image max-w-[90vw] max-h-[90vh] object-contain select-none pointer-events-none rounded-md";
+        // relative — картинка позиционируется над LQIP-подложкой (порядок отрисовки)
+        img.className = "cdm-iv-image relative max-w-[90vw] max-h-[90vh] object-contain select-none pointer-events-none rounded-md";
         img.draggable = false;
 
         let src = "";
@@ -90,6 +102,11 @@ export async function renderSlot(
         }
         img.src = src;
         canvas.appendChild(img);
+
+        // Подложка слота: размытый LQIP из метадаты виден сразу и прячется
+        // после загрузки картинки (components/placeholder)
+        Placeholder.underImage(img, data?.metadata?.placeholder);
+
         slotEl?.appendChild(canvas);
     }
 

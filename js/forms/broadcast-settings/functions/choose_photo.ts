@@ -1,7 +1,7 @@
 // Импортируем utils
 import { Logger } from "../../../utils/logs/logger.js";
 import { parseError } from "../../../utils/network/parse_error.js";
-import { resolveMimeType } from "../../../utils/validation/file_validator.js";
+import { isImageFile, resolveMimeType } from "../../../utils/validation/file_validator.js";
 import { uploadDerivedAssets, matchBlobsToTargets } from "../../../utils/media/upload_derived_assets.js";
 import { CacheManager } from "../../../utils/cache_manager.js";
 import { getThumbnailSizeQuery } from "../../../utils/helpers/get_thumbnail_size_query.js";
@@ -9,6 +9,7 @@ import { getThumbnailSizeQuery } from "../../../utils/helpers/get_thumbnail_size
 // Импортируем components
 import { ProgressIndicator } from "../../../components/progress.js";
 import { Toast } from "../../../components/toast.js";
+import { Placeholder } from "../../../components/placeholder.js";
 
 // Импортируем requests
 import { getUploadThumbUrlRequest } from "../requests/get_upload_url_thumb.js";
@@ -36,6 +37,9 @@ export async function choosePhoto(form: BroadcastSettings): Promise<void> {
         input.multiple = false;
         input.type = "file";
 
+        // Диалог показывает только картинки (accept — UX, реальная проверка ниже)
+        input.accept = "image/*";
+
         // Действие выбора файлов
         input.onchange = async () => {
 
@@ -43,6 +47,12 @@ export async function choosePhoto(form: BroadcastSettings): Promise<void> {
             // типизирован как EventTarget и потребовал бы приведения типов)
             const file = input.files?.[0];
             if (!file) return;
+
+            // Не картинка — дальше не пускаем (accept обходится через «выбрать всё»)
+            if (!isImageFile(file)) {
+                Toast.error(t("api.errors.invalid_mime_type"));
+                return;
+            }
 
             try {
 
@@ -108,6 +118,10 @@ export async function choosePhoto(form: BroadcastSettings): Promise<void> {
 
                     // Устанавливаем ссылку
                     if (form.thumbImage) form.thumbImage.src = mediaUrl;
+
+                    // Подложка обложки: размытый LQIP из метадаты виден сразу
+                    // и прячется после загрузки картинки (components/placeholder)
+                    Placeholder.underImage(form.thumbImage, response.data?.metadata?.placeholder);
 
                 }
 

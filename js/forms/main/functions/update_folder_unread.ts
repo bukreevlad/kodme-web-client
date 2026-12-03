@@ -13,9 +13,13 @@ import type { ChannelRecord } from "../types.js";
  * Непрочитанные берём из стора главной формы (total_unread_messages),
  * как в списке каналов: у групп суммируются непрочитанные их тем.
  * @param form - Экземпляр формы.
+ * @returns {number} - Общее число непрочитанных сообщений.
  * ***************************************************************************
  */
-export function updateFolderUnread(form: Main): void {
+export function updateFolderUnread(form: Main): number {
+
+    // Общее число непрочитанных (индикаторы вне формы: заголовок вкладки)
+    let totalUnread = 0;
 
     try {
 
@@ -45,6 +49,12 @@ export function updateFolderUnread(form: Main): void {
 
             return total;
         };
+
+        // Общее число непрочитанных: все каналы, темы — через свои группы
+        channels.forEach(channel => {
+            if (channel.parent_channel_id) return;
+            totalUnread += unreadOf(channel);
+        });
 
         // Проходим по вкладкам папок
         form.foldersTabs?.tabLinksElements.forEach(link => {
@@ -91,5 +101,7 @@ export function updateFolderUnread(form: Main): void {
     } catch (error) {
         Logger.error("Ошибка при обновлении непрочитанных папок", error);
     }
+
+    return totalUnread;
 
 }

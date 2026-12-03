@@ -29,7 +29,7 @@ export async function removeModeratorHandler(form: GroupModeratorsManager, moder
     try {
 
         // Диалог подтверждения (подписи берёт сам)
-        new GroupRemoveModeratorDialog({
+        const dialogConfirm = new GroupRemoveModeratorDialog({
             callback: async (confirmed) => {
 
                 // Отмена — выходим
@@ -39,6 +39,9 @@ export async function removeModeratorHandler(form: GroupModeratorsManager, moder
 
                     // Запрос удаления
                     await removeModeratorRequest({ channel_id: form.channelId, user_id: moderatorId });
+
+                    // Закрываем диалог подтверждения
+                    dialogConfirm.modal?.close();
 
                     // Убираем строку из списка
                     form.store.remove(moderatorId);

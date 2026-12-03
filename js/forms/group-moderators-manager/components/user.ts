@@ -14,8 +14,35 @@ import { removeModeratorHandler } from "../handlers/remove_moderator.js";
 // Импортируем типы
 import { isGroupModeratorRecord } from "../types.js";
 import type { GroupModeratorsManager } from "../index.js";
-import type { GroupModeratorRecord } from "../types.js";
+import type { GroupModeratorFlags, GroupModeratorRecord } from "../types.js";
 import { t } from "../../../utils/i18n/index.js";
+
+/** Классы плашки права модератора: серый фон темы и базовый цвет текста. */
+const PERMISSION_BADGE_CLASSES = "flex p-1 text-xs rounded-md bg-[var(--second-bg)] text-[var(--text-color)]";
+
+/** Порядок плашек прав модератора в строке списка. */
+const MODERATOR_PERMISSIONS: Array<keyof GroupModeratorFlags> = [
+    "can_deleted_message",
+    "can_clean_messages",
+    "can_restrict_members",
+    "can_invite_users",
+    "can_pin_messages",
+    "can_posting_messages",
+    "can_edit_info",
+    "can_manage_topics"
+];
+
+/**
+ * Плашка права модератора с короткой подписью из локалей.
+ * @param field - Поле права в записи модератора.
+ * @returns DOM-элемент плашки.
+ */
+function createPermissionBadge(field: keyof GroupModeratorFlags): HTMLElement {
+    let badge = document.createElement("div");
+    badge.className = PERMISSION_BADGE_CLASSES;
+    badge.textContent = t(`forms.group_moderators_manager.components.user.${field}`);
+    return badge;
+}
 
 /**
  * ***************************************************************************
@@ -83,26 +110,11 @@ export class ModeratorItem {
                     <div class="flex flex-col gap-0 justify-center items-start w-full">
                         <div class="flex flex-col gap-0 justify-between items-start">
                             <span data-display-name class="flex flex-1 font-semibold truncate"></span>
-                            <div class="flex flex-row gap-2">
-                                <div data-can-deleted-message 
-                                    class="flex p-1 text-xs rounded-md bg-[var(--color-black)]/5 text-secondary dark:bg-[var(--color-white)]/10 dark:text-secondary data-[active=true]:bg-[var(--color-brand)] data-[active=true]:text-white data-[active=true]:dark:bg-[var(--color-brand)]">
-                                    ${t("forms.group_moderators_manager.components.user.can_deleted_message")}
-                                </div>
-
-                                <div data-can-clean-messages 
-                                    class="flex p-1 text-xs rounded-md bg-[var(--color-black)]/5 text-secondary dark:bg-[var(--color-white)]/10 dark:text-secondary data-[active=true]:bg-[var(--color-brand)] data-[active=true]:text-white data-[active=true]:dark:bg-[var(--color-brand)]">
-                                    ${t("forms.group_moderators_manager.components.user.can_clean_messages")}
-                                </div>
-
-                                <div data-can-restrict-members 
-                                    class="flex p-1 text-xs rounded-md bg-[var(--color-black)]/5 text-secondary dark:bg-[var(--color-white)]/10 dark:text-secondary data-[active=true]:bg-[var(--color-brand)] data-[active=true]:text-white data-[active=true]:dark:bg-[var(--color-brand)]">
-                                    ${t("forms.group_moderators_manager.components.user.can_restrict_members")}
-                                </div>
-                            </div>
+                            <div data-permissions class="flex flex-row flex-wrap gap-2"></div>
                         </div>
                     </div>
                 </div>
-                ${Buttons.danger({ shape: "circle", attributes: ["action-remove"], icon: "trash", classes: ["shrink-0"] })}
+                ${Buttons.transparent({ shape: "circle", attributes: ["action-remove"], icon: "trash", classes: ["shrink-0"] })}
             </div>
         `, "text/html").querySelector<HTMLElement>(".item");
 
@@ -126,10 +138,8 @@ export class ModeratorItem {
             let avatar = this.element.querySelector<HTMLElement>(":scope .cdm-avatar");
             let name = this.element.querySelector<HTMLElement>(":scope [data-display-name]");
 
-            // Устанавливаем элементы
-            let canDeletedMessage = this.element.querySelector<HTMLElement>(`:scope [data-can-deleted-message]`);
-            let canCleanMessages = this.element.querySelector<HTMLElement>(`:scope [data-can-clean-messages]`);
-            let canRestrictMembers = this.element.querySelector<HTMLElement>(`:scope [data-can-restrict-members]`);
+            // Контейнер плашек прав модератора
+            let permissions = this.element.querySelector<HTMLElement>(":scope [data-permissions]");
 
             // Аватар
             new Avatars({
@@ -143,10 +153,10 @@ export class ModeratorItem {
             // Отображаем данные
             if (name) name.textContent = data.display_name ?? null;
 
-            // dataset принимает строку — String() даёт "true"/"false"
-            if (canDeletedMessage) canDeletedMessage.dataset.active = String(!!data?.can_deleted_message);
-            if (canCleanMessages) canCleanMessages.dataset.active = String(!!data?.can_clean_messages);
-            if (canRestrictMembers) canRestrictMembers.dataset.active = String(!!data?.can_restrict_members);
+            // Плашки выставленных прав: список перерисовывается целиком
+            if (permissions) permissions.replaceChildren(...MODERATOR_PERMISSIONS
+                .filter((field) => data[field] === true)
+                .map((field) => createPermissionBadge(field)));
 
         } catch (error) {
             Logger.error(error);

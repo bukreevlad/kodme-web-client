@@ -158,7 +158,8 @@ async function fetchTail(form: Messages): Promise<MessageRecord[]> {
     // Сервер возвращает хвост в порядке DESC — приводим к возрастающему
     const tail = [...response.data].sort((a, b) => a.id.localeCompare(b.id));
 
-    // Сохраняем в IndexedDB, чтобы при следующем прыжке не дёргать сервер
+    // Кэш — только для участника: не участник читает хвост напрямую
+    // с сервера, в IndexedDB ничего не остаётся
     if (db && form?.channel?.is_subscribed) {
         await putFullMessages(tail).catch((e: unknown) => Logger.error(e));
     }

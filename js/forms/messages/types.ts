@@ -110,6 +110,9 @@ export interface ChannelRecord extends StoreItem {
     /** Разрешено ли модератору писать в сущности с «Только администратор». */
     can_posting_messages?: boolean;
 
+    /** Разрешено ли модератору закреплять сообщения. */
+    can_pin_messages?: boolean;
+
     /** Темы группы (в ответе сервера `[channel]: open`). */
     topics?: ChannelRecord[];
 
@@ -137,6 +140,18 @@ export interface MessageRecord extends StoreItem {
 
     /** Забанен ли автор сообщения модерацией (пункт «Разблокировать» в меню). */
     author_is_blocked?: boolean;
+
+    /** Замучен ли автор сообщения модерацией (пункт «Размутить» в меню). */
+    author_is_muted?: boolean;
+
+    /** Закреплено ли сообщение (бейдж и панель закреплённых). */
+    is_pinned?: boolean;
+
+    /** Момент закрепления (ISO). */
+    pinned_at?: string | null;
+
+    /** Кто закрепил. */
+    pinned_by?: string | null;
 
     /** Является ли автор сообщения модератором канала. */
     is_moderator?: boolean;

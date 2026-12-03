@@ -6,7 +6,9 @@ import { SOCKET_REQUEST_TIMEOUT } from "../../../config/constants.js";
 import type { Answer } from "../../../types/domain.js";
 
 /**
- * Данные запроса сохранения настроек группы.
+ * Данные запроса сохранения настроек группы (частичное обновление: присланные
+ * поля меняются, не присланные остаются прежними; поля visibility и
+ * posting_mode доступны только создателю).
  */
 export interface GroupSettingsSaveData {
 
@@ -14,16 +16,16 @@ export interface GroupSettingsSaveData {
     channel_id: string;
 
     /** Название. */
-    name: string;
+    name?: string | undefined;
 
     /** Описание. */
-    about: string;
+    about?: string | null | undefined;
 
     /** Публичная/Закрытая. */
-    visibility: "public" | "private";
+    visibility?: "public" | "private" | undefined;
 
     /** Кто может публиковать. */
-    posting_mode: "all" | "admins";
+    posting_mode?: "all" | "admins" | undefined;
 
 }
 

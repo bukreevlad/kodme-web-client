@@ -10,6 +10,8 @@ import { Logger } from "../../utils/logs/logger.js";
 import { Icons } from "../../utils/icons.js";
 import { LocalStorage } from "../../utils/local_storage.js";
 import { ElectronNotifications } from "../../utils/electron_notifications.js";
+import { NotifySettings } from "../../utils/notifications/notify_settings.js";
+import { NotifyHaptic } from "../../utils/notifications/notify_haptic.js";
 
 // Импортируем components
 import { Overlay } from "../../components/overlay/index.js";
@@ -20,6 +22,10 @@ import { Toggle } from "../../components/toggle.js";
 import { saveHandler } from "./handlers/save.js";
 import { enableHandler } from "./handlers/enable.js";
 import { disableHandler } from "./handlers/disable.js";
+import { soundChangeHandler } from "./handlers/sound_change.js";
+import { soundVolumeChangeHandler } from "./handlers/sound_volume_change.js";
+import { vibrationChangeHandler } from "./handlers/vibration_change.js";
+import { titleBlinkChangeHandler } from "./handlers/title_blink_change.js";
 
 // Импортируем forms
 
@@ -187,6 +193,22 @@ export class UserSettingNotifications {
             const disable = this.tpl.querySelector(":scope >.content [action-disable]");
             disable?.addEventListener("click", () => disableHandler(this));
 
+            // Звук уведомлений
+            const sound = this.tpl.querySelector<HTMLInputElement>(`:scope >.content [name="sound"]`);
+            sound?.addEventListener("change", () => soundChangeHandler(this));
+
+            // Громкость звука уведомлений
+            const soundVolumes = this.tpl.querySelectorAll<HTMLInputElement>(`:scope >.content [name="sound-volume"]`);
+            soundVolumes.forEach(input => input?.addEventListener("change", () => soundVolumeChangeHandler(this)));
+
+            // Вибрация при входящих
+            const vibration = this.tpl.querySelector<HTMLInputElement>(`:scope >.content [name="vibration"]`);
+            vibration?.addEventListener("change", () => vibrationChangeHandler(this));
+
+            // Мигание заголовка вкладки
+            const titleBlink = this.tpl.querySelector<HTMLInputElement>(`:scope >.content [name="title-blink"]`);
+            titleBlink?.addEventListener("change", () => titleBlinkChangeHandler(this));
+
         } catch (error) {
             Logger.error(error);
         }
@@ -267,6 +289,37 @@ export class UserSettingNotifications {
                     scrollbars: { autoHide: "scroll" }, overflow: { x: "hidden", y: "scroll" }
                 });
             }
+
+            // Локальные настройки уведомлений: звук, вибрация и мигание
+            // заголовка (checked до hydrate — как тумблеры выше)
+            const notify = NotifySettings.get();
+
+            const sound = this.tpl.querySelector<HTMLInputElement>(`:scope >.content [name="sound"]`);
+            if (sound) sound.checked = notify.sound_enabled;
+
+            const soundVolume = this.tpl.querySelector<HTMLInputElement>(`:scope >.content [name="sound-volume"][value="${Math.round(notify.sound_volume * 100)}"]`);
+            if (soundVolume) soundVolume.checked = true;
+
+            // Секция громкости видима только при включённом звуке
+            const soundVolumeSection = this.tpl.querySelector<HTMLElement>(`:scope >.content [data-sound-volume]`);
+            if (soundVolumeSection) {
+                soundVolumeSection.classList.toggle("hidden", !notify.sound_enabled);
+                soundVolumeSection.classList.toggle("flex", notify.sound_enabled);
+            }
+
+            const vibration = this.tpl.querySelector<HTMLInputElement>(`:scope >.content [name="vibration"]`);
+            if (vibration) vibration.checked = notify.vibrate_enabled;
+
+            // Вибрация доступна не везде — секцию показываем только
+            // на поддерживающих устройствах
+            const vibrationSection = this.tpl.querySelector<HTMLElement>(`:scope >.content [data-vibration]`);
+            if (vibrationSection && NotifyHaptic.isSupported()) {
+                vibrationSection.classList.remove("hidden");
+                vibrationSection.classList.add("flex");
+            }
+
+            const titleBlink = this.tpl.querySelector<HTMLInputElement>(`:scope >.content [name="title-blink"]`);
+            if (titleBlink) titleBlink.checked = notify.title_blink_enabled;
 
             // Активируем переключатели
             Toggle.hydrate(this.tpl);
@@ -419,6 +472,73 @@ export class UserSettingNotifications {
                             ${Toggle.switch({
             name: "reply-message",
             checked: false,
+            toggleText: {
+                on: t("forms.user_setting_notifications.enabled"),
+                off: t("forms.user_setting_notifications.disabled")
+            }
+        })}
+                        </div>
+
+                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                            <span class="flex flex-row gap-2 items-center font-semibold">
+                                <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
+                                    ${Icons.icon("volume", { settings: { size: 20 } })?.outerHTML ?? ""}
+                                </span>
+                                ${t("forms.user_setting_notifications.sound")}
+                            </span>
+                            <span class="text-sm text-secondary">${t("forms.user_setting_notifications.sound_desc")}</span>
+
+                            ${Toggle.switch({
+            name: "sound",
+            checked: true,
+            toggleText: {
+                on: t("forms.user_setting_notifications.enabled"),
+                off: t("forms.user_setting_notifications.disabled")
+            }
+        })}
+
+                            <div data-sound-volume class="hidden flex-col gap-3">
+                                <span class="text-sm text-secondary">${t("forms.user_setting_notifications.sound_volume_desc")}</span>
+                                ${Toggle.cardGroup([
+            { name: "sound-volume", value: "25", checked: false, text: t("forms.user_setting_notifications.volume_25") },
+            { name: "sound-volume", value: "50", checked: false, text: t("forms.user_setting_notifications.volume_50") },
+            { name: "sound-volume", value: "75", checked: false, text: t("forms.user_setting_notifications.volume_75") },
+            { name: "sound-volume", value: "100", checked: true, text: t("forms.user_setting_notifications.volume_100") }
+        ])}
+                            </div>
+                        </div>
+
+                        <div data-vibration class="hidden flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                            <span class="flex flex-row gap-2 items-center font-semibold">
+                                <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
+                                    ${Icons.icon("device-mobile-vibration", { settings: { size: 20 } })?.outerHTML ?? ""}
+                                </span>
+                                ${t("forms.user_setting_notifications.vibration")}
+                            </span>
+                            <span class="text-sm text-secondary">${t("forms.user_setting_notifications.vibration_desc")}</span>
+
+                            ${Toggle.switch({
+            name: "vibration",
+            checked: true,
+            toggleText: {
+                on: t("forms.user_setting_notifications.enabled"),
+                off: t("forms.user_setting_notifications.disabled")
+            }
+        })}
+                        </div>
+
+                        <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
+                            <span class="flex flex-row gap-2 items-center font-semibold">
+                                <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
+                                    ${Icons.icon("browser", { settings: { size: 20 } })?.outerHTML ?? ""}
+                                </span>
+                                ${t("forms.user_setting_notifications.title_blink")}
+                            </span>
+                            <span class="text-sm text-secondary">${t("forms.user_setting_notifications.title_blink_desc")}</span>
+
+                            ${Toggle.switch({
+            name: "title-blink",
+            checked: true,
             toggleText: {
                 on: t("forms.user_setting_notifications.enabled"),
                 off: t("forms.user_setting_notifications.disabled")

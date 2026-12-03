@@ -116,9 +116,9 @@ export function createVideoItem(form: Video, data: VideoItem): HTMLElement {
             const duration = element.querySelector<HTMLElement>(":scope [data-duration]");
 
             // Обложка: документ-обложка, иначе превью самого файла
-            // Подложка обложки: размытый LQIP из метадаты виден сразу
-            // и остаётся под обложкой после её загрузки
-            const lqipUrl = next.file?.metadata?.placeholder;
+            // Подложка обложки: размытый LQIP из метадаты источника обложки
+            // виден сразу и прячется после её загрузки
+            const lqipUrl = (next.thumbnail ?? next.file)?.metadata?.placeholder;
             const lqipImage = element.querySelector<HTMLImageElement>(`:scope [data-img-placeholder]`);
             if (lqipUrl && lqipImage) lqipImage.src = lqipUrl;
 
@@ -139,9 +139,10 @@ export function createVideoItem(form: Video, data: VideoItem): HTMLElement {
 
     /**
      * ***************************************************************************
-     * URL обложки видео: документ-обложка либо превью файла.
+     * URL обложки видео: документ-обложка (при пустых превью — оригинал)
+     * либо превью файла.
      * @param next - Данные видео.
-     * @returns URL обложки либо null, если превью нет.
+     * @returns URL обложки либо null (превью нет — остаётся заглушка).
      * ***************************************************************************
      */
     function getCoverUrl(next: VideoItem): string | null {
@@ -162,6 +163,10 @@ export function createVideoItem(form: Video, data: VideoItem): HTMLElement {
         // клиентской обработки (канон вложений сообщений)
         const localThumb = thumbnails?.find((thumb) => thumb._url);
         if (localThumb?._url) return String(localThumb._url);
+
+        // Превью нет: документ-обложка показывается оригиналом, а кадр видео
+        // оригиналом-картинки не является — остаётся заглушка
+        if (!thumbnails?.length && !next.thumbnail) return null;
 
         const thumbSize = getThumbnailSizeQuery(thumbnails, 400);
 
@@ -190,9 +195,11 @@ export function createVideoItem(form: Video, data: VideoItem): HTMLElement {
         if (coverUrl) {
 
             thumbImage.classList.remove("hidden");
-            thumbImage.src = coverUrl;
 
-            // Плейсхолдер (LQIP) не прячем — обложка ложится поверх него
+            // Плейсхолдер с LQIP остаётся под обложкой и прячется
+            // после её загрузки
+            thumbImage.onload = () => placeholderImage.classList.add("hidden");
+            thumbImage.src = coverUrl;
 
         } else {
             showPlaceholder();
