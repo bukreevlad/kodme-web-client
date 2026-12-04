@@ -21,6 +21,12 @@
  ***************************************************************************
  */
 
+// Импортируем config
+import { isModuleEnabled } from "../../../config/modules.js";
+
+// Импортируем типы
+import type { ModuleFlag } from "../../../config/modules.js";
+
 /**
  * ***************************************************************************
  * Идентификаторы категорий поиска. Порядок — порядок вкладок в шапке формы.
@@ -59,6 +65,10 @@ export interface SearchSection<K extends SectionId = SectionId> {
     /** Ключ подписи кнопки в шапке панели (только вкладка ботов). */
     createBotKey?: "create_bot";
 
+    /** Флаг модуля, по которому категория скрывается при выключенном модуле
+     *  (без флага — категория доступна всегда, как «Пользователи»). */
+    module?: ModuleFlag;
+
 }
 
 /**
@@ -74,13 +84,15 @@ export const SECTIONS: { [K in SectionId]: SearchSection<K> } = {
     channels: {
         id: "channels",
         event: "[search]: get channels",
-        emptyIcon: "broadcast"
+        emptyIcon: "broadcast",
+        module: "channels"
     },
 
     groups: {
         id: "groups",
         event: "[search]: get groups",
-        emptyIcon: "users-group"
+        emptyIcon: "users-group",
+        module: "groups"
     },
 
     users: {
@@ -93,6 +105,7 @@ export const SECTIONS: { [K in SectionId]: SearchSection<K> } = {
         id: "bots",
         event: "[search]: get bots",
         emptyIcon: "robot",
+        module: "bots",
 
         // Кнопка в шапке панели: у вкладки ботов есть «Создать бота»,
         // у остальных вкладок её нет
@@ -100,3 +113,16 @@ export const SECTIONS: { [K in SectionId]: SearchSection<K> } = {
     }
 
 };
+
+/**
+ * ***************************************************************************
+ * Доступна ли категория поиска: категория без флага модуля доступна всегда,
+ * иначе — по флагу модуля.
+ * @param id - Имя категории.
+ * @returns true, если категорию нужно показывать.
+ * ***************************************************************************
+ */
+export function isSectionEnabled(id: SectionId): boolean {
+    const flag = SECTIONS[id].module;
+    return flag === undefined ? true : isModuleEnabled(flag);
+}

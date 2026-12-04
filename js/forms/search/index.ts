@@ -14,7 +14,7 @@ import { toastError } from "../../utils/ui/toast_error.js";
 import { ScrollManager } from "../../core/managers/scroll_manager.js";
 
 // Импортируем config формы
-import { SECTIONS, SECTION_IDS } from "./config/sections.js";
+import { SECTIONS, SECTION_IDS, isSectionEnabled } from "./config/sections.js";
 
 // Импортируем events
 import { StoreEvents } from "./events/store/index.js";
@@ -89,7 +89,10 @@ export class Search {
         };
 
         // Переменные формы
-        this.allowSearchType = data?.allowSearchType || ["channels", "groups", "users", "bots"];
+        // Категории выключенных модулей отсекаются сразу: дальше allowSearchType
+        // управляет и скрытием вкладок, и стартовой вкладкой, и первой загрузкой
+        this.allowSearchType = (data?.allowSearchType || ["channels", "groups", "users", "bots"])
+            .filter((id) => isSectionEnabled(id));
         this.searchType = data?.searchType || "channels";
         this.callback = data?.callback || null;
 

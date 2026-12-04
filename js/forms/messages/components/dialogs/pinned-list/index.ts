@@ -83,8 +83,9 @@ export class PinnedListDialog {
             insertInto: this.form.modal?.content ?? null
         };
 
-        // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<PinnedListDialog>("messages-components-dialogs-pinned-list");
+        // Проверяем, существует ли уже экземпляр: ключ привязан к каналу —
+        // у каждого чата свой список закреплённых
+        const opened = FormsRegistry.getOwner<PinnedListDialog>(`messages-components-dialogs-pinned-list:${data.form.channelId}`);
         if (opened) return opened;
 
         // Инициализация
@@ -122,7 +123,7 @@ export class PinnedListDialog {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "messages-components-dialogs-pinned-list",
+                id: `messages-components-dialogs-pinned-list:${this.form.channelId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

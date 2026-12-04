@@ -1,5 +1,6 @@
 // Импортируем config
 import { applyServerLimits } from "../../../config/limits.js";
+import { applyServerModules } from "../../../config/modules.js";
 
 // Импортируем utils
 import { Logger } from "../../../utils/logs/logger.js";
@@ -56,6 +57,10 @@ export async function checkHandler(form: Sessions, data: StoredSession): Promise
             // Лимиты и справочник типов файлов кладём в память: единственный
             // их источник — этот ответ, дальше они живут до перезагрузки
             applyServerLimits(response.data.server_data);
+
+            // Флаги модулей тоже приходят только этим ответом: по ним UI
+            // скрывает выключенный функционал
+            applyServerModules(response.data.server_data);
 
             // Серверные настройки дописываем в сессию через Object.assign:
             // поля `server` нет в типе StoredSession

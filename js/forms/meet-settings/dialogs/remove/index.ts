@@ -92,7 +92,7 @@ export class RemoveMeet {
         this.callback = data.callback;
 
         // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<RemoveMeet>("meet-settings-dialogs-remove");
+        const opened = FormsRegistry.getOwner<RemoveMeet>(`meet-settings-dialogs-remove:${data.meetId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -130,7 +130,7 @@ export class RemoveMeet {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "meet-settings-dialogs-remove",
+                id: `meet-settings-dialogs-remove:${this.meetId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

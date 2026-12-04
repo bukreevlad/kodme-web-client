@@ -16,6 +16,7 @@ import { Icons } from "../../utils/icons.js";
 import { t } from "../../utils/i18n/index.js";
 import { getErrorCode, getErrorName } from "../../utils/helpers/error_util.js";
 import { CDM_FORM_CLASSES, CDM_FORM_HEADER_CLASSES, CDM_FORM_CONTENT_CLASSES } from "../../config/constants.js";
+import { isModuleEnabled } from "../../config/modules.js";
 
 // Импортируем functions
 import { firstLoadComments } from "./functions/first_load_comments.js";
@@ -294,6 +295,12 @@ export class Comments {
     async _open(): Promise<void> {
 
         try {
+
+            // Выключенный модуль — форма не открывается ниоткуда (включая deep-link)
+            if (!isModuleEnabled("comments")) {
+                Logger.warn("[app][comments]: модуль комментариев выключен, форма не открыта");
+                return;
+            }
 
             // Шаблон формы
             const tpl = this._template();

@@ -91,7 +91,7 @@ export class ChannelProfileModerator {
         this.profile = null;
 
         // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<ChannelProfileModerator>("channel-moderators-manager-dialogs-profile-moderator");
+        const opened = FormsRegistry.getOwner<ChannelProfileModerator>(`channel-moderators-manager-dialogs-profile-moderator:${data.channelId}:${data.userId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -146,7 +146,7 @@ export class ChannelProfileModerator {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "channel-moderators-manager-dialogs-profile-moderator",
+                id: `channel-moderators-manager-dialogs-profile-moderator:${this.channelId}:${this.userId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

@@ -1,3 +1,6 @@
+// Импортируем config
+import { isModuleEnabled } from "../../../config/modules.js";
+
 // Импортируем utils
 import { FormsRegistry } from "../../../core/managers/forms_registry.js";
 import { Logger } from "../../../utils/logs/logger.js";
@@ -22,6 +25,9 @@ import type { UserProfile } from "../index.js";
 export async function callHandler(form: UserProfile): Promise<void> {
 
     try {
+
+        // Звонки выключены флагом модуля — форма звонка не открывается
+        if (!isModuleEnabled("calls")) return;
 
         // Открываем форму звонка (или поднимаем уже открытую)
         let instance = FormsRegistry.getOwner<Call>(`call:${form.userId}`);

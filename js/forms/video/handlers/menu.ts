@@ -1,3 +1,6 @@
+// Импортируем config
+import { isVideoTabEnabled } from "../../../config/modules.js";
+
 // Импортируем utils
 import { Logger } from "../../../utils/logs/logger.js";
 
@@ -60,15 +63,19 @@ export async function menuHandler(event: Event, form: Video): Promise<void> {
         };
 
         // Проверяем на отображение: на странице автора — только настройки
-        // плеера (создание живёт в разделе «Видео»)
+        // плеера (создание живёт в разделе «Видео»); пункты выключенных
+        // подразделов не показываем
         if (form.ownerId) {
-            menuItems.push(settings);
+            if (isVideoTabEnabled("broadcasts")) menuItems.push(settings);
         } else {
-            menuItems.push(addCast);
-            menuItems.push(uploadVideo);
-            menuItems.push(createPlaylist);
-            menuItems.push(settings);
+            if (isVideoTabEnabled("broadcasts")) menuItems.push(addCast);
+            if (isVideoTabEnabled("video")) menuItems.push(uploadVideo);
+            if (isVideoTabEnabled("playlists")) menuItems.push(createPlaylist);
+            if (isVideoTabEnabled("broadcasts")) menuItems.push(settings);
         }
+
+        // Без пунктов меню открывать нечего
+        if (menuItems.length === 0) return;
 
         // Отменяем стандартное контекстное меню браузера
         event.preventDefault();

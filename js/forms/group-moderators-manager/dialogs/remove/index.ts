@@ -16,6 +16,12 @@ import { t } from "../../../../utils/i18n/index.js";
  */
 export interface GroupRemoveModeratorDialogOptions {
 
+    /** Id канала (привязка экземпляра диалога в реестре). */
+    channelId: string;
+
+    /** Id пользователя-модератора (привязка экземпляра диалога в реестре). */
+    userId: string;
+
     /** Куда вставить диалог. */
     insertInto?: HTMLElement | null | undefined;
 
@@ -41,23 +47,30 @@ export class GroupRemoveModeratorDialog {
      * ***************************************************************************
      * Диалог подтверждения удаления модератора: подписи берёт сам из локали.
      * @param data - Данные.
+     * @param data.channelId - Id канала.
+     * @param data.userId - Id пользователя-модератора.
      * @param data.insertInto - Куда вставить диалог.
      * @param data.callback - Callback подтверждения (true/false).
      * ***************************************************************************
      */
     constructor({
         insertInto = null,
-        callback = null
+        callback = null,
+        channelId,
+        userId
     }: GroupRemoveModeratorDialogOptions) {
 
         // Устанавливаем настройки
         this.options = {
             insertInto,
-            callback
+            callback,
+            channelId,
+            userId
         };
 
-        // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<GroupRemoveModeratorDialog>("group-moderators-manager-dialogs-remove");
+        // Проверяем, существует ли уже экземпляр: ключ привязан к модератору —
+        // у каждого своя пара «канал + пользователь»
+        const opened = FormsRegistry.getOwner<GroupRemoveModeratorDialog>(`group-moderators-manager-dialogs-remove:${channelId}:${userId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -95,7 +108,7 @@ export class GroupRemoveModeratorDialog {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "group-moderators-manager-dialogs-remove",
+                id: `group-moderators-manager-dialogs-remove:${this.options.channelId}:${this.options.userId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

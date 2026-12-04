@@ -4,6 +4,7 @@ import { OverlayScrollbars } from "overlayscrollbars";
 
 // Импортируем config
 import { CDM_FORM_CLASSES, CDM_FORM_HEADER_CLASSES, CDM_FORM_CONTENT_CLASSES } from "../../config/constants.js";
+import { isModuleEnabled, isVideosButtonVisible, isMusicButtonVisible } from "../../config/modules.js";
 
 // Импортируем config
 import { slideInLeft } from "../../config/animations.js";
@@ -352,15 +353,15 @@ export class Menu {
 
                     <div class="flex flex-col gap-0 p-3">
                         ${Buttons.transparent({ attributes: ["action-profile"], classes: ["justify-start"], text: t("forms.menu.profile"), icon: "user-cog" })}
-                        ${Buttons.transparent({ attributes: ["action-create-channel"], classes: ["justify-start"], text: t("forms.menu.create_channel"), icon: "FolderPlus" })}
-                        ${Buttons.transparent({ attributes: ["action-create-group"], classes: ["justify-start"], text: t("forms.menu.create_group"), icon: "MessageCirclePlus" })}
+                        ${isModuleEnabled("channels") ? Buttons.transparent({ attributes: ["action-create-channel"], classes: ["justify-start"], text: t("forms.menu.create_channel"), icon: "FolderPlus" }) : ""}
+                        ${isModuleEnabled("groups") ? Buttons.transparent({ attributes: ["action-create-group"], classes: ["justify-start"], text: t("forms.menu.create_group"), icon: "MessageCirclePlus" }) : ""}
                         ${Buttons.transparent({ attributes: ["action-contacts"], classes: ["justify-start"], text: t("forms.menu.contacts"), icon: "address-book" })}
-                        ${Buttons.transparent({ attributes: ["action-video"], classes: ["justify-start"], text: t("forms.menu.video"), icon: "player-play" })}
-                        ${Buttons.transparent({ attributes: ["action-music"], classes: ["justify-start"], text: t("forms.menu.music"), icon: "music" })}
-                        ${Buttons.transparent({ attributes: ["action-meets"], classes: ["justify-start"], text: t("forms.menu.meets"), icon: "Headset" })}
-                        ${Buttons.transparent({ attributes: ["action-cloud"], classes: ["justify-start"], text: t("forms.menu.cloud"), icon: "Folder" })}
-                        ${Buttons.transparent({ attributes: ["action-themes"], classes: ["justify-start"], text: t("forms.menu.themes"), icon: "Palette" })}
-                        ${Buttons.transparent({ attributes: ["action-stickers"], classes: ["justify-start"], text: t("forms.menu.stickers"), icon: "Sticker" })}
+                        ${isVideosButtonVisible() ? Buttons.transparent({ attributes: ["action-video"], classes: ["justify-start"], text: t("forms.menu.video"), icon: "player-play" }) : ""}
+                        ${isMusicButtonVisible() ? Buttons.transparent({ attributes: ["action-music"], classes: ["justify-start"], text: t("forms.menu.music"), icon: "music" }) : ""}
+                        ${isModuleEnabled("meets") ? Buttons.transparent({ attributes: ["action-meets"], classes: ["justify-start"], text: t("forms.menu.meets"), icon: "Headset" }) : ""}
+                        ${isModuleEnabled("cloud") ? Buttons.transparent({ attributes: ["action-cloud"], classes: ["justify-start"], text: t("forms.menu.cloud"), icon: "Folder" }) : ""}
+                        ${isModuleEnabled("themes") ? Buttons.transparent({ attributes: ["action-themes"], classes: ["justify-start"], text: t("forms.menu.themes"), icon: "Palette" }) : ""}
+                        ${isModuleEnabled("stickers") ? Buttons.transparent({ attributes: ["action-stickers"], classes: ["justify-start"], text: t("forms.menu.stickers"), icon: "Sticker" }) : ""}
                     </div>
 
                     <div class="p-3">

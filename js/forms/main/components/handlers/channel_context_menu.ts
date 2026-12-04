@@ -1,3 +1,6 @@
+// Импортируем config
+import { isModuleEnabled } from "../../../../config/modules.js";
+
 // Импортируем utils
 import { Logger } from "../../../../utils/logs/logger.js";
 
@@ -114,7 +117,7 @@ export async function channelContextMenuHandler(event: MouseEvent, channel: Chan
                 isInitiator: true
             })
         };
-        if (channel.data.kind === "dialog") {
+        if (channel.data.kind === "dialog" && isModuleEnabled("calls")) {
             menuItems.push(call);
         }
 

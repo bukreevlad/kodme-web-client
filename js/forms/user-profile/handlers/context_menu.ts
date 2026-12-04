@@ -1,3 +1,6 @@
+// Импортируем config
+import { isModuleEnabled } from "../../../config/modules.js";
+
 // Импортируем utils
 import { Logger } from "../../../utils/logs/logger.js";
 
@@ -45,7 +48,9 @@ export async function contextMenuHandler(event: Event, form: UserProfile): Promi
             iconName: "lock",
             onClick: () => openSecretChatHandler(form)
         };
-        menuItems.push(secretChat);
+
+        // Секретные чаты выключены флагом модуля — пункт не показываем
+        if (isModuleEnabled("secret_chats")) menuItems.push(secretChat);
 
         // menu item: секретный звонок (вызов уходит всем онлайн-устройствам)
         let secretCall: PopoverMenuItem = {
@@ -53,7 +58,9 @@ export async function contextMenuHandler(event: Event, form: UserProfile): Promi
             iconName: "phone",
             onClick: () => startSecretCallHandler(form)
         };
-        menuItems.push(secretCall);
+
+        // Секретные звонки выключены флагом модуля — пункт не показываем
+        if (isModuleEnabled("secret_calls")) menuItems.push(secretCall);
 
         // menu item
         let addContact: PopoverMenuItem = {

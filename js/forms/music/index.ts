@@ -3,6 +3,7 @@ import { OverlayScrollbars } from "overlayscrollbars";
 
 // Импортируем config
 import { CDM_FORM_CLASSES, CDM_FORM_HEADER_CLASSES, CDM_FORM_CONTENT_CLASSES } from "../../config/constants.js";
+import { isMusicTabEnabled, isMusicButtonVisible } from "../../config/modules.js";
 
 // Импортируем utils
 import { Logger } from "../../utils/logs/logger.js";
@@ -14,7 +15,6 @@ import { ScrollManager } from "../../core/managers/scroll_manager.js";
 import { Tabs } from "../../components/tabs.js";
 
 // Импортируем functions
-import { getTracks } from "./functions/get_tracks.js";
 import { getMusicPlaylists } from "./functions/get_playlists.js";
 import { tabsMarkup, panesMarkup } from "./functions/template_markup.js";
 
@@ -35,7 +35,7 @@ import { MusicCreate } from "../music-create/index.js";
 import { MusicPlaylistCreate } from "../music-playlist-create/index.js";
 
 // Импортируем config формы
-import { MUSIC_TAB_IDS } from "./config/tabs.js";
+import { MUSIC_TABS, MUSIC_TAB_IDS } from "./config/tabs.js";
 
 // Импортируем типы
 import { createPaginationState } from "./types.js";
@@ -198,6 +198,12 @@ export class Music {
 
         try {
 
+            // Выключенный модуль — форма не открывается ниоткуда (включая deep-link)
+            if (!isMusicButtonVisible()) {
+                Logger.warn("[app][music]: раздел «Музыка» недоступен, форма не открыта");
+                return;
+            }
+
             // Шаблон формы
             this.tpl = this._template();
 
@@ -345,8 +351,18 @@ export class Music {
             const links = this.tpl.querySelector<HTMLElement>(":scope >[data-tabs] >[data-tabs-list]");
             if (links && panesRoot) {
                 this.tabs = new Tabs([{ tabs: links, scrollType: "horizontal" }], panesRoot, { isSlider: false });
-                this.tabs.activateTab(this.activeTab);
             }
+
+            // Вкладки выключенных подразделов скрываем (флаги модулей)
+            for (const tab of MUSIC_TABS) {
+                if (!isMusicTabEnabled(tab.id)) this.tabs?.hiddenTab(tab.id);
+            }
+
+            // Стартовая вкладка — первая доступная
+            const startTab = MUSIC_TABS.find((tab) => isMusicTabEnabled(tab.id));
+            if (!startTab) return;
+
+            this.tabs?.activateTab(startTab.id);
 
             // Пилюля рабочего места: заголовки живут в записи реестра;
             // у страницы автора заголовок — его имя (fallback приходит с
@@ -365,8 +381,9 @@ export class Music {
                 for (const action of actions) action.classList.add("hidden");
             }
 
-            // Стартовая вкладка «Треки»
-            await getTracks(this);
+            // Первая страница стартовой вкладки (остальные грузатся лениво
+            // при переключении — см. handlers/on_tab_switch.ts)
+            await onTabSwitchHandler(this, startTab.id);
 
         } catch (error) {
             Logger.error(error);

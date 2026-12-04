@@ -16,6 +16,9 @@ import { t } from "../../../../utils/i18n/index.js";
  */
 export interface ConfirmInviteDialogOptions {
 
+    /** Id приглашения (привязка экземпляра диалога в реестре). */
+    inviteId: string;
+
     /** Куда вставить диалог. */
     insertInto?: HTMLElement | null | undefined;
 
@@ -41,23 +44,27 @@ export class ConfirmInviteDialog {
      * ***************************************************************************
      * Диалог подтверждения отзыва приглашения конференции.
      * @param data - Данные.
+     * @param data.inviteId - Id приглашения.
      * @param data.insertInto - Куда вставить диалог.
      * @param data.callback - Callback подтверждения (true/false).
      * ***************************************************************************
      */
     constructor({
         insertInto = null,
-        callback = null
+        callback = null,
+        inviteId
     }: ConfirmInviteDialogOptions) {
 
         // Устанавливаем настройки
         this.options = {
             insertInto,
-            callback
+            callback,
+            inviteId
         };
 
-        // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<ConfirmInviteDialog>("meet-manage-invites-dialogs-confirm");
+        // Проверяем, существует ли уже экземпляр: ключ привязан к приглашению —
+        // у каждого приглашения своё подтверждение отзыва
+        const opened = FormsRegistry.getOwner<ConfirmInviteDialog>(`meet-manage-invites-dialogs-confirm:${inviteId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -95,7 +102,7 @@ export class ConfirmInviteDialog {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "meet-manage-invites-dialogs-confirm",
+                id: `meet-manage-invites-dialogs-confirm:${this.options.inviteId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

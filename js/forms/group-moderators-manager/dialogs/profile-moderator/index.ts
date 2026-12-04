@@ -92,7 +92,7 @@ export class GroupProfileModerator {
         this.profile = null;
 
         // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<GroupProfileModerator>("group-moderators-manager-dialogs-profile-moderator");
+        const opened = FormsRegistry.getOwner<GroupProfileModerator>(`group-moderators-manager-dialogs-profile-moderator:${data.channelId}:${data.userId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -147,6 +147,7 @@ export class GroupProfileModerator {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
+                id: `group-moderators-manager-dialogs-profile-moderator:${this.channelId}:${this.userId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

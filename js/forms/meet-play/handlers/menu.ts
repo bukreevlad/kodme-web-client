@@ -1,3 +1,6 @@
+// Импортируем config
+import { isVideoTabEnabled } from "../../../config/modules.js";
+
 // Импортируем utils
 import { Logger } from "../../../utils/logs/logger.js";
 
@@ -192,9 +195,11 @@ export async function menuHandler(event: MeetTriggerEvent, form: MeetPlay): Prom
         // ---------- МОДЕРАЦИЯ ----------
 
         // Если это создатель конференции — показываем настройки конференции
-        // и возможность добавить трансляцию
+        // и возможность добавить трансляцию (трансляции могут быть выключены
+        // флагом модуля)
         if (form.isCreator) {
-            menuItems.push(settings, addStream);
+            menuItems.push(settings);
+            if (isVideoTabEnabled("broadcasts")) menuItems.push(addStream);
         }
 
         // Получение координат из события

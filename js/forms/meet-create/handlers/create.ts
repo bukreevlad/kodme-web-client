@@ -5,6 +5,9 @@ import { getErrorMessage } from "../../../utils/helpers/error_util.js";
 // Импортируем components
 import { Toast } from "../../../components/toast.js";
 
+// Импортируем forms
+import { MeetPlay } from "../../meet-play/index.js";
+
 // Импортируем requests
 import { createRequest } from "../requests/create.js";
 
@@ -14,7 +17,8 @@ import { t } from "../../../utils/i18n/index.js";
 
 /**
  * ***************************************************************************
- * Создание конференции: чтение полей формы, запрос и закрытие формы при успехе.
+ * Создание конференции: чтение полей формы, запрос, открытие созданной
+ * конференции и закрытие формы при успехе.
  * @param form - Форма.
  * @returns Promise без значения.
  * ***************************************************************************
@@ -49,6 +53,9 @@ export async function createHandler(form: MeetCreate): Promise<void> {
 
             // Toast
             Toast.success(t("forms.meet_create.toasts.success_create"));
+
+            // Открываем созданную конференцию — искать её в списках не нужно
+            new MeetPlay({ meetId: response.data.meet_id });
 
             // Закрываем форму
             form.modal?.close();

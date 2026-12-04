@@ -93,11 +93,13 @@ export class RemoveDialog {
         this.osListScrollInstance = null; // overlayScroll instance
 
         // Переменные формы
+        this.channelId = data.channelId;
         this.callback = data.callback;
         this.forAllCheckbox = data?.forAllCheckbox || false;
 
-        // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<RemoveDialog>("messages-dialogs-remove-dialog");
+        // Проверяем, существует ли уже экземпляр: ключ привязан к каналу —
+        // у каждого диалога свой экземпляр подтверждения
+        const opened = FormsRegistry.getOwner<RemoveDialog>(`messages-dialogs-remove-dialog:${data.channelId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -115,6 +117,9 @@ export class RemoveDialog {
     modal: Overlay | null;
     content: HTMLElement | null;
     osListScrollInstance: OverlayScrollbars | null;
+
+    // Id канала (привязка экземпляра в реестре)
+    channelId: string;
 
     // Callback и флаг checkbox «удалить для всех»
     callback: (data: RemoveDialogResult) => void;
@@ -151,7 +156,7 @@ export class RemoveDialog {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "messages-dialogs-remove-dialog",
+                id: `messages-dialogs-remove-dialog:${this.channelId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

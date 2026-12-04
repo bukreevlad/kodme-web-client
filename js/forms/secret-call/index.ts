@@ -1,6 +1,7 @@
 // Импортируем config
 import { FormsRegistry } from "../../core/managers/forms_registry.js";
 import { CDM_FORM_CLASSES, CDM_FORM_CONTENT_CLASSES } from "../../config/constants.js";
+import { isModuleEnabled } from "../../config/modules.js";
 
 // Импортируем utils
 import { Logger } from "../../utils/logs/logger.js";
@@ -158,6 +159,12 @@ export class SecretCall {
     async _open(): Promise<void> {
 
         try {
+
+            // Выключенный модуль — форма не открывается ниоткуда (включая deep-link)
+            if (!isModuleEnabled("secret_calls")) {
+                Logger.warn("[app][secret-call]: модуль секретных звонков выключен, форма не открыта");
+                return;
+            }
 
             // Шаблон формы
             this.tpl = this._template();

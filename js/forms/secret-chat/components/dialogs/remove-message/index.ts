@@ -49,10 +49,11 @@ export interface RemoveMessageDialogData {
  */
 export class RemoveMessage {
 
-    /** Единственный экземпляр формы (Singleton). */
-
     /** Настройки формы. */
     options: { insertInto?: HTMLElement | null | undefined };
+
+    /** Id чата (привязка экземпляра в реестре; пусто — id не передан). */
+    chatId: string;
 
     /** Шаблон формы. */
     tpl: HTMLElement | null = null;
@@ -76,7 +77,6 @@ export class RemoveMessage {
      * ***************************************************************************
      */
     constructor(data: RemoveMessageDialogData) {
-
         // Поиск открытой формы секретного чата (id чата опционален —
         // без него искать по реестру нечего)
         let chatForm = data.chatId != null ? FormsRegistry.getOwner<SecretChat>(`secret-chat:${data.chatId}`) : undefined;
@@ -89,10 +89,12 @@ export class RemoveMessage {
         };
 
         // Переменные формы
+        this.chatId = data.chatId ?? "";
         this.callback = data.callback;
 
-        // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<RemoveMessage>("secret-chat-components-dialogs-remove-message");
+        // Проверяем, существует ли уже экземпляр: ключ привязан к чату —
+        // у каждого чата своё подтверждение удаления сообщения
+        const opened = FormsRegistry.getOwner<RemoveMessage>(`secret-chat-components-dialogs-remove-message:${this.chatId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -132,7 +134,7 @@ export class RemoveMessage {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "secret-chat-components-dialogs-remove-message",
+                id: `secret-chat-components-dialogs-remove-message:${this.chatId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

@@ -77,6 +77,9 @@ export class BotAppsList {
     /** Приложения бота. */
     apps: BotAppItem[];
 
+    /** Id бота (привязка экземпляра в реестре). */
+    botId: string;
+
     /** Хранилище приложений бота. */
     store = new Store<BotAppItem>();
 
@@ -105,10 +108,12 @@ export class BotAppsList {
         }
 
         // Переменные формы
+        this.botId = data.botId;
         this.apps = data.apps || [];
 
-        // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<BotAppsList>("bot-profile-dialogs-apps-list");
+        // Проверяем, существует ли уже экземпляр: ключ привязан к боту —
+        // у каждого бота свой список приложений
+        const opened = FormsRegistry.getOwner<BotAppsList>(`bot-profile-dialogs-apps-list:${data.botId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -151,7 +156,7 @@ export class BotAppsList {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "bot-profile-dialogs-apps-list",
+                id: `bot-profile-dialogs-apps-list:${this.botId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

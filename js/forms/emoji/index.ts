@@ -4,6 +4,7 @@ import { OverlayScrollbars } from "overlayscrollbars";
 
 // Импортируем config
 import { CDM_MODAL_CLASSES, CDM_MODAL_FOOTER_CLASSES } from "../../config/constants.js";
+import { isModuleEnabled } from "../../config/modules.js";
 import type { EmojiItem } from "../../config/emoji.js";
 
 // Импортируем utils
@@ -164,7 +165,8 @@ export class Emoji {
 
         // Обработчик выбора стикера и флаг таба
         this.stickerCallback = data.stickerCallback ?? null;
-        this.showStickers = data.showStickers === true;
+        // Вкладка стикеров — только когда модуль стикеров включен на сервере
+        this.showStickers = data.showStickers === true && isModuleEnabled("stickers");
 
         // Стикер, к которому перейти при открытии
         this.focusSticker = data.focusSticker ?? null;

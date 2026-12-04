@@ -234,8 +234,6 @@ export class Messages {
         let instance = FormsRegistry.getOwner<Messages>(`messages:${data.channelId}`);
         if (instance) return instance;
 
-        // Регистрируем этот экземпляр формы
-
         // Инициализация
         this._init();
 

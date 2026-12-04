@@ -1,6 +1,7 @@
 // Импортируем config
 import { FormsRegistry } from "../../core/managers/forms_registry.js";
 import { CDM_MODAL_CLASSES, CDM_MODAL_CONTENT_CLASSES, CDM_MODAL_FOOTER_CLASSES, CDM_MODAL_HEADER_CLASSES } from "../../config/constants.js";
+import { isModuleEnabled } from "../../config/modules.js";
 
 // Импортируем utils
 import { Logger } from "../../utils/logs/logger.js";
@@ -100,6 +101,12 @@ export class SecretChatIncoming {
     async _open(): Promise<void> {
 
         try {
+
+            // Выключенный модуль — форма не открывается ниоткуда (включая deep-link)
+            if (!isModuleEnabled("secret_chats")) {
+                Logger.warn("[app][secret-chat-incoming]: модуль секретных чатов выключен, форма не открыта");
+                return;
+            }
 
             // Шаблон формы
             this.tpl = this._template();

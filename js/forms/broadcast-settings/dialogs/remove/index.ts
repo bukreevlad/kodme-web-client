@@ -92,7 +92,7 @@ export class RemoveCast {
         this.callback = data.callback;
 
         // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<RemoveCast>("broadcast-settings-dialogs-remove");
+        const opened = FormsRegistry.getOwner<RemoveCast>(`broadcast-settings-dialogs-remove:${data.castId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -130,7 +130,7 @@ export class RemoveCast {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "broadcast-settings-dialogs-remove",
+                id: `broadcast-settings-dialogs-remove:${this.castId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

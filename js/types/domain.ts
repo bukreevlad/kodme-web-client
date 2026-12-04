@@ -137,7 +137,8 @@ export type ChannelFeedEventType =
     | "topic_removed"
     | "topic_updated"
     | "message_pinned"
-    | "message_unpinned";
+    | "message_unpinned"
+    | "user_online_status";
 
 /**
  * Событие ленты канала: живой толчок `[channel]: feed` и элемент догонки

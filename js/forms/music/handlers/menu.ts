@@ -1,3 +1,6 @@
+// Импортируем config
+import { isMusicTabEnabled } from "../../../config/modules.js";
+
 // Импортируем utils
 import { Logger } from "../../../utils/logs/logger.js";
 
@@ -54,7 +57,10 @@ export async function menuHandler(event: Event, form: Music): Promise<void> {
         };
 
         menuItems.push(uploadTrack);
-        menuItems.push(createPlaylist);
+
+        // Плейлисты выключены флагом модуля — пункт не показываем
+        if (isMusicTabEnabled("playlists")) menuItems.push(createPlaylist);
+
         menuItems.push(playerSettings);
 
         // Отменяем стандартное контекстное меню браузера

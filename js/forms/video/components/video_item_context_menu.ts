@@ -1,3 +1,6 @@
+// Импортируем config
+import { isVideoTabEnabled } from "../../../config/modules.js";
+
 // Импортируем utils
 import { readEventPoint } from "../../../utils/dom/read_event_point.js";
 import { shareDocuments } from "../../../utils/messages/share_documents.js";
@@ -74,7 +77,10 @@ export function openCardMenu(form: Video, current: VideoItem, event: Event): voi
     };
 
     menuItems.push(goToAuthor);
-    menuItems.push(addToPlaylist);
+
+    // Плейлисты выключены флагом модуля — пункт не показываем
+    if (isVideoTabEnabled("playlists")) menuItems.push(addToPlaylist);
+
     menuItems.push(share);
 
     // Настройки видео правит только автор записи — остальным

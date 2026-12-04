@@ -14,8 +14,21 @@ import { Overlay } from "../../../components/overlay/index.js";
 import { Buttons } from "../../../components/buttons.js";
 import { t } from "../../../utils/i18n/index.js";
 
+/**
+ * Данные диалога-подсказки «Добавьте пользователя в контакты».
+ */
+export interface UserIsNotContactData {
+
+    /** Id пользователя (привязка экземпляра диалога в реестре). */
+    userId: string;
+
+}
+
 /** Form. */
 export class UserIsNotContact {
+
+    /** Id пользователя (привязка экземпляра в реестре). */
+    userId: string;
 
 
     /**
@@ -23,9 +36,13 @@ export class UserIsNotContact {
      * Диалог-подсказка «Добавьте пользователя в контакты»: секретный чат
      * требует контакта — presence-видимость устройств собеседника доступна
      * только контактам.
+     * @param data - Данные (id пользователя).
      * ***************************************************************************
      */
-    constructor() {
+    constructor(data: UserIsNotContactData) {
+
+        // Устанавливаем параметры
+        this.userId = data.userId;
 
         // Переменные формы
         this.tpl = null;
@@ -33,8 +50,9 @@ export class UserIsNotContact {
         this.content = null;
         this.osListScrollInstance = null; // overlayScroll instance
 
-        // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<UserIsNotContact>("user-profile-dialogs-user-is-not-contact");
+        // Проверяем, существует ли уже экземпляр: ключ привязан к пользователю —
+        // у каждого профиля своя подсказка
+        const opened = FormsRegistry.getOwner<UserIsNotContact>(`user-profile-dialogs-user-is-not-contact:${data.userId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -81,7 +99,7 @@ export class UserIsNotContact {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "user-profile-dialogs-user-is-not-contact",
+                id: `user-profile-dialogs-user-is-not-contact:${this.userId}`,
                 closeOnEsc: true,
                 closeOnOverlay: true,
                 onBeforeOpen: async () => await this._onBeforeOpen(),

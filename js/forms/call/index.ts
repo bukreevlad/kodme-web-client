@@ -3,6 +3,7 @@ import { Room, VideoPresets } from "livekit-client";
 
 // Импортируем config
 import { CDM_FORM_CLASSES, CDM_FORM_CONTENT_CLASSES } from "../../config/constants.js";
+import { isModuleEnabled } from "../../config/modules.js";
 
 // Импортируем utils
 import { Logger } from "../../utils/logs/logger.js";
@@ -339,6 +340,12 @@ export class Call {
     async _open(): Promise<void> {
 
         try {
+
+            // Звонки выключены флагом модуля — форма не открывается ниоткуда
+            if (!isModuleEnabled("calls")) {
+                Logger.warn("[app][call]: модуль звонков выключен, форма не открыта");
+                return;
+            }
 
             // Шаблон формы
             this.tpl = this._template();

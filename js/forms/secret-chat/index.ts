@@ -3,6 +3,7 @@ import { OverlayScrollbars } from "overlayscrollbars";
 
 // Импортируем config
 import { CDM_FORM_CLASSES, CDM_FORM_HEADER_CLASSES, CDM_FORM_CONTENT_CLASSES } from "../../config/constants.js";
+import { isModuleEnabled } from "../../config/modules.js";
 
 // Импортируем utils
 import { Logger } from "../../utils/logs/logger.js";
@@ -267,6 +268,12 @@ export class SecretChat {
     async _open(): Promise<void> {
 
         try {
+
+            // Выключенный модуль — форма не открывается ниоткуда (включая deep-link)
+            if (!isModuleEnabled("secret_chats")) {
+                Logger.warn("[app][secret-chat]: модуль секретных чатов выключен, форма не открыта");
+                return;
+            }
 
             // Шаблон формы
             const tpl = this._template();
@@ -696,7 +703,7 @@ export class SecretChat {
                             <span data-subtitle class="text-xs text-secondary truncate"></span>
                         </div>
                     </div>
-                    ${Buttons.create({ intent: "transparent", shape: "circle", attributes: ["action-call"], icon: "phone" })}
+                    ${isModuleEnabled("secret_calls") ? Buttons.create({ intent: "transparent", shape: "circle", attributes: ["action-call"], icon: "phone" }) : ""}
                     ${Buttons.create({ intent: "transparent", shape: "circle", attributes: ["action-verify"], icon: "fingerprint" })}
                     ${Buttons.create({ intent: "transparent", shape: "circle", attributes: ["action-context-menu"], icon: "dots-vertical" })}
                 </div>

@@ -138,8 +138,9 @@ export class ModerationActionDialog {
                 : t("forms.moderation_action.action_delete")
         });
 
-        // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<ModerationActionDialog>("shared-moderation-dialogs-moderation-action");
+        // Проверяем, существует ли уже экземпляр: ключ привязан к цели
+        // (канал + пользователь + сообщение) — у каждой цели свой экземпляр
+        const opened = FormsRegistry.getOwner<ModerationActionDialog>(`shared-moderation-dialogs-moderation-action:${data.channelId}:${data.userId}:${"messageId" in data ? data.messageId : ""}`);
         if (opened) return opened;
 
         // Инициализация
@@ -177,7 +178,7 @@ export class ModerationActionDialog {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "shared-moderation-dialogs-moderation-action",
+                id: `shared-moderation-dialogs-moderation-action:${this.options.channelId}:${this.options.userId}:${"messageId" in this.options ? this.options.messageId : ""}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

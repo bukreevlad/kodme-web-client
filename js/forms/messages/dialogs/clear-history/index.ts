@@ -93,11 +93,13 @@ export class ClearHistory {
         this.osListScrollInstance = null; // overlayScroll instance
 
         // Переменные формы
+        this.channelId = data.channelId;
         this.callback = data.callback;
         this.forAllCheckbox = data?.forAllCheckbox || false;
 
-        // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<ClearHistory>("messages-dialogs-clear-history");
+        // Проверяем, существует ли уже экземпляр: ключ привязан к каналу —
+        // у каждого чата своё подтверждение очистки истории
+        const opened = FormsRegistry.getOwner<ClearHistory>(`messages-dialogs-clear-history:${data.channelId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -115,6 +117,9 @@ export class ClearHistory {
     modal: Overlay | null;
     content: HTMLElement | null;
     osListScrollInstance: OverlayScrollbars | null;
+
+    // Id канала (привязка экземпляра в реестре)
+    channelId: string;
 
     // Callback и флаг checkbox «удалить для всех»
     callback: (data: ClearHistoryResult) => void;
@@ -151,7 +156,7 @@ export class ClearHistory {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "messages-dialogs-clear-history",
+                id: `messages-dialogs-clear-history:${this.channelId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

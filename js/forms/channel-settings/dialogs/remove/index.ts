@@ -92,7 +92,7 @@ export class RemoveChannel {
         this.callback = data.callback;
 
         // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<RemoveChannel>("channel-settings-dialogs-remove");
+        const opened = FormsRegistry.getOwner<RemoveChannel>(`channel-settings-dialogs-remove:${data.channelId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -130,7 +130,7 @@ export class RemoveChannel {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "channel-settings-dialogs-remove",
+                id: `channel-settings-dialogs-remove:${this.channelId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

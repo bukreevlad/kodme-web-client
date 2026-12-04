@@ -70,6 +70,7 @@ export async function removeCommentHandler(form: Comments, data: CommentRecord):
 
         // Отображаем диалог подтверждения (вставляем в контент формы)
         new RemoveComment({
+            commentId: data.id,
             insertInto: form.modal?.content ?? null,
             callback: async (confirmed) => {
 

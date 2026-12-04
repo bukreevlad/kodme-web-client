@@ -1,4 +1,5 @@
 // Загружаем functions
+import { getCasts } from "../functions/get_casts.js";
 import { getPlaylists } from "../functions/get_playlists.js";
 import { getVideoItems } from "../functions/get_video_items.js";
 
@@ -11,8 +12,8 @@ import type { Video } from "../index.js";
 /**
  * ***************************************************************************
  * Переключение вкладки формы: запоминает активную вкладку и лениво грузит
- * её список при первом открытии (вкладка трансляций грузится при открытии
- * формы — см. index.ts).
+ * её список при первом открытии (списки не подгружаются повторно — их
+ * догрузка идёт по скроллу, см. handlers/on_*.ts).
  *
  * @param form - Экземпляр формы.
  * @param tab - Идентификатор вкладки (data-target).
@@ -25,6 +26,10 @@ export async function onTabSwitchHandler(form: Video, tab: VideoTabId): Promise<
     form.activeTab = tab;
 
     // Ленивая первая загрузка вкладки
+    if (tab === "casts" && !form.isFirstLoaded && !form.isLoadingFirst) {
+        await getCasts(form);
+    }
+
     if (tab === "videos" && !form.videosState.isFirstLoaded && !form.videosState.isLoadingFirst) {
         await getVideoItems(form);
     }

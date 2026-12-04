@@ -120,7 +120,7 @@ export class RemoveGroupTopic {
         this.isApplying = false;
 
         // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<RemoveGroupTopic>("group-topic-settings-dialogs-remove");
+        const opened = FormsRegistry.getOwner<RemoveGroupTopic>(`group-topic-settings-dialogs-remove:${data.channelId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -158,7 +158,7 @@ export class RemoveGroupTopic {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "group-topic-settings-dialogs-remove",
+                id: `group-topic-settings-dialogs-remove:${this.channelId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

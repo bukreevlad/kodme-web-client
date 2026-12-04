@@ -3,6 +3,7 @@ import { OverlayScrollbars } from "overlayscrollbars";
 
 // Импортируем config
 import { CDM_FORM_CLASSES, CDM_FORM_HEADER_CLASSES, CDM_FORM_CONTENT_CLASSES } from "../../config/constants.js";
+import { isModuleEnabled } from "../../config/modules.js";
 
 // Импортируем utils
 import { Logger } from "../../utils/logs/logger.js";
@@ -354,13 +355,13 @@ export class UserProfile {
             icon: "message-circle",
             text: t("forms.user_profile.chat")
         })}
-                            ${Buttons.create({
+                            ${isModuleEnabled("calls") ? Buttons.create({
             shape: "square",
             attributes: ["action-call"],
             classes: ["flex-col", "flex-1", "p-2", "gap-2", "text-secondary", "text-sm"],
             icon: "PhoneOutgoing",
             text: t("forms.user_profile.call")
-        })}
+        }) : ""}
                             ${Buttons.create({
             shape: "square",
             attributes: ["action-menu"],

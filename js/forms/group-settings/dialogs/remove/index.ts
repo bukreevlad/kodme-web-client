@@ -92,7 +92,7 @@ export class RemoveGroup {
         this.callback = data.callback;
 
         // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<RemoveGroup>("group-settings-dialogs-remove");
+        const opened = FormsRegistry.getOwner<RemoveGroup>(`group-settings-dialogs-remove:${data.channelId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -130,7 +130,7 @@ export class RemoveGroup {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "group-settings-dialogs-remove",
+                id: `group-settings-dialogs-remove:${this.channelId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

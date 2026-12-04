@@ -43,7 +43,7 @@ export async function startSecretCallHandler(form: UserProfile): Promise<void> {
         // Звонок требует контакта: presence-видимость устройств
         // собеседника доступна только контактам
         if (!profile.is_contact) {
-            new UserIsNotContact();
+            new UserIsNotContact({ userId: form.userId });
             return;
         }
 

@@ -5,6 +5,9 @@ import { getErrorMessage } from "../../../utils/helpers/error_util.js";
 // Импортируем components
 import { Toast } from "../../../components/toast.js";
 
+// Импортируем forms
+import { BroadcastPlay } from "../../broadcast-play/index.js";
+
 // Импортируем requests
 import { createRequest } from "../requests/create.js";
 
@@ -14,7 +17,8 @@ import { t } from "../../../utils/i18n/index.js";
 
 /**
  * ***************************************************************************
- * Создание трансляции: чтение полей формы, запрос и закрытие формы при успехе.
+ * Создание трансляции: чтение полей формы, запрос, открытие созданной
+ * трансляции и закрытие формы при успехе.
  * @param form - Форма.
  * @returns Promise без значения.
  * ***************************************************************************
@@ -49,6 +53,9 @@ export async function createHandler(form: BroadcastCreate): Promise<void> {
 
             // Toast
             Toast.success(t("forms.broadcast_create.toasts.success_create"));
+
+            // Открываем созданную трансляцию — искать её в списках не нужно
+            new BroadcastPlay({ castId: response.data.cast_id });
 
             // Закрываем форму
             form.modal?.close();

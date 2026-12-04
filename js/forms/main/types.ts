@@ -208,6 +208,9 @@ export interface ChannelRecord extends StoreItem {
     /** Онлайн-статус собеседника. */
     display_user_is_online?: boolean;
 
+    /** Время последней активности собеседника (диалог; ISO либо null). */
+    display_last_action_at?: string | null;
+
     /** Аватар канала (документ файла). */
     avatar?: AvatarImageDocument | null;
 

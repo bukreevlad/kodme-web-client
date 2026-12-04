@@ -1,3 +1,6 @@
+// Импортируем config
+import { isModuleEnabled } from "../../../config/modules.js";
+
 // Импортируем utils
 import { Logger } from "../../../utils/logs/logger.js";
 
@@ -127,7 +130,7 @@ export async function contextMenuHandler(event: Event, form: Messages): Promise<
                 });
             }
         };
-        if (form.channel.kind === "dialog") {
+        if (form.channel.kind === "dialog" && isModuleEnabled("calls")) {
             menuItems.push(call);
         }
 

@@ -17,6 +17,7 @@ import { applyClearHistory } from "../events/socket/messages/clear_hystory.js";
 import { applyChannelNew } from "../events/socket/channels/new.js";
 import { applyChannelUpdate } from "../events/socket/channels/update.js";
 import { applyChannelRemove } from "../events/socket/channels/remove.js";
+import { applyUserOnlineStatus } from "../events/socket/channels/user_online_status.js";
 import { applyModerationCleaned } from "../events/socket/moderation/cleaned.js";
 import { applyMemberBanned } from "../events/socket/moderation/member_banned.js";
 import { applyMemberUnbanned } from "../events/socket/moderation/member_unbanned.js";
@@ -213,6 +214,16 @@ async function dispatch(event: ChannelFeedEvent, live: boolean): Promise<void> {
         case "member_joined":
         case "member_left":
             return;
+
+        // Присутствие участника диалога: статус и время активности
+        // патчатся в записи диалога
+        case "user_online_status": {
+            await applyUserOnlineStatus({
+                ...event.payload,
+                channel_id: event.channel_id
+            });
+            return;
+        }
 
     }
 

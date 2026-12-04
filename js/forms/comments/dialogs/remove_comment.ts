@@ -15,6 +15,9 @@ import { t } from "../../../utils/i18n/index.js";
  */
 export interface RemoveCommentDialogData {
 
+    /** Id комментария (привязка экземпляра диалога в реестре). */
+    commentId: string;
+
     /** Куда вставить форму. */
     insertInto?: HTMLElement | null;
 
@@ -34,10 +37,11 @@ export interface RemoveCommentDialogData {
  */
 export class RemoveComment {
 
-    /** Единственный экземпляр диалога (Singleton). */
-
     /** Модальное окно диалога. */
     modal: Overlay | null = null;
+
+    /** Id комментария (привязка экземпляра в реестре). */
+    commentId: string;
 
     /** Ответ диалога вызывающему коду. */
     callback?: ((confirmed: boolean) => void) | undefined;
@@ -51,10 +55,12 @@ export class RemoveComment {
     constructor(data: RemoveCommentDialogData) {
 
         // Устанавливаем настройки
+        this.commentId = data.commentId;
         this.callback = data.callback;
 
-        // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<RemoveComment>("comments-dialogs-remove-comment");
+        // Проверяем, существует ли уже экземпляр: ключ привязан к комментарию —
+        // у каждого комментария своё подтверждение удаления
+        const opened = FormsRegistry.getOwner<RemoveComment>(`comments-dialogs-remove-comment:${data.commentId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -93,7 +99,7 @@ export class RemoveComment {
             this.modal = new Overlay(tpl, {
                 type: "modal",
                 owner: this,
-                id: "comments-dialogs-remove-comment",
+                id: `comments-dialogs-remove-comment:${this.commentId}`,
                 insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

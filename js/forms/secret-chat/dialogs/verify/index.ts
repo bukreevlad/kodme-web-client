@@ -84,8 +84,9 @@ export class VerifyChat {
         // Id чата (данные сверки читает менеджер)
         this.chatId = data.chatId;
 
-        // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<VerifyChat>("secret-chat-dialogs-verify");
+        // Проверяем, существует ли уже экземпляр: ключ привязан к чату —
+        // у каждого чата своя сверка кодов
+        const opened = FormsRegistry.getOwner<VerifyChat>(`secret-chat-dialogs-verify:${data.chatId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -136,7 +137,7 @@ export class VerifyChat {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "secret-chat-dialogs-verify",
+                id: `secret-chat-dialogs-verify:${this.chatId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

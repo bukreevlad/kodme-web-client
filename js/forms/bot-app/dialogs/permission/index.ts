@@ -26,6 +26,9 @@ const PERMISSION_LOCALE_KEYS: Record<AppPermission, "camera" | "microphone" | "g
  */
 export interface PermissionDialogOptions {
 
+    /** Id приложения (привязка экземпляра диалога в реестре). */
+    appId: string;
+
     /** Тип запрашиваемого доступа. */
     permission: AppPermission;
 
@@ -42,8 +45,6 @@ export interface PermissionDialogOptions {
 
 /** Form. */
 export class PermissionDialog {
-
-    /** Единственный экземпляр диалога. */
 
     /** Настройки диалога. */
     options: PermissionDialogOptions;
@@ -70,8 +71,9 @@ export class PermissionDialog {
             ...data
         };
 
-        // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<PermissionDialog>("bot-app-dialogs-permission");
+        // Проверяем, существует ли уже экземпляр: ключ привязан к приложению —
+        // у каждого приложения свой запрос доступа
+        const opened = FormsRegistry.getOwner<PermissionDialog>(`bot-app-dialogs-permission:${data.appId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -109,7 +111,7 @@ export class PermissionDialog {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "bot-app-dialogs-permission",
+                id: `bot-app-dialogs-permission:${this.options.appId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

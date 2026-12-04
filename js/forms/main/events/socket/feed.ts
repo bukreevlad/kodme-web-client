@@ -32,7 +32,8 @@ const FEED_TYPES: Readonly<Record<ChannelFeedEventType, true>> = {
     topic_removed: true,
     topic_updated: true,
     message_pinned: true,
-    message_unpinned: true
+    message_unpinned: true,
+    user_online_status: true
 };
 
 /**

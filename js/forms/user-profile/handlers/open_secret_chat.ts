@@ -45,7 +45,7 @@ export async function openSecretChatHandler(form: UserProfile): Promise<void> {
         // Секретный чат требует контакта: presence-видимость устройств
         // собеседника доступна только контактам
         if (!profile.is_contact) {
-            new UserIsNotContact();
+            new UserIsNotContact({ userId: form.userId });
             return;
         }
 

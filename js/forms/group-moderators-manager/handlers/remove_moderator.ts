@@ -30,6 +30,8 @@ export async function removeModeratorHandler(form: GroupModeratorsManager, moder
 
         // Диалог подтверждения (подписи берёт сам)
         const dialogConfirm = new GroupRemoveModeratorDialog({
+            channelId: form.channelId,
+            userId: moderatorId,
             callback: async (confirmed) => {
 
                 // Отмена — выходим

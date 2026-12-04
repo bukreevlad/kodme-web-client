@@ -36,8 +36,6 @@ export interface MessageUrlClickConfirmData {
  */
 export class MessageUrlClickConfirm {
 
-    /** Единственный экземпляр формы (Singleton). */
-
     /** Настройки формы. */
     options: { insertInto?: HTMLElement | null };
 
@@ -69,8 +67,9 @@ export class MessageUrlClickConfirm {
         // Переменные формы
         this.url = data.url;
 
-        // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<MessageUrlClickConfirm>("messages-components-dialogs-message-url-click-confirm");
+        // Проверяем, существует ли уже экземпляр: ключ привязан к ссылке —
+        // свой диалог подтверждения для каждого перехода
+        const opened = FormsRegistry.getOwner<MessageUrlClickConfirm>(`messages-components-dialogs-message-url-click-confirm:${data.url}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -110,7 +109,7 @@ export class MessageUrlClickConfirm {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "messages-components-dialogs-message-url-click-confirm",
+                id: `messages-components-dialogs-message-url-click-confirm:${this.url}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

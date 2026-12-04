@@ -3,6 +3,7 @@ import { OverlayScrollbars } from "overlayscrollbars";
 
 // Импортируем config
 import { CDM_FORM_CLASSES, CDM_FORM_HEADER_CLASSES, CDM_FORM_CONTENT_CLASSES } from "../../config/constants.js";
+import { isVideoTabEnabled, isVideosButtonVisible } from "../../config/modules.js";
 
 // Импортируем utils
 import { Logger } from "../../utils/logs/logger.js";
@@ -14,7 +15,6 @@ import { ScrollManager } from "../../core/managers/scroll_manager.js";
 import { Tabs } from "../../components/tabs.js";
 
 // Импортируем functions
-import { getCasts } from "./functions/get_casts.js";
 import { tabsMarkup, panesMarkup } from "./functions/template_markup.js";
 
 // Импортируем components
@@ -41,7 +41,7 @@ import { VideoCreate } from "../video-create/index.js";
 import { VideoPlaylistCreate } from "../video-playlist-create/index.js";
 
 // Импортируем config формы
-import { VIDEO_TAB_IDS } from "./config/tabs.js";
+import { VIDEO_TABS, VIDEO_TAB_IDS } from "./config/tabs.js";
 
 // Импортируем типы
 import { createPaginationState } from "./types.js";
@@ -263,6 +263,12 @@ export class Video {
 
         try {
 
+            // Выключенный модуль — форма не открывается ниоткуда (включая deep-link)
+            if (!isVideosButtonVisible()) {
+                Logger.warn("[app][video]: раздел «Видео» недоступен, форма не открыта");
+                return;
+            }
+
             // Шаблон формы
             this.tpl = this._template();
 
@@ -426,8 +432,18 @@ export class Video {
             const links = this.tpl.querySelector<HTMLElement>(":scope >[data-tabs] >[data-tabs-list]");
             if (links && panesRoot) {
                 this.tabs = new Tabs([{ tabs: links, scrollType: "horizontal" }], panesRoot, { isSlider: false });
-                this.tabs.activateTab(this.activeTab);
             }
+
+            // Вкладки выключенных подразделов скрываем (флаги модулей)
+            for (const tab of VIDEO_TABS) {
+                if (!isVideoTabEnabled(tab.module)) this.tabs?.hiddenTab(tab.id);
+            }
+
+            // Стартовая вкладка — первая доступная
+            const startTab = VIDEO_TABS.find((tab) => isVideoTabEnabled(tab.module));
+            if (!startTab) return;
+
+            this.tabs?.activateTab(startTab.id);
 
             // Пилюля рабочего места: заголовки живут в записи реестра;
             // у страницы автора заголовок — его имя (fallback приходит с
@@ -440,8 +456,9 @@ export class Video {
             // Страница автора: шапка с профилем, без действий создания
             if (this.ownerId) await loadAuthorProfile(this);
 
-            // Получаем трансляции (стартовая вкладка)
-            await getCasts(this);
+            // Первая страница стартовой вкладки (остальные грузатся лениво
+            // при переключении — см. handlers/on_tab_switch.ts)
+            await onTabSwitchHandler(this, startTab.id);
 
         } catch (error) {
             Logger.error(error);

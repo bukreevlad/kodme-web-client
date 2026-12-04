@@ -1,3 +1,6 @@
+// Импортируем config
+import { isMusicTabEnabled } from "../../../config/modules.js";
+
 // Импортируем utils
 import { readEventPoint } from "../../../utils/dom/read_event_point.js";
 import { shareDocuments } from "../../../utils/messages/share_documents.js";
@@ -71,7 +74,10 @@ export function openTrackMenu(form: Music, current: MusicTrack, event: Event): v
     };
 
     menuItems.push(goToAuthor);
-    menuItems.push(addToPlaylist);
+
+    // Плейлисты выключены флагом модуля — пункт не показываем
+    if (isMusicTabEnabled("playlists")) menuItems.push(addToPlaylist);
+
     menuItems.push(share);
 
     // Настройки трека правит только автор записи — остальным

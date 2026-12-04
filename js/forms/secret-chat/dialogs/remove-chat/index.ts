@@ -79,10 +79,12 @@ export class RemoveChat {
         this.osListScrollInstance = null; // overlayScroll instance
 
         // Переменные формы
+        this.chatId = data.chatId;
         this.callback = data.callback;
 
-        // Проверяем, существует ли уже экземпляр
-        const opened = FormsRegistry.getOwner<RemoveChat>("secret-chat-dialogs-remove-chat");
+        // Проверяем, существует ли уже экземпляр: ключ привязан к чату —
+        // у каждого чата своё подтверждение удаления
+        const opened = FormsRegistry.getOwner<RemoveChat>(`secret-chat-dialogs-remove-chat:${data.chatId}`);
         if (opened) return opened;
 
         // Сохраняем ссылку на текущий экземпляр
@@ -100,6 +102,9 @@ export class RemoveChat {
     modal: Overlay | null;
     content: HTMLElement | null;
     osListScrollInstance: OverlayScrollbars | null;
+
+    // Id чата (привязка экземпляра в реестре)
+    chatId: string;
 
     // Callback диалога
     callback: () => void;
@@ -135,7 +140,7 @@ export class RemoveChat {
             this.modal = new Overlay(this.tpl, {
                 type: "modal",
                 owner: this,
-                id: "secret-chat-dialogs-remove-chat",
+                id: `secret-chat-dialogs-remove-chat:${this.chatId}`,
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: true,

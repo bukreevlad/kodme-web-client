@@ -4,6 +4,7 @@ import { Logger } from "../../utils/logs/logger.js";
 
 // Импортируем config
 import { CDM_MODAL_CLASSES, CDM_MODAL_CONTENT_CLASSES, CDM_MODAL_FOOTER_CLASSES, CDM_MODAL_HEADER_CLASSES } from "../../config/constants.js";
+import { isModuleEnabled } from "../../config/modules.js";
 
 // Импортируем components
 import { Overlay } from "../../components/overlay/index.js";
@@ -125,6 +126,13 @@ export class CallIncoming {
     async _open(): Promise<void> {
 
         try {
+
+            // Звонки выключены флагом модуля — форма не открывается ниоткуда
+            // (включая deep-link из push-уведомления)
+            if (!isModuleEnabled("calls")) {
+                Logger.warn("[app][call-incoming]: модуль звонков выключен, форма не открыта");
+                return;
+            }
 
             // Шаблон формы
             this.tpl = this._template();

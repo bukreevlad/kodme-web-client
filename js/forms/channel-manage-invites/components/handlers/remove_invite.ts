@@ -30,6 +30,7 @@ export async function removeInviteHandler(form: ChannelManageInvites, data: Chan
 
         // Диалог подтверждения отзыва приглашения (подписи берёт сам)
         let dialogConfirm = new ConfirmInviteDialog({
+            inviteId: data.id,
             insertInto: form.modal?.content,
             callback: async (response) => {
 

@@ -1,5 +1,6 @@
 // Импортируем config
 import { MESSAGES_INTERACTIVE_ELEMENTS } from "../../../config/constants.js";
+import { isModuleEnabled } from "../../../config/modules.js";
 
 // Импортируем utils
 import { IsMobile } from "../../../utils/helpers/is_mobile.js";
@@ -441,9 +442,10 @@ export class MessageItem {
             }
 
             // Служебный блок комментариев: посты сообществ, отправленные и с
-            // разрешённым комментированием (null — пост наследует канал)
+            // разрешённым комментированием (null — пост наследует канал);
+            // модуль комментариев может быть выключен на сервере
             const isCommentingAllowed = channel.is_commenting !== false && data.is_commenting !== false;
-            const isCommentsVisible = data.channel_kind === "channel" && !data.is_temporary && isCommentingAllowed;
+            const isCommentsVisible = isModuleEnabled("comments") && data.channel_kind === "channel" && !data.is_temporary && isCommentingAllowed;
             this.comments?.classList.toggle("hidden", !isCommentsVisible);
 
             // Заполняем счётчик и подпись комментариев (склонение по числу)
