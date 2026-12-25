@@ -2,15 +2,25 @@
 :root {
     --form-overlay-bg: color-mix(in oklch, var(--color-black) 25%, transparent);
     --form-bg: #ffffff;
+    /* Поверхность формы в левой колонке home (см. css/forms/home.css):
+       на ступень ТЕМНЕЕ базовой в светлой схеме, светлее — в тёмной
+       (см. --form-bg-lift ниже). Считается здесь, чтобы не было цикла
+       при переопределении --form-bg внутри формы. Схема любой темы
+       (включая созданные пользователем) уже отражена в data-theme */
+    --form-bg-lift: color-mix(in srgb, var(--form-bg) 95%, var(--color-black));
     --form-header-min-height: 4rem;
     --form-max-content-width: 30rem;
 }
 
-/* Темная тема: форма того же цвета, что и холст (--bg-color) — разделяют
-   панели границы, а не разница фонов; ступенью светлее только модалка */
+/* Темная тема: панели чуть светлее холста (--bg-color) — их разделяют
+   границы и едва заметная ступень фона; ступенью светлее только модалка */
 :root[data-theme="dark"] {
     --form-overlay-bg: color-mix(in oklch, var(--color-black) 45%, transparent);
-    --form-bg: #1f2021;
+    --form-bg: #1f2124;
+    /* Форма левой колонки home — на ступень светлее (в светлой схеме
+       --form-bg-lift наоборот затемняет, см. выше). Ступень намеренно
+       маленькая: колонка должна мягко выделяться, а не контрастировать */
+    --form-bg-lift: color-mix(in srgb, var(--form-bg) 95%, var(--color-white));
 }
 
 .cdm-form {

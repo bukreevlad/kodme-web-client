@@ -1,33 +1,36 @@
 /* ==========================================================================
-   1. ПЕРЕМЕННЫЕ ЦВЕТОВ (ADWAITA THEME)
+   1. ПЕРЕМЕННЫЕ ЦВЕТОВ ПОДСВЕТКИ СИНТАКСИСА (FALLBACK)
    ========================================================================== */
 
-/* Светлая тема (Adwaita Light) */
+/* Дефолтная палитра подсветки (Adwaita): используется, пока тема оформления
+   не задаёт собственные цвета --code-* (см. config/theme_presets.ts).
+   Применение темы перекрывает эти значения тегом <style application-theme>. */
+
+/* Светлая схема */
 :root {
-    /* Базовые цвета Adwaita для синтаксиса */
-    --color-keyword: #1a5fb4;    /* Классический синий GNOME (Adwaita Blue 5) */
-    --color-string: #26a269;     /* Насыщенный зеленый (Adwaita Green 5) */
-    --color-number: #1c71d8;     /* Светло-синий акцент для констант/чисел */
-    --color-comment: #787878;    /* Нейтральный серый (Adwaita Dark 1) */
-    --color-function: #63452c;   /* Древесно-коричневый для методов/функций */
-    --color-tag: #1a5fb4;        /* Синий для HTML/XML тегов */
-    --color-attribute: #4a525d;  /* Сложный грифельный для атрибутов */
-    --color-constant: #e66100;   /* Оранжевый для литералов и констант (Adwaita Orange 5) */
-    --color-selector: #26a269;   /* Зеленый/Teal для CSS селекторов */
+    --code-keyword: #1a5fb4;    /* Классический синий GNOME (Adwaita Blue 5) */
+    --code-string: #26a269;     /* Насыщенный зеленый (Adwaita Green 5) */
+    --code-number: #1c71d8;     /* Светло-синий акцент для констант/чисел */
+    --code-comment: #787878;    /* Нейтральный серый (Adwaita Dark 1) */
+    --code-function: #63452c;   /* Древесно-коричневый для методов/функций */
+    --code-tag: #1a5fb4;        /* Синий для HTML/XML тегов */
+    --code-attribute: #4a525d;  /* Сложный грифельный для атрибутов */
+    --code-constant: #e66100;   /* Оранжевый для литералов и констант (Adwaita Orange 5) */
+    --code-selector: #26a269;   /* Зеленый/Teal для CSS селекторов */
 }
 
-/* Темная тема (Adwaita Dark) */
+/* Тёмная схема */
 :root[data-theme="dark"] {
-    /* Для темной темы используем те же полярные цвета, но адаптируем контраст */
-    --color-keyword: #78aeed;    /* Яркий светлый синий (Adwaita Blue 2) */
-    --color-string: #8ff0a4;     /* Мягкий фисташковый зеленый (Adwaita Green 1) */
-    --color-number: #ffbe6f;     /* Теплый золотистый для чисел (Adwaita Yellow 2) */
-    --color-comment: #9a9996;    /* Приглушенный серый (Adwaita Dark 1) */
-    --color-function: #f6d32d;   /* Фирменный желтый Adwaita для функций */
-    --color-tag: #78aeed;        /* Светло-синий для тегов */
-    --color-attribute: #c0bfbc;  /* Светло-серый для атрибутов */
-    --color-constant: #ff7849;   /* Сочный оранжевый для констант (Adwaita Orange 2) */
-    --color-selector: #3584e4;   /* Насыщенный синий для CSS классов/ID */
+    /* Для тёмной схемы используем те же полярные цвета, но адаптируем контраст */
+    --code-keyword: #78aeed;    /* Яркий светлый синий (Adwaita Blue 2) */
+    --code-string: #8ff0a4;     /* Мягкий фисташковый зеленый (Adwaita Green 1) */
+    --code-number: #ffbe6f;     /* Теплый золотистый для чисел (Adwaita Yellow 2) */
+    --code-comment: #9a9996;    /* Приглушенный серый (Adwaita Dark 1) */
+    --code-function: #f6d32d;   /* Фирменный желтый Adwaita для функций */
+    --code-tag: #78aeed;        /* Светло-синий для тегов */
+    --code-attribute: #c0bfbc;  /* Светло-серый для атрибутов */
+    --code-constant: #ff7849;   /* Сочный оранжевый для констант (Adwaita Orange 2) */
+    --code-selector: #3584e4;   /* Насыщенный синий для CSS классов/ID */
 }
 
 /* ==========================================================================
@@ -55,7 +58,7 @@ pre code.hljs {
 .hljs-selector-tag,
 .hljs-built_in,
 .hljs-type {
-    color: var(--color-keyword);
+    color: var(--code-keyword);
 }
 
 /* Строки и значения */
@@ -63,55 +66,55 @@ pre code.hljs {
 .hljs-attr,
 .hljs-template-variable,
 .hljs-variable {
-    color: var(--color-string);
+    color: var(--code-string);
 }
 
 /* Числа */
 .hljs-number {
-    color: var(--color-number);
+    color: var(--code-number);
 }
 
 /* Комментарии */
 .hljs-comment,
 .hljs-meta {
-    color: var(--color-comment);
+    color: var(--code-comment);
     font-style: italic;
 }
 
 /* Функции */
 .hljs-title,
 .hljs-function .hljs-title {
-    color: var(--color-function);
+    color: var(--code-function);
     font-weight: var(--font-weight-semibold);
 }
 
 /* Теги HTML/XML */
 .hljs-tag,
 .hljs-name {
-    color: var(--color-tag);
+    color: var(--code-tag);
 }
 
 /* Атрибуты */
 .hljs-attribute {
-    color: var(--color-attribute);
+    color: var(--code-attribute);
 }
 
 /* Константы */
 .hljs-literal,
 .hljs-symbol,
 .hljs-bullet {
-    color: var(--color-constant);
+    color: var(--code-constant);
 }
 
 /* Операторы */
 .hljs-operator {
-    color: var(--color-keyword);
+    color: var(--code-keyword);
 }
 
 /* Селекторы CSS */
 .hljs-selector-class,
 .hljs-selector-id {
-    color: var(--color-selector);
+    color: var(--code-selector);
 }
 
 /* Декорации */
@@ -159,7 +162,7 @@ pre.with-line-numbers code .line:before {
     left: calc(var(--spacing) * -12);
     width: calc(var(--spacing) * 9);
     text-align: right;
-    color: var(--color-comment);
+    color: var(--code-comment);
     opacity: 0.6;
     user-select: none;
 }

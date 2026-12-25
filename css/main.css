@@ -119,43 +119,41 @@
        от этой переменной, поэтому она же задаёт «плотность» всего UI.
        Пользователь может менять её ползунком в настройках оформления. */
     --interface-size: 0.875rem;
-    --bg-color: #f4f5f7;
-    --color-brand: #1e7ee5;
+    --bg-color: #f6f6f7;
+    --color-brand: #1f93ff;
     --color-black: #0e0e0e;
     --color-white: #ffffff;
-    --color-yellow: #ea7a1f;
-    --color-red: #d6453a;
-    --color-green: #3ba535;
-    --second-bg: color-mix(in srgb, var(--color-gray-900) 5%, transparent);
-    --border-color: color-mix(in srgb, var(--color-gray-900) 8%, transparent);
-    --shadow-color: color-mix(in srgb, var(--color-black) 12%, transparent);
-    --text-color: var(--color-gray-900);
-    --text-secondary: #5d6270;
-    --text-muted: #8d929d;
+    --color-yellow: #e08600;
+    --color-red: #e5484d;
+    --color-green: #21a366;
+    --second-bg: color-mix(in srgb, var(--color-black) 4%, transparent);
+    --border-color: color-mix(in srgb, var(--color-black) 7%, transparent);
+    --shadow-color: color-mix(in srgb, var(--color-black) 8%, transparent);
+    --text-color: #1c2024;
+    --text-secondary: #5c626b;
+    --text-muted: #8f949c;
     --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
-/* Темная тема: нейтральный тёмный холст #191a1b. Формы/панели того же цвета
-   (см. --form-bg в components/form.css) — их разделяют границы, а не ступень
-   фона; ступенью светлее над ними только всплывающая модалка
-   (--modal-bg в components/modal.css). */
+/* Темная тема: нейтральный тёмный холст #17181a. Панели чуть светлее
+   (см. --form-bg в components/form.css) — их разделяют границы и едва
+   заметная ступень фона; ступенью светлее над ними только всплывающая
+   модалка (--modal-bg в components/modal.css). */
 :root[data-theme="dark"] {
-    --bg-color: #191a1b;
-    --color-brand: #3391dd;
+    --bg-color: #17181a;
+    --color-brand: #4d9fff;
     --color-black: #0e0e0e;
     --color-white: #ececec;
-    --color-yellow: #ea7a1f;
-    --color-red: #d6453a;
-    --color-green: #3ba535;
+    --color-yellow: #f0a132;
+    --color-red: #f2555a;
+    --color-green: #2eb872;
     --second-bg: color-mix(in srgb, var(--color-white) 6%, transparent);
-    --border-color: color-mix(in srgb, var(--color-white) 10%, transparent);
-    --shadow-color: color-mix(in srgb, var(--color-black) 60%, transparent);
-    --text-color: #e6e8eb;
-    --text-secondary: #9ba1ac;
-    /* Холст стал светлее (#0f1115 → #191a1b) — muted осветлён, чтобы
-       сохранить контраст старой палитры (≈3.9 на холсте) */
-    --text-muted: #727886;
+    --border-color: color-mix(in srgb, var(--color-white) 9%, transparent);
+    --shadow-color: color-mix(in srgb, var(--color-black) 45%, transparent);
+    --text-color: #e8eaed;
+    --text-secondary: #a4abb4;
+    --text-muted: #7b828c;
 }
 
 html {

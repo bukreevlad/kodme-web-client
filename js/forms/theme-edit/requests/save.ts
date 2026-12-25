@@ -18,8 +18,8 @@ export interface SaveThemeData {
     /** Название темы. */
     name: string;
 
-    /** CSS-стили темы. */
-    style: string;
+    /** Цвета темы (карта «имя CSS-переменной → hex-цвет»). */
+    colors: Record<string, string>;
 
     /** Публичная ли тема. */
     is_public: boolean;
@@ -35,7 +35,7 @@ export interface SaveThemeData {
  * @param data - Данные запроса.
  * @returns Ответ сервера без полезной нагрузки.
  * @throws Ошибка сокета/таймаута (включая коды NAME_REQUIRED, NAME_INVALID,
- *         STYLE_REQUIRED, STYLE_INVALID) пробрасывается без изменений.
+ *         COLORS_REQUIRED, COLORS_INVALID) пробрасывается без изменений.
  ***************************************************************************
  */
 export async function saveThemeRequest(data: SaveThemeData): Promise<Answer> {

@@ -2,28 +2,29 @@
 import { Themes } from "../../../utils/themes.js";
 import { Logger } from "../../../utils/logs/logger.js";
 
+// Импортируем components формы
+import { syncThemeSelection, updateCurrentThemeLabel } from "../components/theme_preset.js";
+
 // Импортируем типы
 import type { UserSettingDecorations } from "../index.js";
-import { t } from "../../../utils/i18n/index.js";
 
 /**
  * ***************************************************************************
- * Сброс текущей сторонней темы на тему по умолчанию.
+ * Сброс текущей темы на системную (готовая тема «Система»): применение
+ * дефолтных палитр и синхронизация карточек тем формы.
  * @param form - Экземпляр формы.
  * ***************************************************************************
  */
 export async function resetThemeHandler(form: UserSettingDecorations): Promise<void> {
-
-    // Название текущей темы
-    const currentThemeName = form.tpl?.querySelector<HTMLElement>(`:scope >.content [data-current-theme]`);
 
     try {
 
         // Сбрасываем тему приложения
         Themes.resetCurrentTheme();
 
-        // Устанавливаем текст
-        if (currentThemeName) currentThemeName.textContent = t("forms.user_setting_decoration.not_selected");
+        // Синхронизируем UI: карточки тем и подпись активной темы
+        syncThemeSelection(form);
+        updateCurrentThemeLabel(form);
 
     } catch (error) {
         Logger.error(error);

@@ -984,11 +984,11 @@ export class Messages {
                     </div>
                 </div>
 
-                <div class="footer absolute flex flex-col shrink-0 gap-2 pb-[2em] max-lg:pb-0 w-full bottom-0 left-0 z-10">
-                    <div data-reply-container class="flex empty:hidden w-[var(--messages-block-max-width)] max-w-[var(--messages-block-max-width)] m-auto"></div>
-                    <div data-edit-container class="flex empty:hidden w-[var(--messages-block-max-width)] max-w-[var(--messages-block-max-width)] m-auto"></div>
+                <div class="footer absolute flex flex-col shrink-0 gap-2 pb-[2em] @max-xl:pb-0 w-full bottom-0 left-0 z-10">
+                    <div data-reply-container class="flex empty:hidden w-full @xl:max-w-[var(--messages-block-max-width)] m-auto"></div>
+                    <div data-edit-container class="flex empty:hidden w-full @xl:max-w-[var(--messages-block-max-width)] m-auto"></div>
 
-                    <div data-voice-note-panel class="relative flex flex-row gap-2 p-2 w-full md:w-[var(--messages-block-max-width)] md:max-w-[var(--messages-block-max-width)] shadow-sm rounded-4xl max-md:rounded-none items-center m-auto ${isBlur ? "backdrop-blur-[20px] bg-[var(--form-bg)]/80" : "bg-[var(--form-bg)]"} hidden">
+                    <div data-voice-note-panel class="relative flex flex-row gap-2 p-2 w-full @xl:max-w-[var(--messages-block-max-width)] shadow-sm rounded-4xl @max-xl:rounded-none items-center m-auto ${isBlur ? "backdrop-blur-[20px] bg-[var(--form-bg)]/80" : "bg-[var(--form-bg)]"} hidden">
                         ${Buttons.create({ intent: "transparent", shape: "circle", attributes: ["action-voice-note-cancel"], icon: "x" })}
                         <div class="flex flex-row gap-2 items-center justify-center shrink-0">
                             <span data-voice-note-status class="w-2.5 h-2.5 rounded-full bg-[var(--color-red)] animate-pulse"></span>
@@ -1004,7 +1004,7 @@ export class Messages {
                         </div>
                     </div>
 
-                    <div class="wrap-footer flex flex-row gap-0 p-2 w-full md:w-[var(--messages-block-max-width)] md:max-w-[var(--messages-block-max-width)] shadow-sm rounded-4xl max-md:rounded-none items-center m-auto ${isBlur ? "backdrop-blur-[20px] bg-[var(--form-bg)]/80" : "bg-[var(--form-bg)]"}">
+                    <div class="wrap-footer flex flex-row gap-0 p-2 w-full @xl:max-w-[var(--messages-block-max-width)] shadow-sm rounded-4xl @max-xl:rounded-none items-center m-auto ${isBlur ? "backdrop-blur-[20px] bg-[var(--form-bg)]/80" : "bg-[var(--form-bg)]"}">
                         <div class="flex flex-row gap-0 h-full w-full items-end">
                             ${Buttons.create({ intent: "transparent", shape: "circle", attributes: ["action-bot-menu"], classes: ["hidden"], icon: "Menu" })}
                             ${Buttons.create({ intent: "transparent", shape: "circle", attributes: ["action-emoji"], icon: "mood-smile" })}

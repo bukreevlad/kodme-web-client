@@ -1,6 +1,10 @@
+// Импортируем сторонние пакеты
+import { OverlayScrollbars } from "overlayscrollbars";
+
 // Импортируем config
 import { FormsRegistry } from "../../core/managers/forms_registry.js";
 import { CDM_FORM_CLASSES, CDM_FORM_HEADER_CLASSES, CDM_FORM_CONTENT_CLASSES, CDM_FORM_SECTION_CLASSES } from "../../config/constants.js";
+import { resolveStoredThemeColors } from "../../config/theme_presets.js";
 
 // Импортируем utils
 import { Logger } from "../../utils/logs/logger.js";
@@ -11,6 +15,7 @@ import { Overlay } from "../../components/overlay/index.js";
 import { Buttons } from "../../components/buttons.js";
 import { Inputs } from "../../components/inputs.js";
 import { Toggle } from "../../components/toggle.js";
+import { ColorPicker } from "../../components/color_picker.js";
 
 // Импортируем handlers
 import { saveHandler } from "./handlers/save.js";
@@ -66,8 +71,8 @@ export class ThemeEdit {
     /** Контент формы. */
     content: HTMLElement | null = null;
 
-    /** Поле стилей темы ([name="styles"]). */
-    styles: HTMLTextAreaElement | null = null;
+    /** Инстанс OverlayScrollbars контента. */
+    osListScrollInstance: OverlayScrollbars | null = null;
 
     /**
      * ***************************************************************************
@@ -191,6 +196,20 @@ export class ThemeEdit {
             // Устанавливаем элементы
             this.content = this.tpl.querySelector<HTMLElement>(":scope >.content");
 
+            // Инициализируем скролл (скролл-контейнер входит в шаблон)
+            const content = this.content;
+            if (content) {
+                this.osListScrollInstance = OverlayScrollbars(content, {
+                    scrollbars: { autoHide: "scroll" }, overflow: { x: "hidden", y: "scroll" }
+                });
+            }
+
+            // Активируем пикеры цветов темы
+            ColorPicker.hydrate(this.tpl);
+
+            // Активируем переключатели
+            Toggle.hydrate(this.tpl);
+
             // Получаем тему
             let response = await getThemeInfoRequest({
                 theme_id: this.themeId
@@ -198,12 +217,6 @@ export class ThemeEdit {
 
             // Записываем данные
             this.theme = response.data;
-
-            // Определяем textarea
-            this.styles = this.tpl.querySelector<HTMLTextAreaElement>(`[name="styles"]`);
-
-            // Активируем переключатели
-            Toggle.hydrate(this.tpl);
 
             // Обновляем форму
             this._update(this.theme);
@@ -239,15 +252,15 @@ export class ThemeEdit {
         let name = this.tpl.querySelector<HTMLInputElement>(`:scope >.content [name="name"]`);
         let isPublic = this.tpl.querySelector<HTMLInputElement>(`:scope >.content [name="is-public"]`);
 
-        // Поля обязаны входить в шаблон, textarea задаётся в _onBeforeOpen —
-        // иначе обновлять нечего
-        const styles = this.styles;
-        if (!name || !isPublic || !styles) return;
+        // Поля обязаны входить в шаблон — иначе обновлять нечего
+        if (!name || !isPublic) return;
 
         // Отображаем данные
         name.value = data.name;
-        styles.value = data.style;
         data.is_public && isPublic.click();
+
+        // Заполняем пикеры цветами темы (пропуски карты добираются базовой палитрой)
+        ColorPicker.fill(this.tpl, resolveStoredThemeColors(data.colors));
 
     }
 
@@ -278,7 +291,7 @@ export class ThemeEdit {
                     ${Buttons.circle({ intent: "transparent", attributes: ["action-close"], icon: "ArrowLeft" })}
                     ${Buttons.circle({ intent: "transparent", attributes: ["action-save"], icon: "device-floppy" })}
                 </div>
-                 <div class="content w-full flex ${CDM_FORM_CONTENT_CLASSES()}">
+                 <div class="content w-full h-full flex ${CDM_FORM_CONTENT_CLASSES()}">
 
                     <div class="flex flex-col gap-3 p-3 max-w-[var(--form-max-content-width)] m-auto w-full">
 
@@ -303,11 +316,15 @@ export class ThemeEdit {
                         <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
                             <span class="flex flex-row gap-2 items-center font-semibold">
                                 <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
-                                    ${Icons.icon("palette", { settings: { size: 20 } })?.outerHTML ?? ""}
+                                    ${ColorPicker.icon()}
                                 </span>
-                                ${t("forms.theme_edit.style")}
+                                ${t("forms.theme_edit.colors")}
                             </span>
-                            ${Inputs.textarea({ placeholder: t("forms.theme_create.style"), name: "styles", rows: 4 })}
+                            <span class="text-sm text-secondary">${t("forms.theme_edit.colors_desc")}</span>
+
+                            <div class="flex flex-col gap-2">
+                                ${ColorPicker.group()}
+                            </div>
                         </div>
 
                     </div>

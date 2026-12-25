@@ -12,11 +12,17 @@ import { Socket } from "../config/socket.js";
 export type RadiusKey = "compact" | "default" | "round";
 
 /**
- * Тема приложения, сохранённая в сессии (сторонний CSS темы).
+ * Тема оформления, сохранённая в сессии (готовая тема или созданная).
  */
 export interface StoredTheme {
-    /** CSS-стили темы. */
-    style?: string;
+    /** Id темы (готовой темы или созданной). */
+    id?: string;
+    /** Название темы. */
+    name?: string;
+    /** Цветовая схема темы (system — светлая/тёмная по устройству). */
+    scheme?: "light" | "dark" | "system";
+    /** Карта цветов темы (имя CSS-переменной → hex-цвет). */
+    colors?: Record<string, string>;
     [key: string]: unknown;
 }
 
@@ -327,7 +333,7 @@ export class LocalStorage {
                             ui_radius: "default"
                         },
                         themes: {
-                            current: {},
+                            current: null,
                             color_scheme: "system"
                         },
                         locale: "ru",

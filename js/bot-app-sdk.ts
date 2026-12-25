@@ -26,6 +26,9 @@ export interface ThemeSnapshot {
     /** Параметры цветов темы. */
     themeParams: ThemeParams;
 
+    /** Полный JSON активной темы платформы (название и карта цветов). */
+    theme: { name: string | null; colors: Record<string, string> };
+
 }
 
 /**
@@ -126,6 +129,9 @@ export class WebAppSDK {
 
     /** Объект с параметрами темы (конкретные цвета для UI-элементов). */
     themeParams: ThemeParams = {};
+
+    /** Полный JSON активной темы платформы (название и карта цветов). */
+    theme: { name: string | null; colors: Record<string, string> } = { name: null, colors: {} };
 
     /** Множество коллбеков, подписанных на изменение темы. */
     _themeCallbacks = new Set<ThemeChangeCallback>();
@@ -241,7 +247,17 @@ export class WebAppSDK {
             const themeParams = isRecord(data.themeParams) ? data.themeParams
                 : isRecord(data.theme_params) ? data.theme_params
                     : {};
-            this._applyTheme(colorScheme, themeParams);
+
+            // Полный JSON темы: название и карта цветов (оба поля опциональны)
+            const rawTheme = isRecord(data.theme) ? data.theme : {};
+            const rawColors = isRecord(rawTheme.colors) ? rawTheme.colors : {};
+            const colors: Record<string, string> = {};
+            Object.entries(rawColors).forEach(([name, value]) => {
+                if (typeof value === "string") colors[name] = value;
+            });
+            const theme = { name: typeof rawTheme.name === "string" ? rawTheme.name : null, colors };
+
+            this._applyTheme(colorScheme, themeParams, theme);
         });
 
         // Запрашиваем текущую тему при старте приложения
@@ -283,16 +299,19 @@ export class WebAppSDK {
      * Применяет новую тему оформления и оповещает подписчиков.
      * @param colorScheme Цветовая схема ('light' | 'dark').
      * @param themeParams Параметры цветов.
+     * @param theme Полный JSON активной темы платформы.
      * ***************************************************************************
      */
-    _applyTheme(colorScheme: string, themeParams: ThemeParams): void {
+    _applyTheme(colorScheme: string, themeParams: ThemeParams, theme: { name: string | null; colors: Record<string, string> }): void {
         this.colorScheme = colorScheme;
         this.themeParams = themeParams;
+        this.theme = theme;
 
         // Вызываем все зарегистрированные коллбеки изменения темы
         this._themeCallbacks.forEach((cb) => cb({
             colorScheme: this.colorScheme,
-            themeParams: this.themeParams
+            themeParams: this.themeParams,
+            theme: this.theme
         }));
     }
 
@@ -404,7 +423,7 @@ export class WebAppSDK {
         this._themeCallbacks.add(callback);
 
         // Вызываем сразу, чтобы передать текущее состояние
-        callback({ colorScheme: this.colorScheme, themeParams: this.themeParams });
+        callback({ colorScheme: this.colorScheme, themeParams: this.themeParams, theme: this.theme });
 
         // Возвращаем функцию отписки (unsubscribe)
         return () => this._themeCallbacks.delete(callback);

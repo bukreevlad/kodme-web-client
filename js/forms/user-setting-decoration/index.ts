@@ -4,6 +4,8 @@ import { OverlayScrollbars } from "overlayscrollbars";
 
 // Импортируем config
 import { CDM_FORM_CLASSES, CDM_FORM_HEADER_CLASSES, CDM_FORM_CONTENT_CLASSES, CDM_FORM_SECTION_CLASSES, CHAT_BACKGROUNDS, BRAND_COLORS } from "../../config/constants.js";
+import { THEME_PRESETS } from "../../config/theme_presets.js";
+import { isModuleEnabled } from "../../config/modules.js";
 
 // Импортируем utils
 import { Logger } from "../../utils/logs/logger.js";
@@ -18,6 +20,7 @@ import { Toggle } from "../../components/toggle.js";
 
 // Импортируем components формы
 import { createBrandColorItem } from "./components/brand_color.js";
+import { createThemePresetItem, syncThemeSelection, updateCurrentThemeLabel } from "./components/theme_preset.js";
 
 // Импортируем functions формы
 import { INTERFACE_SIZE_STEPS, MESSAGE_SIZE_STEPS, nearestSizeStep } from "./functions/size_steps.js";
@@ -25,12 +28,12 @@ import { INTERFACE_SIZE_STEPS, MESSAGE_SIZE_STEPS, nearestSizeStep } from "./fun
 // Импортируем handlers
 import { interfaceSizeHandler } from "./handlers/interface_size.js";
 import { messageTextSizeHandler } from "./handlers/message_text_size.js";
-import { colorSchemeHandler } from "./handlers/color_scheme.js";
 import { isChatBackgroundsHandler } from "./handlers/is_chat_backgrounds.js";
 import { resetThemeHandler } from "./handlers/reset_theme.js";
 import { isBlurHandler } from "./handlers/is_blur.js";
 import { brandColorHandler } from "./handlers/brand_color.js";
 import { uiRadiusHandler } from "./handlers/ui_radius.js";
+import { themesHandler } from "./handlers/themes.js";
 
 // Импортируем forms
 
@@ -210,13 +213,13 @@ export class UserSettingDecorations {
                 this._updatePreviews();
             }));
 
-            // Цветовая схема
-            const colorScheme = this.tpl.querySelectorAll(`:scope >.content [name="color-scheme"]`);
-            colorScheme.forEach(schema => schema?.addEventListener("change", () => colorSchemeHandler(this)));
-
             // Сбросить тему
             const resetTheme = this.tpl.querySelector(`:scope >.content [action-reset-theme]`);
             resetTheme?.addEventListener("click", () => resetThemeHandler(this));
+
+            // Открыть темы оформления
+            const themes = this.tpl.querySelector(`:scope >.content [action-themes]`);
+            themes?.addEventListener("click", () => themesHandler(this));
 
             // Фоны чата
             const isChatBackgrounds = this.tpl.querySelector(`:scope >.content [name="is-chat-background-enabled"]`);
@@ -260,14 +263,13 @@ export class UserSettingDecorations {
             this.content = this.tpl.querySelector(":scope >.content");
             const interfaceSize = this.tpl.querySelector<HTMLInputElement>(`:scope >.content [name="interface-size"]`);
             const messageTextSize = this.tpl.querySelector<HTMLInputElement>(`:scope >.content [name="message-text-size"]`);
-            const currentThemeName = this.tpl.querySelector<HTMLElement>(`:scope >.content [data-current-theme]`);
-            const colorScheme = this.tpl.querySelector<HTMLElement>(`:scope >.content [name="color-scheme"][value="${session?.settings?.user?.themes?.color_scheme || "system"}"]`);
             const isChatBackgrounds = this.tpl.querySelector<HTMLElement>(`:scope >.content [name="is-chat-background-enabled"]`);
             const isBlur = this.tpl.querySelector<HTMLElement>(`:scope >.content [name="is-blur-enabled"]`);
             this.backgroundList = this.tpl.querySelector(`:scope >.content [data-list-chat-backgrounds]`);
+            const themePresetList = this.tpl.querySelector(`:scope >.content [data-list-theme-presets]`);
 
             // Узлы разметки обязательны для гидратации формы
-            if (!this.content || !interfaceSize || !messageTextSize || !currentThemeName || !colorScheme || !isChatBackgrounds || !isBlur) return;
+            if (!this.content || !interfaceSize || !messageTextSize || !isChatBackgrounds || !isBlur || !themePresetList) return;
 
             // Выбираем сохранённый шаг радиогруппы. Значения в сессии —
             // строки-коэффициенты; старые значения вне списка шагов (например,
@@ -279,19 +281,16 @@ export class UserSettingDecorations {
             const messageStep = nearestSizeStep(MESSAGE_SIZE_STEPS, savedMessageSize);
             this.tpl.querySelector<HTMLElement>(`:scope >.content [name="interface-size"][value="${interfaceStep}"]`)?.click();
             this.tpl.querySelector<HTMLElement>(`:scope >.content [name="message-text-size"][value="${messageStep}"]`)?.click();
-            colorScheme.click();
 
             // Синхронизируем живое превью с сохранёнными значениями
             this._updatePreviews();
 
-            // Если выбрана сторонняя тема
-            if (session.settings.user.themes?.current?.style) {
+            // Отображаем готовые темы оформления
+            THEME_PRESETS.forEach(preset => themePresetList.append(createThemePresetItem(this, preset)));
 
-                // invariant: имя темы приходит с сервера строкой
-                currentThemeName.textContent = session.settings.user.themes?.current?.name as string;
-            } else {
-                currentThemeName.textContent = t("forms.user_setting_decoration.not_selected");
-            }
+            // Индикаторы выбора и подпись активной темы
+            syncThemeSelection(this);
+            updateCurrentThemeLabel(this);
 
             // Если фоны включены
             if (session.settings.user.decorations.chat_background.enabled) {
@@ -489,24 +488,22 @@ export class UserSettingDecorations {
     ])}
                         </div>
 
-                        <!-- Цветовая схема -->
+                        <!-- Готовые темы -->
                         <div class="flex flex-col gap-3 ${CDM_FORM_SECTION_CLASSES()}">
                             <div class="flex flex-col gap-3">
-                                <span class="flex flex-row gap-2 items-center font-semibold">
-                                    <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
-                                        ${Icons.icon("contrast", { settings: { size: 20 } })?.outerHTML ?? ""}
+                                <div class="flex flex-row gap-2 items-center justify-between">
+                                    <span class="flex flex-row gap-2 items-center font-semibold">
+                                        <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
+                                            ${Icons.icon("contrast", { settings: { size: 20 } })?.outerHTML ?? ""}
+                                        </span>
+                                        ${t("forms.user_setting_decoration.themes_title")}
                                     </span>
-                                    ${t("forms.user_setting_decoration.color_scheme")}
-                                </span>
-                                <span class="text-sm text-secondary">${t("forms.user_setting_decoration.color_scheme_desc")}</span>
+                                    ${isModuleEnabled("themes") ? Buttons.transparent({ shape: "circle", attributes: ["action-themes", { name: "title", value: t("forms.themes.title") }], icon: "Palette" }) : ""}
+                                </div>
+                                <span class="text-sm text-secondary">${t("forms.user_setting_decoration.themes_desc")}</span>
                             </div>
 
-                            ${Toggle.cardGroup([
-        { name: "color-scheme", value: "system", checked: true, text: t("forms.user_setting_decoration.system"), description: t("forms.user_setting_decoration.system_desc") },
-        { name: "color-scheme", value: "light", checked: false, text: t("forms.user_setting_decoration.white"), description: t("forms.user_setting_decoration.white_desc") },
-        { name: "color-scheme", value: "dark", checked: false, text: t("forms.user_setting_decoration.dark"), description: t("forms.user_setting_decoration.dark_desc") }
-    ])}
-
+                            <div data-list-theme-presets class="grid grid-cols-2 gap-1 p-0 w-full"></div>
                         </div>
 
                         <!-- Акцентный цвет -->

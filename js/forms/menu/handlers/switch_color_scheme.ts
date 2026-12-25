@@ -8,7 +8,8 @@ import type { Menu } from "../index.js";
 
 /**
  * ***************************************************************************
- * Переключение цветовой схемы приложения (светлая ↔ тёмная).
+ * Быстрое переключение светлой/тёмной схемы: включает дефолтную палитру
+ * схемы и сбрасывает выбранную тему.
  * @param form - Экземпляр формы.
  * ***************************************************************************
  */
@@ -23,14 +24,14 @@ export async function switchColorSchemeHandler(form: Menu): Promise<void> {
         // строку "undefined" при отсутствии иконки
         if (document.documentElement.hasAttribute("data-theme")) {
 
-            // Устанавливаем светлую
-            Themes.setAppTheme({ color_scheme: "light" });
+            // Устанавливаем светлую дефолтную палитру
+            Themes.setAppTheme({ theme: { id: "light", scheme: "light" }, update_session: true });
             if (button) button.innerHTML = Icons.icon("Moon")?.outerHTML ?? "";
 
         } else {
 
-            // Устанавливаем темную
-            Themes.setAppTheme({ color_scheme: "dark" });
+            // Устанавливаем тёмную дефолтную палитру
+            Themes.setAppTheme({ theme: { id: "dark", scheme: "dark" }, update_session: true });
             if (button) button.innerHTML = Icons.icon("Sun")?.outerHTML ?? "";
 
         }

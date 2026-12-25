@@ -30,8 +30,8 @@ export interface ThemeInfo {
     /** Название темы. */
     name: string;
 
-    /** CSS-стили темы. */
-    style: string;
+    /** Цвета темы (карта «имя CSS-переменной → hex-цвет»). */
+    colors: Record<string, string>;
 
     /** Публичная ли тема (переключатель «Открытая/Закрытая»). */
     is_public: boolean;

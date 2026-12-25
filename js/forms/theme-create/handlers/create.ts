@@ -4,6 +4,7 @@ import { getErrorMessage } from "../../../utils/helpers/error_util.js";
 
 // Импортируем components
 import { Toast } from "../../../components/toast.js";
+import { ColorPicker } from "../../../components/color_picker.js";
 
 // Импортируем requests
 import { createThemeRequest } from "../requests/create.js";
@@ -14,7 +15,8 @@ import { t } from "../../../utils/i18n/index.js";
 
 /**
  * ***************************************************************************
- * Создание темы оформления по данным формы.
+ * Создание темы оформления по данным формы: название и карта цветов
+ * из пикеров.
  * @param form - Экземпляр формы.
  * ***************************************************************************
  */
@@ -27,17 +29,19 @@ export async function themeCreateHandler(form: ThemeCreate): Promise<void> {
     // Устанавливаем элементы
     const name = tpl.querySelector<HTMLInputElement>(`:scope >.content [name="name"]`);
     const isPublic = tpl.querySelector<HTMLInputElement>(`:scope >.content [name="is-public"]`);
-    const styles = form.styles;
 
     // Поля обязаны входить в форму — иначе сохранять и подсвечивать нечего
-    if (!name || !isPublic || !styles) return;
+    if (!name || !isPublic) return;
+
+    // Карта цветов темы из пикеров (null — есть невалидные значения)
+    const colors = ColorPicker.read(tpl);
 
     try {
 
         // Запрос
         const response = await createThemeRequest({
             name: name.value,
-            style: styles.value,
+            colors: colors ?? {},
             is_public: isPublic.checked
         });
 
@@ -58,6 +62,12 @@ export async function themeCreateHandler(form: ThemeCreate): Promise<void> {
         // Флаг, что тост уже показан
         let isToastShown = false;
 
+        // Невалидные цвета (проверка до запроса)
+        if (!colors) {
+            Toast.error(t("forms.theme_create.toasts.error_colors"));
+            isToastShown = true;
+        }
+
         // Название обязательно
         if (getErrorMessage(error).includes("NAME_REQUIRED")) {
             name.classList.add("invalid");
@@ -76,11 +86,11 @@ export async function themeCreateHandler(form: ThemeCreate): Promise<void> {
             isToastShown = true;
         }
 
-        // Если неверный style
-        if (getErrorMessage(error).includes("STYLE_REQUIRED") || getErrorMessage(error).includes("STYLE_INVALID")) {
+        // Если неверные цвета темы
+        if (getErrorMessage(error).includes("COLORS_REQUIRED") || getErrorMessage(error).includes("COLORS_INVALID")) {
 
             // Toast
-            Toast.error(t("forms.theme_create.toasts.error_style"));
+            Toast.error(t("forms.theme_create.toasts.error_colors"));
             isToastShown = true;
 
         }

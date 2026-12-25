@@ -13,8 +13,8 @@ export interface CreateThemeRequestData {
     /** Название темы. */
     name: string;
 
-    /** CSS-стили темы. */
-    style: string;
+    /** Цвета темы (карта «имя CSS-переменной → hex-цвет»). */
+    colors: Record<string, string>;
 
     /** Публичная (видна всем) или закрытая тема. */
     is_public: boolean;

@@ -33,7 +33,6 @@ import { contactsHandler } from "./handlers/contacts.js";
 import { videoHandler } from "./handlers/video.js";
 import { musicHandler } from "./handlers/music.js";
 import { meetsHandler } from "./handlers/meets.js";
-import { themesHandler } from "./handlers/themes.js";
 import { cloudHandler } from "./handlers/cloud.js";
 import { stickersHandler } from "./handlers/stickers.js";
 
@@ -209,10 +208,6 @@ export class Menu {
             const meets = this.tpl.querySelector(":scope >.content [action-meets]");
             meets?.addEventListener("click", () => meetsHandler(this));
 
-            // Темы
-            const themes = this.tpl.querySelector(":scope >.content [action-themes]");
-            themes?.addEventListener("click", () => themesHandler(this));
-
             // Облако
             const cloud = this.tpl.querySelector(":scope >.content [action-cloud]");
             cloud?.addEventListener("click", () => cloudHandler(this));
@@ -360,7 +355,6 @@ export class Menu {
                         ${isMusicButtonVisible() ? Buttons.transparent({ attributes: ["action-music"], classes: ["justify-start"], text: t("forms.menu.music"), icon: "music" }) : ""}
                         ${isModuleEnabled("meets") ? Buttons.transparent({ attributes: ["action-meets"], classes: ["justify-start"], text: t("forms.menu.meets"), icon: "Headset" }) : ""}
                         ${isModuleEnabled("cloud") ? Buttons.transparent({ attributes: ["action-cloud"], classes: ["justify-start"], text: t("forms.menu.cloud"), icon: "Folder" }) : ""}
-                        ${isModuleEnabled("themes") ? Buttons.transparent({ attributes: ["action-themes"], classes: ["justify-start"], text: t("forms.menu.themes"), icon: "Palette" }) : ""}
                         ${isModuleEnabled("stickers") ? Buttons.transparent({ attributes: ["action-stickers"], classes: ["justify-start"], text: t("forms.menu.stickers"), icon: "Sticker" }) : ""}
                     </div>
 

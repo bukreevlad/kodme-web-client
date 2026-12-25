@@ -259,12 +259,12 @@ export class Home {
         return new DOMParser().parseFromString(`
         
             <div class="cdm-form home flex flex-col w-full h-full ${CDM_FORM_CLASSES()}">
-                <div class="content w-full h-full flex flex-row gap-1 p-1.5
+                <div class="content w-full h-full flex flex-row
                             max-lg:block max-lg:relative max-lg:h-dvh max-lg:w-full max-lg:overflow-hidden">
                     
                     <!-- Левый блок (сайдбар) -->
                     <div class="left relative w-sm min-w-sm max-w-sm h-full 
-                                rounded-lg border border-[var(--border-color)]
+                                border-r border-[var(--border-color)]
                                 max-lg:absolute max-lg:top-0 max-lg:left-0 
                                 max-lg:w-full max-lg:min-w-full max-lg:h-full 
                                 max-lg:z-1 max-lg:border-0
@@ -272,23 +272,23 @@ export class Home {
                     </div>
                     
                     <!-- Средний блок (основной контент) -->
-                    <div class="middle flex flex-col w-full gap-1 overflow-hidden
+                    <div class="middle flex flex-col w-full overflow-hidden
                                 max-lg:absolute max-lg:top-0 max-lg:left-0 
                                 max-lg:w-full max-lg:h-full max-lg:z-0">
                         
                         <div class="tab-container flex p-0 gap-0 relative 
                                     h-[var(--form-header-min-height)] 
                                     min-h-[var(--form-header-min-height)] 
-                                    max-lg:hidden border 
-                                    border-[var(--border-color)] rounded-lg">
+                                    max-lg:hidden border-b 
+                                    border-[var(--border-color)]">
                             <div data-list class="flex flex-row h-full items-center gap-1 px-2"></div>
                         </div>
                         
-                        <div class="form-container flex relative w-full h-full border border-[var(--border-color)] rounded-lg overflow-hidden"></div>
+                        <div class="form-container flex relative w-full h-full overflow-hidden"></div>
 
                         <!-- Боковой контейнер сплит-режима: сюда монтируется вторая
                              форма (например, чат трансляции); раскладку решает CSS -->
-                        <div class="form-container-side relative h-full border border-[var(--border-color)] rounded-lg overflow-hidden"></div>
+                        <div class="form-container-side relative h-full border-l border-[var(--border-color)] overflow-hidden"></div>
                     </div>
                 </div>
                 <div data-audio-player-mini-wrap class="relative flex empty:hidden"></div>

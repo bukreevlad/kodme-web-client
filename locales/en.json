@@ -92,6 +92,100 @@
       "audio_note": "Voice message deleted",
       "document": "File deleted",
       "unavailable": "File is no longer available"
+    },
+    "color_picker": {
+      "bg_color": {
+        "name": "App background",
+        "desc": "Background color of the workspace and lists."
+      },
+      "form_bg": {
+        "name": "Forms background",
+        "desc": "Background color of panels, cards and forms."
+      },
+      "modal_bg": {
+        "name": "Modals background",
+        "desc": "Background color of pop-up windows and dialogs."
+      },
+      "second_bg": {
+        "name": "Secondary background",
+        "desc": "Element backdrops and row highlighting on hover."
+      },
+      "border_color": {
+        "name": "Border color",
+        "desc": "Borders of cards, buttons and input fields."
+      },
+      "shadow_color": {
+        "name": "Shadow color",
+        "desc": "Shadows under pop-up elements and cards."
+      },
+      "text_color": {
+        "name": "Text color",
+        "desc": "Main text of messages and interface."
+      },
+      "text_secondary": {
+        "name": "Secondary text",
+        "desc": "Additional text: captions and descriptions."
+      },
+      "text_muted": {
+        "name": "Muted text",
+        "desc": "Least important text: timestamps and hints."
+      },
+      "color_brand": {
+        "name": "Accent color",
+        "desc": "Buttons, links and active elements."
+      },
+      "color_green": {
+        "name": "Success color",
+        "desc": "Successful actions and statuses."
+      },
+      "color_red": {
+        "name": "Error color",
+        "desc": "Errors and destructive actions."
+      },
+      "color_yellow": {
+        "name": "Warning color",
+        "desc": "Warnings and important notifications."
+      },
+      "groups": {
+        "ui": "Interface colors",
+        "syntax": "Code highlighting"
+      },
+      "code_keyword": {
+        "name": "Keywords",
+        "desc": "Keywords and operators in code blocks."
+      },
+      "code_string": {
+        "name": "Strings",
+        "desc": "String literals and interpolated values."
+      },
+      "code_number": {
+        "name": "Numbers",
+        "desc": "Numbers and numeric literals."
+      },
+      "code_comment": {
+        "name": "Comments",
+        "desc": "Comments and code annotations."
+      },
+      "code_function": {
+        "name": "Functions",
+        "desc": "Function and method names."
+      },
+      "code_tag": {
+        "name": "Tags",
+        "desc": "HTML and XML tags."
+      },
+      "code_attribute": {
+        "name": "Attributes",
+        "desc": "Tag and element attributes."
+      },
+      "code_constant": {
+        "name": "Constants",
+        "desc": "Literals, constants and symbols."
+      },
+      "code_selector": {
+        "name": "Selectors",
+        "desc": "CSS class and ID selectors."
+      }
     }
   },
   "utils": {
@@ -1211,8 +1305,6 @@
       "message_text_size_desc": "Choose a comfortable message text size.",
       "interface_size": "Interface size",
       "interface_size_desc": "Choose a comfortable interface size. All elements scale together.",
-      "color_scheme": "Color scheme",
-      "color_scheme_desc": "Choose the app color scheme. If you picked another theme, it must support both color schemes.",
       "current_theme": "Current theme",
       "not_selected": "Not set",
       "chat_backgrounds": "Chat backgrounds",
@@ -1220,12 +1312,6 @@
       "blur_elements_desc": "Enables background blur under some elements — modal windows, context menus, chat headers, etc.",
       "enabled": "Enabled",
       "disabled": "Disabled",
-      "system": "System",
-      "system_desc": "Follow the device settings",
-      "white": "Light",
-      "white_desc": "Always light scheme",
-      "dark": "Dark",
-      "dark_desc": "Always dark scheme",
       "size_small": "Smaller",
       "size_big": "Larger",
       "size_label_very_small": "Very small",
@@ -1236,7 +1322,31 @@
       "preview_title": "Header",
       "preview_text": "Interface text scales together with the controls.",
       "message_name": "John: ",
-      "message_text": "Example message text in a chat."
+      "message_text": "Example message text in a chat.",
+      "themes_title": "Theme",
+      "themes_desc": "Choose a ready-made theme — background, forms, text and accent colors of the interface will change.",
+      "theme_apply_error": "Failed to apply the theme",
+      "themes": {
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark theme",
+        "high_contrast_light": "High Contrast Light",
+        "high_contrast_dark": "High Contrast Dark",
+        "adwaita_light": "Adwaita Light",
+        "adwaita_dark": "Adwaita Dark",
+        "catppuccin_latte": "Catppuccin Latte",
+        "catppuccin_frappe": "Catppuccin Frappé",
+        "catppuccin_macchiato": "Catppuccin Macchiato",
+        "catppuccin_mocha": "Catppuccin Mocha",
+        "dracula": "Dracula",
+        "gruvbox": "Gruvbox",
+        "nord": "Nord",
+        "one_dark": "One Dark",
+        "tokyo_night": "Tokyo Night",
+        "rose_pine": "Rosé Pine",
+        "solarized": "Solarized",
+        "everforest": "Everforest"
+      }
     },
     "call": {
       "title": "Call",
@@ -3104,25 +3214,27 @@
       "name": "Name",
       "opened": "Open",
       "closed": "Closed",
-      "style": "CSS styles",
       "toasts": {
         "success_create": "Theme created successfully",
-        "error_style": "Check the theme's CSS styles",
         "name_invalid": "Invalid name",
-        "error": "Failed to create the theme"
-      }
+        "error": "Failed to create the theme",
+        "error_colors": "Check the theme colors"
+      },
+      "colors": "Theme colors",
+      "colors_desc": "Choose interface colors: background, text, borders and accents. Each variable controls its own styling element."
     },
     "theme_edit": {
       "name": "Name",
       "opened": "Open",
       "closed": "Closed",
-      "style": "CSS styles",
       "toasts": {
         "success_save": "Theme saved successfully",
-        "error_style": "Check the theme's CSS styles",
         "name_invalid": "Invalid name",
-        "error": "Failed to save the theme"
-      }
+        "error": "Failed to save the theme",
+        "error_colors": "Check the theme colors"
+      },
+      "colors": "Theme colors",
+      "colors_desc": "Choose interface colors: background, text, borders and accents. Each variable controls its own styling element."
     },
     "channel_members": {
       "title": "Members",
@@ -3229,7 +3341,6 @@
       "music": "Music",
       "meets": "Conferences",
       "cloud": "Cloud",
-      "themes": "Themes",
       "stickers": "Stickers",
       "build_version": "Build version:"
     },

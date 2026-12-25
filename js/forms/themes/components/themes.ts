@@ -1,8 +1,14 @@
+// Импортируем config
+import { resolveStoredThemeColors } from "../../../config/theme_presets.js";
+
 // Импортируем utils
 import { Themes as AppThemes } from "../../../utils/themes.js";
 import { Logger } from "../../../utils/logs/logger.js";
-import { Icons } from "../../../utils/icons.js";
 import { LocalStorage } from "../../../utils/local_storage.js";
+
+// Импортируем components
+import { ThemePreview } from "../../../components/theme_preview.js";
+import { Buttons } from "../../../components/buttons.js";
 
 // Импортируем forms
 import { ThemeEdit } from "../../theme-edit/index.js";
@@ -54,11 +60,13 @@ export function createThemeItem(form: Themes, data: ThemeListItem): HTMLElement 
             const sessionUser = session?.user as SessionProfile;
 
             // Устанавливаем элементы
+            const preview = element.querySelector(":scope [data-preview]");
             const name = element.querySelector(":scope [data-name]");
             const author = element.querySelector(":scope [data-author]");
             const edit = element.querySelector(":scope [action-edit]");
 
             // Отображаем данные
+            if (preview) preview.innerHTML = ThemePreview.render(resolveStoredThemeColors(itemData.colors));
             if (name) name.textContent = itemData.name;
             if (author) author.textContent = itemData.author_name;
 
@@ -152,12 +160,15 @@ export function createThemeItem(form: Themes, data: ThemeListItem): HTMLElement 
 function createTemplate(): HTMLElement {
 
     const element = new DOMParser().parseFromString(`
-        <div class="item flex flex-row gap-3 p-2 hover:bg-[var(--second-bg)] active:bg-[var(--second-bg)] rounded-lg cursor-pointer">
-            <div class="flex flex-col gap-1 w-full">
-                <span data-name class="font-semibold text-lg truncate"></span>
-                <span data-author class="text-secondary truncate"></span>
+        <div class="item flex flex-col gap-2 p-2 rounded-lg hover:bg-[var(--color-black)]/10 active:bg-[var(--color-black)]/15 dark:hover:bg-[var(--color-white)]/10 dark:active:bg-[var(--color-white)]/15 cursor-pointer">
+            <div data-preview class="relative w-full overflow-hidden rounded-lg border border-[var(--border-color)]" style="aspect-ratio: 16 / 10"></div>
+            <div class="flex flex-row gap-2 items-center">
+                <div class="flex flex-col gap-0.5 w-full min-w-0">
+                    <span data-name class="font-medium truncate"></span>
+                    <span data-author class="text-xs text-secondary truncate"></span>
+                </div>
+                ${Buttons.transparent({ shape: "circle", attributes: ["action-edit"], icon: "pencil-minus", classes: ["shrink-0"] })}
             </div>
-            <button action-edit class="rounded-full">${Icons.icon("pencil-minus")?.outerHTML}</button>
         </div>
     `, "text/html").querySelector<HTMLElement>(".item");
 

@@ -19,6 +19,11 @@
 
 .cdm-form.comments {
 
+    /* Контейнер для container queries футера: ширина pill и скругление
+       зависят от ШИРИНЫ ФОРМЫ (в т.ч. узкая колонка сплит-режима), а не от
+       ширины окна браузера */
+    container-type: inline-size;
+
     /* Кнопка «прокрутить вниз»: прячется через opacity/scale, чтобы не
        конфликтовать с display-утилитами Tailwind */
     [action-scroll-down] {

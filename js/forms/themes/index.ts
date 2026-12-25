@@ -281,7 +281,7 @@ export class Themes {
                     ${Buttons.transparent({ shape: "circle", attributes: ["action-create"], icon: "Plus" })}
                 </div>
                  <div class="content w-full h-full flex flex-row gap-0 ${CDM_FORM_CONTENT_CLASSES()}">
-                    <div data-list class="flex flex-col gap-0 p-2 w-full"></div>
+                    <div data-list class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-1 p-2 w-full"></div>
 
                     ${EmptyState.create({
                         title: t("forms.themes.empty.title"),

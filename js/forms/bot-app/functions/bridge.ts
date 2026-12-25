@@ -1,6 +1,7 @@
 // Импортируем utils
 import { FormsRegistry } from "../../../core/managers/forms_registry.js";
 import { Logger } from "../../../utils/logs/logger.js";
+import { Themes as AppThemes } from "../../../utils/themes.js";
 import { getErrorMessage, getErrorStatus } from "../../../utils/helpers/error_util.js";
 
 // Импортируем components
@@ -624,10 +625,10 @@ export class Bridge {
     /**
      * ***************************************************************************
      * Вспомогательный метод: сбор актуальной темы и CSS-переменных хост-платформы.
-     * @returns Цветовая схема и собранные CSS-переменные.
+     * @returns Цветовая схема, полный JSON активной темы и собранные CSS-переменные.
      * ***************************************************************************
      */
-    getHostThemeData(): { colorScheme: "dark" | "light"; themeParams: Record<string, string> } {
+    getHostThemeData(): { colorScheme: "dark" | "light"; theme: { name: string | null; colors: Record<string, string> }; themeParams: Record<string, string> } {
 
         // Получаем css данные
         const root = document.documentElement;
@@ -654,6 +655,7 @@ export class Bridge {
 
         return {
             colorScheme: isDark ? "dark" : "light",
+            theme: AppThemes.getActiveThemeJson(),
             themeParams
         };
 
