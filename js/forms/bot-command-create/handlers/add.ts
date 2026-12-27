@@ -50,7 +50,7 @@ export async function addHandler(form: AddBotCommand): Promise<void> {
     } catch (error) {
 
         // Если неверная команда
-        Toast.error(error instanceof Error ? error : String(error), { position: "bottom-center" });
+        Toast.error(error instanceof Error ? error : String(error), {});
 
     }
 

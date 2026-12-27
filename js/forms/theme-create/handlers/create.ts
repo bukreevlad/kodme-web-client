@@ -73,7 +73,7 @@ export async function themeCreateHandler(form: ThemeCreate): Promise<void> {
             name.classList.add("invalid");
 
             // Toast
-            Toast.error(t("forms.theme_create.toasts.name_invalid"));
+            Toast.error(t("forms.theme_create.toasts.name_required"));
             isToastShown = true;
         }
 

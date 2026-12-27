@@ -74,7 +74,7 @@ export async function removeDialogHandler(form: Messages): Promise<void> {
                 });
 
                 // Уведомление
-                Toast.success(t("forms.messages.context_menu.toasts.success_remove_dialog"), { position: "bottom-center" });
+                Toast.success(t("forms.messages.context_menu.toasts.success_remove_dialog"), {});
             }
         });
 

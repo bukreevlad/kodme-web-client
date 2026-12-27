@@ -160,7 +160,7 @@ export async function sendingMessages(form: SecretChat): Promise<void> {
                     // Форма могла закрыться — тостить уже некому
                     if (FormsRegistry.getOwner<SecretChat>(`secret-chat:${form.chatId}`) !== form) return;
 
-                    Toast.warning(t("forms.secret_chat.toasts.uploading_failed"), { position: "bottom-center" });
+                    Toast.warning(t("forms.secret_chat.toasts.uploading_failed"), {});
                     return;
 
                 }

@@ -73,7 +73,7 @@ export async function confirmHandler(form: ModerationActionDialog): Promise<void
 
         // Режим участника: без выбранного действия применять нечего
         if (form.options.target === "member" && !hasModeration) {
-            Toast.warning(t("forms.moderation_action.toasts.select_action"), { position: "bottom-center" });
+            Toast.warning(t("forms.moderation_action.toasts.select_action"), {});
             return;
         }
 
@@ -91,7 +91,7 @@ export async function confirmHandler(form: ModerationActionDialog): Promise<void
                     for_all: selection.forAll
                 });
                 await form.options.onApplied?.(["remove_message"]);
-                Toast.success(t("forms.moderation_action.toasts.done"), { position: "bottom-center" });
+                Toast.success(t("forms.moderation_action.toasts.done"), {});
                 form.modal?.close();
                 return;
 
@@ -246,7 +246,7 @@ async function applyModerationBatch(form: ModerationActionDialog, selection: Mod
 
     // Полный успех — итог и закрытие; частичные отказы оставляют форму открытой
     if (failed === 0) {
-        Toast.success(t("forms.moderation_action.toasts.done"), { position: "bottom-center" });
+        Toast.success(t("forms.moderation_action.toasts.done"), {});
         form.modal?.close();
     }
 

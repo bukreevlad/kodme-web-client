@@ -42,7 +42,7 @@ export async function addHandler(form: AddBotCategory): Promise<void> {
     } catch (error) {
 
         // Если неверное название
-        Toast.error(error instanceof Error ? error : String(error), { position: "bottom-center" });
+        Toast.error(error instanceof Error ? error : String(error), {});
 
     }
 

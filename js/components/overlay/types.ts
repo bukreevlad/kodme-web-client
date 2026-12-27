@@ -88,6 +88,8 @@ export interface ResolvedOverlayOptions {
     overlayBlur?: boolean;
     /** Классы отступов обёртки. */
     wrapPadding?: string | null;
+    /** Полноэкранный оверлей: холст обёртки идёт во весь экран (под статус-бар), safe-area применяется к содержимому окна. */
+    fullscreen?: boolean;
     /** Можно ли менять размер окна. */
     resize?: boolean;
     /** Перетаскивание окна: флаг либо объект с ручкой. */
@@ -162,6 +164,8 @@ export interface OverlayOptions {
     overlayBlur?: boolean;
     /** Классы отступов обёртки. */
     wrapPadding?: string | null;
+    /** Полноэкранный оверлей: холст обёртки идёт во весь экран (под статус-бар), safe-area применяется к содержимому окна. */
+    fullscreen?: boolean;
     /** Можно ли менять размер окна. */
     resize?: boolean;
     /** Перетаскивание окна. */

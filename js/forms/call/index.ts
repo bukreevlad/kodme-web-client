@@ -497,9 +497,7 @@ export class Call {
             Logger.error("[app][call]: Ошибка при подготовке звонка", error);
 
             // Toast
-            Toast.error(t("forms.call.toasts.start_error"), {
-                position: "top-center"
-            });
+            Toast.error(t("forms.call.toasts.start_error"), {});
 
             this.closeReason = "start_error";
             return false;
@@ -555,9 +553,7 @@ export class Call {
             Logger.warn("[app][call]: Не получен токен LiveKit, подключение не выполняется");
 
             // Toast
-            Toast.error(t("forms.call.toasts.connection_failed"), {
-                position: "top-center"
-            });
+            Toast.error(t("forms.call.toasts.connection_failed"), {});
 
             this.closeReason = "connect_error";
             this.modal?.close();
@@ -651,8 +647,7 @@ export class Call {
             // Показываем тост (если задан)
             if (options.toast) {
                 Toast.custom(options.toast, {
-                    type: options.toastType || "default",
-                    position: "top-center"
+                    type: options.toastType || "default"
                 });
             }
 

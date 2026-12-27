@@ -1334,9 +1334,7 @@
         "high_contrast_dark": "High Contrast Dark",
         "adwaita_light": "Adwaita Light",
         "adwaita_dark": "Adwaita Dark",
-        "catppuccin_latte": "Catppuccin Latte",
-        "catppuccin_frappe": "Catppuccin Frappé",
-        "catppuccin_macchiato": "Catppuccin Macchiato",
+        "telegram_dark": "Telegram Dark",
         "catppuccin_mocha": "Catppuccin Mocha",
         "dracula": "Dracula",
         "gruvbox": "Gruvbox",
@@ -1344,7 +1342,6 @@
         "one_dark": "One Dark",
         "tokyo_night": "Tokyo Night",
         "rose_pine": "Rosé Pine",
-        "solarized": "Solarized",
         "everforest": "Everforest"
       }
     },
@@ -3216,6 +3213,7 @@
       "closed": "Closed",
       "toasts": {
         "success_create": "Theme created successfully",
+        "name_required": "Enter a theme name",
         "name_invalid": "Invalid name",
         "error": "Failed to create the theme",
         "error_colors": "Check the theme colors"
@@ -3229,6 +3227,7 @@
       "closed": "Closed",
       "toasts": {
         "success_save": "Theme saved successfully",
+        "name_required": "Enter a theme name",
         "name_invalid": "Invalid name",
         "error": "Failed to save the theme",
         "error_colors": "Check the theme colors"

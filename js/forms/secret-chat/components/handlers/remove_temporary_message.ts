@@ -25,7 +25,7 @@ export async function removeTemporaryMessageHandler(message: SecretChatMessageIt
         message.form.store.remove(message.data.id);
         message.form.tempMessage = null;
         updateStateButtons(message.form);
-        Toast.success(t("forms.secret_chat.toasts.message_removed"), { position: "bottom-center" });
+        Toast.success(t("forms.secret_chat.toasts.message_removed"), {});
 
     } catch (error) {
         Logger.error(error);

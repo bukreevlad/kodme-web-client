@@ -34,7 +34,7 @@ export async function removeTemporaryMessageHandler(message: MessageItem): Promi
         updateStateButtons(message.form);
 
         // Toast
-        Toast.success(t("forms.messages.components.messages.toasts.message_removed"), { position: "bottom-center" });
+        Toast.success(t("forms.messages.components.messages.toasts.message_removed"), {});
 
     } catch (error) {
         Logger.error(error);

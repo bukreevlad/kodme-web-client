@@ -79,9 +79,7 @@ export async function clearHistoryHandler(channel: ChannelItem): Promise<void> {
                 });
 
                 // Уведомление
-                Toast.success(t("forms.main.components.channels.context_menu.toasts.success_clear_history"), {
-                    position: "bottom-center"
-                });
+                Toast.success(t("forms.main.components.channels.context_menu.toasts.success_clear_history"), {});
             }
         });
 

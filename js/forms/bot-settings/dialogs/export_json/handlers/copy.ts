@@ -19,7 +19,7 @@ export async function copyHandler(form: ExportBotCommands): Promise<void> {
         // Копируем в буфер
         navigator.clipboard.writeText(form.commands)
             .then(() => {
-                Toast.success(t("forms.bot_settings.toasts.copied"), { position: "bottom-center" });
+                Toast.success(t("forms.bot_settings.toasts.copied"), {});
             })
             .catch(err => {
                 console.error("Ошибка копирования", err);
@@ -28,7 +28,7 @@ export async function copyHandler(form: ExportBotCommands): Promise<void> {
     } catch (error) {
 
         // Если копирование не удалось
-        Toast.error(error instanceof Error ? error : String(error), { position: "bottom-center" });
+        Toast.error(error instanceof Error ? error : String(error), {});
 
     }
 

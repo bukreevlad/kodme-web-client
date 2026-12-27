@@ -68,20 +68,20 @@ export async function acceptCallHandler(form: CallIncoming): Promise<void> {
         // ---------- ЗВОНОК ----------
         // Звонок отменили или он уже завершён: входящий просто закрывается
         if (message.includes("NOT_INVITED")) {
-            Toast.warning(t("forms.call.toasts.ended"), { position: "top-center" });
+            Toast.warning(t("forms.call.toasts.ended"), {});
             isToastShown = true;
         }
 
         // Я не числится в этом звонке (например, уже вышел)
         if (message.includes("USER_ID_REQUIRED") || message.includes("CALL_ID_REQUIRED")) {
-            Toast.warning(t("forms.call.toasts.ended"), { position: "top-center" });
+            Toast.warning(t("forms.call.toasts.ended"), {});
             isToastShown = true;
         }
         // ---------- ЗВОНОК ----------
 
         // Прочая ошибка сервера
         if (!isToastShown) {
-            Toast.error(t("forms.call_incoming.toasts.accept_error"), { position: "top-center" });
+            Toast.error(t("forms.call_incoming.toasts.accept_error"), {});
         }
 
         // Форма входящего в любом случае закрывается

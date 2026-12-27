@@ -47,7 +47,7 @@ export async function unpinMessageHandler(message: MessageHost): Promise<boolean
             message.form.pinnedPanel?.applyUnpinned(message.data.id);
 
             // Сообщение
-            Toast.success(t("forms.messages.components.messages.toasts.unpin_success"), { position: "bottom-center" });
+            Toast.success(t("forms.messages.components.messages.toasts.unpin_success"), {});
             return true;
 
         } catch (error) {

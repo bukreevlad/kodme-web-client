@@ -68,9 +68,7 @@ export async function updateCommentHandler(form: Comments): Promise<void> {
                 toastText = toastText?.replaceAll(`{{${key}}}`, String(value)) ?? null;
             }
 
-            Toast.warning(toastText || toasts.empty_message || t("forms.comments.toasts.empty_message"), {
-                position: "bottom-center"
-            });
+            Toast.warning(toastText || toasts.empty_message || t("forms.comments.toasts.empty_message"), {});
 
             return;
 

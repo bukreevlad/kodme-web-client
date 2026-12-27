@@ -51,7 +51,7 @@ export async function startSecretCallHandler(form: UserProfile): Promise<void> {
         // (менеджер бросит ошибку — показываем её)
         const callId = await manager.startCall(form.userId);
         if (!callId) {
-            Toast.warning(t("forms.secret_call.toasts.peer_offline"), { position: "bottom-center" });
+            Toast.warning(t("forms.secret_call.toasts.peer_offline"), {});
             return;
         }
 

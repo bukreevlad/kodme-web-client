@@ -74,9 +74,7 @@ export async function createMessageHandler(form: SecretChat): Promise<void> {
                 toastText = toastText?.replaceAll(`{{${key}}}`, String(value)) ?? null;
             }
 
-            Toast.warning(toastText || I18n.tree.forms.secret_chat.toasts.empty_message, {
-                position: "bottom-center"
-            });
+            Toast.warning(toastText || I18n.tree.forms.secret_chat.toasts.empty_message, {});
 
             return;
         }

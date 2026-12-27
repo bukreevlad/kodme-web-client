@@ -101,12 +101,12 @@ export async function importAttaches(form: Messages, files: File[]): Promise<voi
 
             // Лимит уже выбран — новые файлы просто игнорируем
             if (available <= 0) {
-                Toast.warning(formatToast("maximum_files", { count: maxFiles }), { position: "bottom-center" });
+                Toast.warning(formatToast("maximum_files", { count: maxFiles }), {});
                 return;
             }
 
             if (validFiles.length > available) {
-                Toast.warning(formatToast("maximum_files", { count: maxFiles }), { position: "bottom-center" });
+                Toast.warning(formatToast("maximum_files", { count: maxFiles }), {});
                 limitedFiles = validFiles.slice(0, available);
             }
 
@@ -242,7 +242,7 @@ function showValidationErrors(errors: FileValidationError[]): void {
         if (shownCodes.has(error.code)) continue;
         shownCodes.add(error.code);
 
-        Toast.warning(formatToast(error.code, error.params), { position: "bottom-center" });
+        Toast.warning(formatToast(error.code, error.params), {});
 
     }
 

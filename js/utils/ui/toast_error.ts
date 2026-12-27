@@ -37,8 +37,6 @@ interface ToastErrorOptions {
     fallback?: string;
     /** Подстановки для `{{name}}`-плейсхолдеров. */
     params?: Record<string, string | number>;
-    /** Позиция тоста. */
-    position?: string;
     /** Время показа тоста. */
     duration?: number;
     /** Только разобрать ошибку, тост не показывать. */
@@ -120,7 +118,6 @@ export function toastError(error: unknown, options: ToastErrorOptions = {}): Toa
     const duration = options.duration ?? (info.isTimeout || info.isNetwork ? 5000 : 3000);
 
     Toast.error(text, {
-        position: options.position || "top-right",
         duration
     });
 

@@ -98,9 +98,7 @@ export async function unsubscribeChannelHandler(channel: ChannelItem): Promise<v
         });
 
         // Toast
-        Toast.success(t("forms.main.components.channels.context_menu.toasts.success_unsubscribe"), {
-            position: "bottom-center"
-        });
+        Toast.success(t("forms.main.components.channels.context_menu.toasts.success_unsubscribe"), {});
 
     } catch (error) {
         Logger.error(error);

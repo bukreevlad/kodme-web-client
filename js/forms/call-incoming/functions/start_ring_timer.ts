@@ -53,9 +53,7 @@ export function startRingTimer(form: CallIncoming): void {
             }
 
             // Время вышло — сообщаем пользователю и отклоняем вызов
-            Toast.warning(t("forms.call_incoming.toasts.no_answer"), {
-                position: "top-center"
-            });
+            Toast.warning(t("forms.call_incoming.toasts.no_answer"), {});
 
             declineCallHandler(form, { isAuto: true, reason: "timeout" });
 

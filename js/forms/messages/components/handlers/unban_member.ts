@@ -38,7 +38,7 @@ export async function unbanMemberHandler(message: MessageItem): Promise<void> {
             message.data.author_is_blocked = false;
 
             // Сообщение
-            Toast.success(t("forms.messages.components.messages.toasts.unban_success"), { position: "bottom-center" });
+            Toast.success(t("forms.messages.components.messages.toasts.unban_success"), {});
 
         } catch (error) {
             toastError(error, { context: "[app][messages][moderation][unban]" });

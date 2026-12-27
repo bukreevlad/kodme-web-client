@@ -22,7 +22,7 @@ export async function copyInviteHandler(item: ChannelInvite): Promise<void> {
         // Копируем ссылку
         navigator.clipboard.writeText(`${window.location.protocol}//${window.location.hostname}/+${item.link}`)
             .then(() => {
-                Toast.success(t("forms.channel_manage_invites.components.toasts.success_copy"), { position: "bottom-center" });
+                Toast.success(t("forms.channel_manage_invites.components.toasts.success_copy"), {});
             });
 
     } catch (error) {

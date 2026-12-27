@@ -305,7 +305,7 @@ export async function sendingComments(form: Comments): Promise<void> {
                             // превью — сообщаем отправителю. При выключенном
                             // конфиге поле приходит без причины и молчим
                             if (saveResult.data.processed === false && saveResult.data.reason === "failed") {
-                                Toast.info(t("forms.comments.toasts.sent_without_preview"), { position: "bottom-center" });
+                                Toast.info(t("forms.comments.toasts.sent_without_preview"), {});
                             }
 
                             // Сохраняем вложение для payload финальной отправки
@@ -380,7 +380,7 @@ export async function sendingComments(form: Comments): Promise<void> {
                         // Помечаем комментарий ошибкой (пользователь увидит статус),
                         // но очередь НЕ останавливаем: проблема в конкретном файле
                         form.store.update(localId, { is_error_sending: true });
-                        Toast.warning(t("forms.comments.toasts.uploading_failed"), { position: "bottom-center" });
+                        Toast.warning(t("forms.comments.toasts.uploading_failed"), {});
 
                         continue;
 
@@ -559,7 +559,7 @@ export async function sendingComments(form: Comments): Promise<void> {
                     // незаполненные скобки пользователю не показываем
                     const text = rawText && !rawText.includes("{{") ? rawText : null;
 
-                    Toast.warning(text || toasts.uploading_failed || t("forms.comments.toasts.uploading_failed"), { position: "bottom-center" });
+                    Toast.warning(text || toasts.uploading_failed || t("forms.comments.toasts.uploading_failed"), {});
 
                     // Причина внятная и очередь не встанет — продолжаем
                     if (specificKey) continue;

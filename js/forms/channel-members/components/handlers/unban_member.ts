@@ -33,7 +33,7 @@ export async function unbanMemberHandler(form: ChannelMembers, member: MemberRec
         });
 
         // Сообщение
-        Toast.success(t("forms.channel_members.toasts.unban_success"), { position: "bottom-center" });
+        Toast.success(t("forms.channel_members.toasts.unban_success"), {});
 
         // Обновляем строку участника
         form.store.update(member.user_id, { is_banned: false });

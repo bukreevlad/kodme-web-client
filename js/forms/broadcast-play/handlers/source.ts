@@ -107,8 +107,7 @@ export async function sourceHandler(form: BroadcastPlay, targetNode?: HTMLElemen
 
         new Toast(t("forms.broadcast_play.toasts.source_error"), {
             type: "error",
-            duration: 3000,
-            position: "top-right"
+            duration: 3000
         });
 
     }

@@ -89,7 +89,7 @@ export function shareDocuments(insertInto: HTMLElement | null, documentIds: stri
                 });
 
                 // Сообщение
-                Toast.success(labels.success, { position: "bottom-center" });
+                Toast.success(labels.success, {});
 
             } catch (error) {
                 Logger.error(error);
@@ -100,13 +100,13 @@ export function shareDocuments(insertInto: HTMLElement | null, documentIds: stri
 
                 // Документ недоступен (чужой приватный либо не найден)
                 if (message.includes("DOCUMENT_NOT_FOUND")) {
-                    Toast.error(labels.not_found, { position: "bottom-center" });
+                    Toast.error(labels.not_found, {});
                     isToastShown = true;
                 }
 
                 // Прочая ошибка сервера
                 if (!isToastShown) {
-                    Toast.error(t("api.errors.server_error"), { position: "bottom-center" });
+                    Toast.error(t("api.errors.server_error"), {});
                 }
 
             }

@@ -39,7 +39,7 @@ export async function startSecretCallHandler(form: SecretChat): Promise<void> {
         // Вызов уходит всем онлайн-устройствам собеседника
         const callId = await manager.startCall(form.chat.peer_user_id);
         if (!callId) {
-            Toast.warning(t("forms.secret_call.toasts.peer_offline"), { position: "bottom-center" });
+            Toast.warning(t("forms.secret_call.toasts.peer_offline"), {});
             return;
         }
 

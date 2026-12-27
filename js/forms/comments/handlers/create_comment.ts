@@ -40,7 +40,7 @@ export async function createCommentHandler(form: Comments): Promise<void> {
 
         // Комментирование запрещено (футер скрыт, но Enter мог пройти мимо)
         if (!form.isCommentingAllowed) {
-            Toast.warning(t("forms.comments.toasts.commenting_disabled"), { position: "bottom-center" });
+            Toast.warning(t("forms.comments.toasts.commenting_disabled"), {});
             return;
         }
 
@@ -63,7 +63,7 @@ export async function createCommentHandler(form: Comments): Promise<void> {
                 toastText = toastText?.replaceAll(`{{${key}}}`, String(value)) ?? null;
             }
 
-            Toast.warning(toastText || toasts.empty_message || t("forms.comments.toasts.empty_message"), { position: "bottom-center" });
+            Toast.warning(toastText || toasts.empty_message || t("forms.comments.toasts.empty_message"), {});
             form.textarea?.classList.add("invalid");
 
             return;
@@ -118,7 +118,7 @@ export async function createCommentHandler(form: Comments): Promise<void> {
         sendingComments(form);
 
     } catch (error) {
-        Toast.warning(t("forms.comments.toasts.send_failed"), { position: "bottom-center" });
+        Toast.warning(t("forms.comments.toasts.send_failed"), {});
     }
 
 }

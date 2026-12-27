@@ -4,6 +4,43 @@
     --modal-bg: #ffffff;
 }
 
+/* Обёртки модалки и поповера учитывают «безопасную зону» смартфона: их
+   полотно отступает под статус-бар/вырез и нижнюю системную панель — окно
+   (вместе с max-h-full, центрированием и границами позиционирования
+   поповера) не уезжает под системные элементы экрана. Переменные
+   --safeareatop/--safeareabottom выставляет нативная обёртка
+   (PlatformBridge.updateSafeArea); без них отступы нулевые. Правила
+   перебивают inset-0 утилиты (вне слоёв Tailwind). */
+.cdm-modal-wrap,
+.cdm-popover-wrap {
+    top: var(--safeareatop, 0px);
+    bottom: var(--safeareabottom, 0px);
+}
+
+/* Затемнение выходит за пределы «безопасной зоны» и заходит под статус-бар
+   и нижнюю системную панель: окно отступает под системные элементы, а фон
+   обязан затемнять экран целиком (у полноэкранных оверлейов своя обёртка
+   уже занимает весь экран — им вылет не нужен) */
+.cdm-modal-wrap:not(.cdm-wrap-fullbleed) > .cdm-modal-overlay,
+.cdm-popover-wrap > .cdm-popover-overlay {
+    top: calc(var(--safeareatop, 0px) * -1);
+    bottom: calc(var(--safeareabottom, 0px) * -1);
+}
+
+/* Полноэкранные оверлеи (просмотр медиа и т.п., опция `fullscreen`):
+   холст обёртки — во весь экран, под статус-бар, как и раньше; под
+   безопасную зону смещается только содержимое окна (шапка, кнопки,
+   подвал), затемнение остаётся полным */
+.cdm-modal-wrap.cdm-wrap-fullbleed {
+    top: 0;
+    bottom: 0;
+}
+
+.cdm-modal-wrap.cdm-wrap-fullbleed > .cdm-modal {
+    padding-top: var(--safeareatop, 0px);
+    padding-bottom: var(--safeareabottom, 0px);
+}
+
 /* Темная тема: диалог — самая светлая поверхность над формой */
 :root[data-theme="dark"] {
     --modal-overlay-bg: color-mix(in oklch, var(--color-black) 55%, transparent);

@@ -51,7 +51,7 @@ export async function saveHandler(form: EditBotCommand): Promise<void> {
     } catch (error) {
 
         // Если неверная команда
-        Toast.error(error instanceof Error ? error : String(error), { position: "bottom-center" });
+        Toast.error(error instanceof Error ? error : String(error), {});
 
     }
 

@@ -35,7 +35,7 @@ export async function importHandler(form: ImportBotCommands): Promise<void> {
     } catch (error) {
 
         // Если неверный json
-        Toast.error(error instanceof Error ? error : String(error), { position: "bottom-center" });
+        Toast.error(error instanceof Error ? error : String(error), {});
 
     }
 

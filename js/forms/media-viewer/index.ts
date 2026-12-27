@@ -212,6 +212,9 @@ export class MediaViewer {
                 // Отступ от краёв не нужен: `null` — явное отсутствие
                 // класса отступа (тип опции — класс либо null)
                 wrapPadding: null,
+                // Просмотрщик — полноэкранный: затемнение и контент идут во
+                // весь экран, под статус-бар смещается только содержимое окна
+                fullscreen: true,
                 overlayBlur: true,
                 onBeforeOpen: async () => await this._onBeforeOpen(),
                 onOpen: () => this._onOpen(),

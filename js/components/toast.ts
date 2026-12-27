@@ -22,11 +22,6 @@ import { t } from "../utils/i18n/index.js";
 export type ToastType = "success" | "warning" | "error" | "info" | "default";
 
 /**
- * Позиция тоста на экране.
- */
-export type ToastPosition = "top-right" | "top-left" | "bottom-right" | "bottom-left" | "top-center" | "bottom-center";
-
-/**
  * Контент тоста: текст, объект Error либо готовый DOM-узел.
  */
 export type ToastContent = string | Error | Node | null | undefined;
@@ -39,8 +34,6 @@ export interface ToastOptions {
     type?: ToastType | string;
     /** Длительность показа в мс (0 — не скрывается сам). */
     duration?: number | string;
-    /** Позиция на экране (неизвестная откатывается к дефолтной). */
-    position?: ToastPosition | string;
     /** Вызывается при полном закрытии тоста. */
     onClose?: () => void;
     /** ID для дедупликации: повторный тост с тем же id обновляет показанный. */
@@ -53,7 +46,7 @@ export interface ToastOptions {
     progress?: boolean;
     /** Включить ли свайп для закрытия. */
     swipe?: boolean;
-    /** Максимум тостов одновременно на одной позиции. */
+    /** Максимум тостов одновременно. */
     maxInPosition?: number | string;
 }
 
@@ -66,8 +59,6 @@ export interface NormalizedToastOptions {
     type: ToastType;
     /** Длительность показа в мс. */
     duration: number;
-    /** Позиция на экране. */
-    position: ToastPosition;
     /** Коллбэк полного закрытия. */
     onClose: () => void;
     /** ID дедупликации. */
@@ -80,7 +71,7 @@ export interface NormalizedToastOptions {
     progress: boolean;
     /** Флаг свайпа для закрытия. */
     swipe: boolean;
-    /** Максимум тостов на позиции. */
+    /** Максимум тостов одновременно. */
     maxInPosition: number;
 }
 
@@ -114,7 +105,7 @@ interface TrackedListener {
  * оставшегося времени, свайпом для закрытия, паузой по наведению/фокусу,
  * дедупликацией по `id` и ограничением стопки. Вёрстка — `css/components/toast.css`.
  *
- * Старый вызов `new Toast(content, { type, duration, position, onClose })`
+ * Старый вызов `new Toast(content, { type, duration, onClose })`
  * поддерживается полностью, но новый код зовёт хелперы:
  * `Toast.success()`, `Toast.error()`, `Toast.warning()`, `Toast.info()`.
  * ***************************************************************************
@@ -123,13 +114,12 @@ export class Toast {
 
     /**
      * ***************************************************************************
-     * Дефолтные настройки. Позиция по умолчанию — `top-right`.
+     * Дефолтные настройки.
      * ***************************************************************************
      */
     static DEFAULTS: NormalizedToastOptions = {
         type: "info",
         duration: 3000,
-        position: "top-right",
         onClose: () => { },
         id: null,
         closeOnClick: true,
@@ -141,17 +131,11 @@ export class Toast {
 
     /**
      * ***************************************************************************
-     * Предопределенные позиции для отображения тостов через Tailwind классы.
+     * Классы контейнера-«живой области»: тосты всегда показываются
+     * внизу по центру экрана.
      * ***************************************************************************
      */
-    static positions: Record<ToastPosition, string> = {
-        "top-right": "fixed z-[9999] p-4 pt-[calc(1rem+var(--safeareatop))] pr-[calc(1rem+var(--safearearight))] flex flex-col pointer-events-none gap-2 top-[var(--safeareatop)] right-[var(--safearearight)] items-end",
-        "top-left": "fixed z-[9999] p-4 pt-[calc(1rem+var(--safeareatop))] pl-[calc(1rem+var(--safearealeft))] flex flex-col pointer-events-none gap-2 top-[var(--safeareatop)] left-[var(--safearealeft)] items-start",
-        "bottom-right": "fixed z-[9999] p-4 pb-[calc(1rem+var(--safeareabottom))] pr-[calc(1rem+var(--safearearight))] flex flex-col pointer-events-none gap-2 bottom-[var(--safeareabottom)] right-[var(--safearearight)] items-end",
-        "bottom-left": "fixed z-[9999] p-4 pb-[calc(1rem+var(--safeareabottom))] pl-[calc(1rem+var(--safearealeft))] flex flex-col pointer-events-none gap-2 bottom-[var(--safeareabottom)] left-[var(--safearealeft)] items-start",
-        "top-center": "fixed z-[9999] w-full p-4 pt-[calc(1rem+var(--safeareatop))] px-[calc(1rem+var(--safearealeft))] flex flex-col pointer-events-none gap-2 top-[var(--safeareatop)] left-1/2 -translate-x-1/2 items-center",
-        "bottom-center": "fixed z-[9999] w-full p-4 pb-[calc(1rem+var(--safeareabottom))] px-[calc(1rem+var(--safearealeft))] flex flex-col pointer-events-none gap-2 bottom-[var(--safeareabottom)] left-1/2 -translate-x-1/2 items-center"
-    };
+    static containerClasses = "fixed z-[9999] w-full p-4 pb-[calc(1rem+var(--safeareabottom))] px-[calc(1rem+var(--safearealeft))] flex flex-col pointer-events-none gap-2 bottom-[var(--safeareabottom)] left-1/2 -translate-x-1/2 items-center";
 
     /**
      * ***************************************************************************
@@ -197,7 +181,7 @@ export class Toast {
     /** Контроллер жестов свайпа. */
     gesture: GestureController | null;
 
-    /** Живая область позиции (общий контейнер тостов). */
+    /** Живая область (общий контейнер тостов). */
     container: HTMLElement | null;
 
     /** Кнопка закрытия. */
@@ -363,28 +347,14 @@ export class Toast {
 
     /**
      * ***************************************************************************
-     * Проверка, что позиция входит в предопределённые (type-guard).
-     * @param {unknown} value - Проверяемое значение.
-     * @returns {value is ToastPosition} - Является ли значение известной позицией.
-     * ***************************************************************************
-     */
-    static _isPosition(value: unknown): value is ToastPosition {
-        return typeof value === "string" && value in Toast.positions;
-    }
-
-    /**
-     * ***************************************************************************
-     * Приводит настройки к валидному виду: неизвестная позиция и тип
-     * не ломают тост, а откатываются к дефолтам.
+     * Приводит настройки к валидному виду: неизвестный тип не ломает тост,
+     * а откатывается к дефолту.
      * @param {ToastOptions} [options] - Настройки из вызова.
      * @returns {NormalizedToastOptions} Нормализованные настройки.
      * ***************************************************************************
      */
     static _normalizeOptions(options: ToastOptions = {}): NormalizedToastOptions {
         const merged: ToastOptions = { ...Toast.DEFAULTS, ...(options || {}) };
-
-        // Неизвестная позиция откатывается к дефолтной
-        const position = Toast._isPosition(merged.position) ? merged.position : Toast.DEFAULTS.position;
 
         // Пустой тип равносилен нейтральному оформлению
         const rawType = merged.type ?? "";
@@ -403,7 +373,6 @@ export class Toast {
         return {
             type,
             duration,
-            position,
             onClose,
             id: merged.id ?? null,
             closeOnClick: merged.closeOnClick ?? Toast.DEFAULTS.closeOnClick,
@@ -440,20 +409,19 @@ export class Toast {
 
     /**
      * ***************************************************************************
-     * Создаёт контейнер позиции (живую область) и сам тост.
+     * Создаёт контейнер (живую область) и сам тост.
      * @returns {void}
      * ***************************************************************************
      */
     _createElements() {
-        const { position } = this.options;
-        const containerId = `cdm-toast-container-${position}`;
+        const containerId = "cdm-toast-container";
         const existingContainer = document.getElementById(containerId);
 
         // Живая область (контейнер) живёт всё время работы приложения: если
-        // удалять её, когда она пуста, то первый тост на позиции попадает
+        // удалять её, когда она пуста, то первый тост попадает
         // в только что созданную область и часть программ чтения с экрана
         // его молча пропускает
-        this.container = existingContainer || this._templateContainer(containerId, position);
+        this.container = existingContainer || this._templateContainer(containerId);
         if (!existingContainer) {
             document.body.appendChild(this.container);
         }
@@ -464,11 +432,9 @@ export class Toast {
         this.toastElement.style.setProperty("--toast-accent", Toast.types[this.options.type].accent);
         this.toastElement.style.setProperty("--toast-duration", `${this.options.duration}ms`);
 
-        // Сторона въезда/выезда для анимации: тост у левого края выезжает
-        // слева, у правого — справа
-        const [vertical, side] = position.split("-");
-        this.toastElement.dataset.vertical = vertical;
-        this.toastElement.dataset.side = side === "left" || side === "right" ? side : "center";
+        // Сторона въезда/выезда для анимации: тосты приходят снизу
+        this.toastElement.dataset.vertical = "bottom";
+        this.toastElement.dataset.side = "center";
         this.toastElement.dataset.state = "enter";
         this.toastElement.dataset.paused = "false";
 
@@ -482,7 +448,7 @@ export class Toast {
 
         // Живая область должна существовать ДО того, как в неё что-то
         // вставили, иначе часть программ чтения с экрана молча пропустит
-        // первый тост на позиции. Поэтому в свежий контейнер тост
+        // первый тост. Поэтому в свежий контейнер тост
         // кладём на следующем кадре
         if (existingContainer) {
             this._append();
@@ -496,8 +462,7 @@ export class Toast {
 
     /**
      * ***************************************************************************
-     * Вставляет тост в контейнер: сверху позиции — снизу, иначе — сверху,
-     * чтобы новый тост всегда был ближе к краю экрана.
+     * Вставляет тост в контейнер: новые тосты — ближе к краю экрана (снизу).
      * @returns {void}
      * ***************************************************************************
      */
@@ -506,11 +471,7 @@ export class Toast {
         const toastElement = this.toastElement;
         if (!container || !toastElement) return;
 
-        if (this.options.position.startsWith("top")) {
-            container.appendChild(toastElement);
-        } else {
-            container.prepend(toastElement);
-        }
+        container.prepend(toastElement);
     }
 
     /**
@@ -610,7 +571,7 @@ export class Toast {
      */
     _trimStack() {
         const stack = [...Toast.active]
-            .filter(toast => !toast.isClosed && toast.options.position === this.options.position);
+            .filter(toast => !toast.isClosed);
 
         while (stack.length > this.options.maxInPosition) {
             stack.shift()?.close({ immediate: true });
@@ -619,21 +580,20 @@ export class Toast {
 
     /**
      * ***************************************************************************
-     * Разметка контейнера позиции: это «живая область» — всё, что в неё
+     * Разметка контейнера: это «живая область» — всё, что в неё
      * попадёт, программы чтения с экрана произнесут вслух. Без неё тост
      * об ошибке для незрячего пользователя — просто молчание.
      * @param {string} id - Идентификатор контейнера.
-     * @param {ToastPosition} positionKey - Ключ позиции.
      * @returns {HTMLElement} Контейнер.
      * ***************************************************************************
      */
-    _templateContainer(id: string, positionKey: ToastPosition) {
+    _templateContainer(id: string) {
         const div = document.createElement("div");
         div.id = id;
         div.setAttribute("role", "status");
         div.setAttribute("aria-live", "polite");
         div.setAttribute("aria-atomic", "false");
-        div.className = Toast.positions[positionKey];
+        div.className = Toast.containerClasses;
 
         return div;
     }

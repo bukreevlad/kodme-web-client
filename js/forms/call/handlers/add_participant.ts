@@ -79,7 +79,7 @@ async function invite(form: Call, user: SearchRecord): Promise<void> {
 
         // Уже в комнате — говорим об этом сразу, не тратя запрос на сервер
         if (form.store?.get(user.id)) {
-            Toast.warning(t("forms.call.toasts.already_in_call"), { position: "top-right" });
+            Toast.warning(t("forms.call.toasts.already_in_call"), {});
             return;
         }
 
@@ -104,32 +104,32 @@ async function invite(form: Call, user: SearchRecord): Promise<void> {
         // Звонок уже завершён или я в нём больше не числится —
         // приглашать больше некого
         if (message.includes("CALL_NOT_ACTIVE") || message.includes("NOT_A_MEMBER")) {
-            Toast.error(t("forms.call.toasts.call_not_active"), { position: "top-right" });
+            Toast.error(t("forms.call.toasts.call_not_active"), {});
             isToastShown = true;
         }
 
         // Пригласить себя нельзя
         if (message.includes("IDS_CANNOT_MATCH")) {
-            Toast.error(t("forms.call.toasts.invite_self"), { position: "top-right" });
+            Toast.error(t("forms.call.toasts.invite_self"), {});
             isToastShown = true;
         }
 
         // Уже числится в звонке: приглашён ранее и ещё не вышел
         if (message.includes("ALREADY_PARTICIPANT")) {
-            Toast.warning(t("forms.call.toasts.already_in_call"), { position: "top-right" });
+            Toast.warning(t("forms.call.toasts.already_in_call"), {});
             isToastShown = true;
         }
 
         // Звонок запрещён настройками приватности
         if (message.includes("ACCESS_DENIED")) {
-            Toast.error(t("forms.call.toasts.calls_restricted"), { position: "top-right" });
+            Toast.error(t("forms.call.toasts.calls_restricted"), {});
             isToastShown = true;
         }
         // ---------- ЗВОНОК ----------
 
         // Прочая ошибка сервера
         if (!isToastShown) {
-            Toast.error(t("forms.call.toasts.invite_error"), { position: "top-right" });
+            Toast.error(t("forms.call.toasts.invite_error"), {});
         }
 
     }

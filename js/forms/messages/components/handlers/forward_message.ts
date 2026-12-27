@@ -40,7 +40,7 @@ export async function forwardMessageHandler(message: MessageItem): Promise<void>
                 });
 
                 // Сообщение
-                Toast.success(t("forms.messages.components.messages.toasts.message_forwarded"), { position: "bottom-center" });
+                Toast.success(t("forms.messages.components.messages.toasts.message_forwarded"), {});
             }
         });
 

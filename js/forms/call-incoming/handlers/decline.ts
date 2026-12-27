@@ -63,9 +63,7 @@ export async function declineCallHandler(form: CallIncoming, options: DeclineCal
 
             // Фолбэк: сервер не различает причины отказа кодами — показываем
             // единственный тост ошибки отклонения
-            Toast.error(t("forms.call_incoming.toasts.decline_error"), {
-                position: "top-center"
-            });
+            Toast.error(t("forms.call_incoming.toasts.decline_error"), {});
 
         }
 

@@ -90,7 +90,7 @@ export async function removeCommentHandler(form: Comments, data: CommentRecord):
                     markCommentRemoved(form, data.id);
 
                     // Сообщение
-                    Toast.success(t("forms.comments.toasts.comment_removed"), { position: "bottom-center" });
+                    Toast.success(t("forms.comments.toasts.comment_removed"), {});
 
                 } catch (error) {
 

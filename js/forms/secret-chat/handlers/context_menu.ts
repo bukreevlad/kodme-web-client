@@ -153,7 +153,7 @@ async function setSelfDestructHandler(form: SecretChat, value: SecretSelfDestruc
         await manager.setSelfDestruct(form.chatId, value);
 
         // Сообщение
-        Toast.success(t("forms.secret_chat.toasts.self_destruct_updated"), { position: "bottom-center" });
+        Toast.success(t("forms.secret_chat.toasts.self_destruct_updated"), {});
 
     } catch (error) {
 

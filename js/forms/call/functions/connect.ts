@@ -104,7 +104,7 @@ export async function connect(form: Call): Promise<void> {
             Logger.warn("[app][call]: Не удалось включить микрофон", error);
 
             // Toast
-            Toast.error(t("forms.call.toasts.media_error"), { position: "top-center" });
+            Toast.error(t("forms.call.toasts.media_error"), {});
         }
         // ---------- МИКРОФОН ----------
 

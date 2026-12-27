@@ -197,7 +197,7 @@ export function subscribeManagerEvents(form: SecretChat): () => void {
             if (chatId !== form.chatId || reason === "taken" || reason === "cancelled") return;
             Toast.warning(reason === "declined"
                 ? t("forms.secret_chat.toasts.invite_declined")
-                : t("forms.secret_chat.toasts.invite_timeout"), { position: "bottom-center" });
+                : t("forms.secret_chat.toasts.invite_timeout"), {});
         })
 
     ];

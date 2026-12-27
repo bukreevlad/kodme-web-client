@@ -74,7 +74,7 @@ export async function saveHandler(form: ThemeEdit): Promise<void> {
             name.classList.add("invalid");
 
             // Toast
-            Toast.error(t("forms.theme_edit.toasts.name_invalid"));
+            Toast.error(t("forms.theme_edit.toasts.name_required"));
             isToastShown = true;
         }
 

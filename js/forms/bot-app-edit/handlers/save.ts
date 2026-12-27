@@ -88,7 +88,7 @@ export async function saveHandler(form: EditBotApp): Promise<void> {
     } catch (error) {
         // Если пришла ошибка из слоя запроса (объект Error), берем .message, иначе простую строку
         let errorMessage = typeof error === "string" ? error : (getErrorMessage(error) || t("forms.bot_editor.error"));
-        Toast.error(errorMessage, { position: "bottom-center" });
+        Toast.error(errorMessage, {});
     }
 
 }

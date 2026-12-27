@@ -88,8 +88,7 @@ export async function goToMessage(form: ChannelProfile, messageId: string): Prom
         if (!data) {
             Toast.error(t("forms.channel_profile.toasts.message_not_found"), {
                 type: "error",
-                duration: 3000,
-                position: "top-right"
+                duration: 3000
             });
             return;
         }

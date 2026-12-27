@@ -260,6 +260,37 @@ export const THEME_PRESETS: ThemePreset[] = [
         colors: null
     },
 
+    // Telegram (ночная тема Telegram Desktop)
+    {
+        id: "telegram_dark",
+        name_key: "forms.user_setting_decoration.themes.telegram_dark",
+        scheme: "dark",
+        colors: {
+            "--bg-color": "#17212b",
+            "--form-bg": "#17212b",
+            "--modal-bg": "#202b36",
+            "--second-bg": "#ffffff0f",
+            "--border-color": "#ffffff14",
+            "--shadow-color": "#00000073",
+            "--text-color": "#ffffff",
+            "--text-secondary": "#7d8b99",
+            "--text-muted": "#627285",
+            "--color-brand": "#5ca7de",
+            "--color-green": "#2eb872",
+            "--color-red": "#f2555a",
+            "--color-yellow": "#f0a132",
+            "--code-keyword": "#78aeed",
+            "--code-string": "#8ff0a4",
+            "--code-number": "#ffbe6f",
+            "--code-comment": "#9a9996",
+            "--code-function": "#f6d32d",
+            "--code-tag": "#78aeed",
+            "--code-attribute": "#c0bfbc",
+            "--code-constant": "#ff7849",
+            "--code-selector": "#3584e4"
+        }
+    },
+
     // High Contrast
     {
         id: "high_contrast_light",
@@ -381,93 +412,6 @@ export const THEME_PRESETS: ThemePreset[] = [
     },
 
     // Catppuccin
-    {
-        id: "catppuccin_latte",
-        name_key: "forms.user_setting_decoration.themes.catppuccin_latte",
-        scheme: "light",
-        colors: {
-            "--bg-color": "#e6e9ef",
-            "--form-bg": "#eff1f5",
-            "--modal-bg": "#dce0e8",
-            "--second-bg": "#0000000a",
-            "--border-color": "#00000012",
-            "--shadow-color": "#5c5f7726",
-            "--text-color": "#4c4f69",
-            "--text-secondary": "#6c6f85",
-            "--text-muted": "#9ca0b0",
-            "--color-brand": "#8839ef",
-            "--color-green": "#40a02b",
-            "--color-red": "#d20f39",
-            "--color-yellow": "#df8e1d",
-            "--code-keyword": "#8839ef",
-            "--code-string": "#40a02b",
-            "--code-number": "#fe640b",
-            "--code-comment": "#9ca0b0",
-            "--code-function": "#1e66f5",
-            "--code-tag": "#8839ef",
-            "--code-attribute": "#dd7878",
-            "--code-constant": "#df8e1d",
-            "--code-selector": "#179299"
-        }
-    },
-    {
-        id: "catppuccin_frappe",
-        name_key: "forms.user_setting_decoration.themes.catppuccin_frappe",
-        scheme: "dark",
-        colors: {
-            "--bg-color": "#292c3c",
-            "--form-bg": "#303446",
-            "--modal-bg": "#414559",
-            "--second-bg": "#ffffff0f",
-            "--border-color": "#ffffff14",
-            "--shadow-color": "#232634cc",
-            "--text-color": "#c6d0f5",
-            "--text-secondary": "#a5adce",
-            "--text-muted": "#737994",
-            "--color-brand": "#ca9ee6",
-            "--color-green": "#a6d189",
-            "--color-red": "#e78284",
-            "--color-yellow": "#e5c890",
-            "--code-keyword": "#ca9ee6",
-            "--code-string": "#a6d189",
-            "--code-number": "#ef9f76",
-            "--code-comment": "#737994",
-            "--code-function": "#8caaee",
-            "--code-tag": "#ca9ee6",
-            "--code-attribute": "#eebebe",
-            "--code-constant": "#e5c890",
-            "--code-selector": "#81c8be"
-        }
-    },
-    {
-        id: "catppuccin_macchiato",
-        name_key: "forms.user_setting_decoration.themes.catppuccin_macchiato",
-        scheme: "dark",
-        colors: {
-            "--bg-color": "#1e2030",
-            "--form-bg": "#24273a",
-            "--modal-bg": "#363a4f",
-            "--second-bg": "#ffffff0f",
-            "--border-color": "#ffffff14",
-            "--shadow-color": "#181926cc",
-            "--text-color": "#cad3f5",
-            "--text-secondary": "#a5adcb",
-            "--text-muted": "#6e738d",
-            "--color-brand": "#c6a0f6",
-            "--color-green": "#a6da95",
-            "--color-red": "#ed8796",
-            "--color-yellow": "#eed49f",
-            "--code-keyword": "#c6a0f6",
-            "--code-string": "#a6da95",
-            "--code-number": "#f5a97f",
-            "--code-comment": "#6e738d",
-            "--code-function": "#8aadf4",
-            "--code-tag": "#c6a0f6",
-            "--code-attribute": "#f0c6c6",
-            "--code-constant": "#eed49f",
-            "--code-selector": "#8bd5ca"
-        }
-    },
     {
         id: "catppuccin_mocha",
         name_key: "forms.user_setting_decoration.themes.catppuccin_mocha",
@@ -681,37 +625,6 @@ export const THEME_PRESETS: ThemePreset[] = [
             "--code-attribute": "#c4a7e7",
             "--code-constant": "#ea9a97",
             "--code-selector": "#c4a7e7"
-        }
-    },
-
-    // Solarized
-    {
-        id: "solarized",
-        name_key: "forms.user_setting_decoration.themes.solarized",
-        scheme: "dark",
-        colors: {
-            "--bg-color": "#002b36",
-            "--form-bg": "#073642",
-            "--modal-bg": "#0a4c5c",
-            "--second-bg": "#ffffff0f",
-            "--border-color": "#ffffff14",
-            "--shadow-color": "#001b21cc",
-            "--text-color": "#93a1a1",
-            "--text-secondary": "#839496",
-            "--text-muted": "#586e75",
-            "--color-brand": "#268bd2",
-            "--color-green": "#859900",
-            "--color-red": "#dc322f",
-            "--color-yellow": "#b58900",
-            "--code-keyword": "#859900",
-            "--code-string": "#2aa198",
-            "--code-number": "#d33682",
-            "--code-comment": "#586e75",
-            "--code-function": "#268bd2",
-            "--code-tag": "#dc322f",
-            "--code-attribute": "#b58900",
-            "--code-constant": "#cb4b16",
-            "--code-selector": "#6c71c4"
         }
     },
 

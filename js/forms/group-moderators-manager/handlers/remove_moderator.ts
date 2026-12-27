@@ -49,7 +49,7 @@ export async function removeModeratorHandler(form: GroupModeratorsManager, moder
                     form.store.remove(moderatorId);
 
                     // Сообщение
-                    Toast.success(t("forms.group_moderators_manager.toasts.success_remove"), { position: "bottom-center" });
+                    Toast.success(t("forms.group_moderators_manager.toasts.success_remove"), {});
 
                     // Действие после успеха (закрытие настроек и т.п.)
                     onSuccess?.();

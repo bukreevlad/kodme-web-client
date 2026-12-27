@@ -74,13 +74,13 @@ export async function startCallHandler(form: Call): Promise<boolean> {
         // ---------- ДОСТУП ----------
         // Звонки запрещены настройками приватности
         if (message.includes("ACCESS_DENIED_CALLS_RESTRICTED")) {
-            Toast.error(t("forms.call.toasts.calls_restricted"), { position: "top-center" });
+            Toast.error(t("forms.call.toasts.calls_restricted"), {});
             isToastShown = true;
         }
 
         // Собеседник не найден или скрыт от нас
         if (message.includes("ACCESS_DENIED_USER_NOT_FOUND")) {
-            Toast.error(t("forms.call.toasts.user_not_found"), { position: "top-center" });
+            Toast.error(t("forms.call.toasts.user_not_found"), {});
             isToastShown = true;
         }
         // ---------- ДОСТУП ----------
@@ -89,14 +89,14 @@ export async function startCallHandler(form: Call): Promise<boolean> {
         // У звонящего уже идёт другой звонок (или звонок собеседника
         // ещё не принят — в него вливаться рано)
         if (message.includes("CALL_BUSY")) {
-            Toast.error(t("forms.call.toasts.busy"), { position: "top-center" });
+            Toast.error(t("forms.call.toasts.busy"), {});
             isToastShown = true;
         }
         // ---------- ЗАНЯТОСТЬ ----------
 
         // Прочая ошибка сервера
         if (!isToastShown) {
-            Toast.error(t("forms.call.toasts.start_error"), { position: "top-center" });
+            Toast.error(t("forms.call.toasts.start_error"), {});
         }
 
         return false;

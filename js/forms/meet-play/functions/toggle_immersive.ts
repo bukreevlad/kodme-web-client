@@ -86,7 +86,7 @@ export function toggleImmersive(form: MeetPlay, force: boolean | null = null): v
                 const hint = t("forms.meet_play.immersive_hint");
                 if (hint) {
                     Toast.info(hint, {
-                        duration: 4000, position: "bottom-center"
+                        duration: 4000
                     });
                 }
             } catch (_) {

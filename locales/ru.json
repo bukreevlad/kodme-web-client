@@ -686,9 +686,7 @@
         "high_contrast_dark": "High Contrast Dark",
         "adwaita_light": "Adwaita Light",
         "adwaita_dark": "Adwaita Dark",
-        "catppuccin_latte": "Catppuccin Latte",
-        "catppuccin_frappe": "Catppuccin Frappé",
-        "catppuccin_macchiato": "Catppuccin Macchiato",
+        "telegram_dark": "Telegram Dark",
         "catppuccin_mocha": "Catppuccin Mocha",
         "dracula": "Dracula",
         "gruvbox": "Gruvbox",
@@ -696,7 +694,6 @@
         "one_dark": "One Dark",
         "tokyo_night": "Tokyo Night",
         "rose_pine": "Rosé Pine",
-        "solarized": "Solarized",
         "everforest": "Everforest"
       }
     },
@@ -2237,6 +2234,7 @@
       "closed": "Закрытая",
       "toasts": {
         "success_create": "Тема успешно создана",
+        "name_required": "Введите название темы",
         "name_invalid": "Название указано не верно",
         "error": "Не удалось создать тему",
         "error_colors": "Проверьте цвета темы"
@@ -2250,6 +2248,7 @@
       "closed": "Закрытая",
       "toasts": {
         "success_save": "Тема успешно сохранена",
+        "name_required": "Введите название темы",
         "name_invalid": "Название указано не верно",
         "error": "Не удалось сохранить тему",
         "error_colors": "Проверьте цвета темы"

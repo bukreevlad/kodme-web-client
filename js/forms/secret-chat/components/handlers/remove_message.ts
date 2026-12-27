@@ -51,7 +51,7 @@ export async function removeMessageHandler(message: SecretChatMessageItem): Prom
                     await manager.removeMessage(message.data.chat_id ?? "", message.data.id);
 
                     // Сообщение
-                    Toast.success(t("forms.secret_chat.toasts.message_removed"), { position: "bottom-center" });
+                    Toast.success(t("forms.secret_chat.toasts.message_removed"), {});
 
                 } catch (error) {
 

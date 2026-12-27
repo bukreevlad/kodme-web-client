@@ -47,7 +47,7 @@ export async function subscribeChannelHandler(form: Messages): Promise<void> {
         }
 
         // Toast
-        Toast.success(t("forms.messages.context_menu.toasts.success_subscribe"), { position: "bottom-center" });
+        Toast.success(t("forms.messages.context_menu.toasts.success_subscribe"), {});
 
     } catch (error) {
         Logger.error(error);

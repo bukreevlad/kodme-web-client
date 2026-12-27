@@ -418,7 +418,7 @@ export async function sendingMessages(form: Messages): Promise<void> {
                             // превью — сообщаем отправителю. При выключенном
                             // конфиге поле приходит без причины и молчим
                             if (saveResult.data.processed === false && saveResult.data.reason === "failed") {
-                                Toast.info(t("forms.messages.toasts.sent_without_preview"), { position: "bottom-center" });
+                                Toast.info(t("forms.messages.toasts.sent_without_preview"), {});
                             }
 
                             // Сохраняем вложение для payload финальной отправки
@@ -500,7 +500,7 @@ export async function sendingMessages(form: Messages): Promise<void> {
                         }
                         form.store.update(localId, { is_error_sending: true });
 
-                        Toast.warning(t("forms.messages.toasts.uploading_failed"), { position: "bottom-center" });
+                        Toast.warning(t("forms.messages.toasts.uploading_failed"), {});
 
                         continue;
 
@@ -665,7 +665,7 @@ export async function sendingMessages(form: Messages): Promise<void> {
                     // незаполненные скобки пользователю не показываем
                     const text = rawText && !rawText.includes("{{") ? rawText : null;
 
-                    Toast.warning(text || t("forms.messages.toasts.uploading_failed"), { position: "bottom-center" });
+                    Toast.warning(text || t("forms.messages.toasts.uploading_failed"), {});
 
                     // Причина внятная и очередь не встанет — продолжаем
                     if (specificKey) continue;

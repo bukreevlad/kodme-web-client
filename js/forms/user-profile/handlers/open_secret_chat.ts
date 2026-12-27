@@ -71,7 +71,7 @@ export async function openSecretChatHandler(form: UserProfile): Promise<void> {
 
         // Собеседник офлайн: его устройства не видны, создать чат не по чему
         if (!chatId) {
-            Toast.warning(t("forms.secret_chat.toasts.peer_offline"), { position: "bottom-center" });
+            Toast.warning(t("forms.secret_chat.toasts.peer_offline"), {});
             return;
         }
 

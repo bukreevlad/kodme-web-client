@@ -55,7 +55,7 @@ export async function pinMessageHandler(message: MessageHost): Promise<boolean> 
             if (record) message.form.pinnedPanel?.applyPinned(record);
 
             // Сообщение
-            Toast.success(t("forms.messages.components.messages.toasts.pin_success"), { position: "bottom-center" });
+            Toast.success(t("forms.messages.components.messages.toasts.pin_success"), {});
             return true;
 
         } catch (error) {

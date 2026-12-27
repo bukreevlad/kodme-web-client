@@ -59,7 +59,7 @@ export async function removePendingMessageHandler(message: MessageItem): Promise
         }
 
         // Toast
-        Toast.success(t("forms.messages.components.messages.toasts.message_removed"), { position: "bottom-center" });
+        Toast.success(t("forms.messages.components.messages.toasts.message_removed"), {});
 
     } catch (error) {
         Logger.error(error);

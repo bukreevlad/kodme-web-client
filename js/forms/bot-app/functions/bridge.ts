@@ -563,7 +563,7 @@ export class Bridge {
                 // Команда показать нативное уведомление
                 case "web_app_show_toast":
                     if (eventData?.message && this._allowCommand("toast")) {
-                        Toast.info(eventData.message, { position: "bottom-center" });
+                        Toast.info(eventData.message, {});
                     }
                     break;
 

@@ -713,7 +713,7 @@ export class Comments {
 
                 <div class="content w-full h-full flex flex-col bg-[var(--color-black)]/5 dark:bg-[var(--color-black)]/20 ${CDM_FORM_CONTENT_CLASSES()}">
                     <div data-post-container class="flex flex-col w-full shrink-0 border-b border-[var(--border-color)]"></div>
-                    <div data-list class="flex flex-col gap-0 w-full"></div>
+                    <div data-list class="flex flex-col gap-0 w-full py-2"></div>
                 </div>
 
                 ${Buttons.primary({ shape: "circle", attributes: ["action-scroll-down"], icon: "ArrowBigDown" })}

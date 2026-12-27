@@ -36,7 +36,7 @@ export async function verifyHandler(form: VerifyChat, verified: boolean): Promis
             verified
                 ? t("forms.secret_chat_verify.toasts.verified")
                 : t("forms.secret_chat_verify.toasts.unverified"),
-            { position: "bottom-center" }
+            {}
         );
 
         // Закрываем диалог

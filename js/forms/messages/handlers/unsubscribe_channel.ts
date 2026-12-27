@@ -95,7 +95,7 @@ export async function unsubscribeChannelHandler(form: Messages): Promise<void> {
         form.modal?.close();
 
         // Toast
-        Toast.success(t("forms.messages.context_menu.toasts.success_unsubscribe"), { position: "bottom-center" });
+        Toast.success(t("forms.messages.context_menu.toasts.success_unsubscribe"), {});
 
     } catch (error) {
         Logger.error(error);

@@ -28,7 +28,7 @@ export async function clearHandler(form: ClearHistory): Promise<void> {
     } catch (error) {
 
         // Если не удалось отправить ответ
-        Toast.error(error instanceof Error ? error : String(error), { position: "bottom-center" });
+        Toast.error(error instanceof Error ? error : String(error), {});
 
     }
 

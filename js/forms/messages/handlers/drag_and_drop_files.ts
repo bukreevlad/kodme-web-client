@@ -156,9 +156,7 @@ function extractFiles(event: DragEvent): File[] {
         .filter((file): file is File => file !== null);
 
     if (!files.length) {
-        Toast.warning(t("forms.messages.toasts.drop_files_failed"), {
-            position: "bottom-center"
-        });
+        Toast.warning(t("forms.messages.toasts.drop_files_failed"), {});
     }
 
     return files;

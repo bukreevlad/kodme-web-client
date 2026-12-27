@@ -39,7 +39,7 @@ export async function disableNotifyHandler(form: Messages): Promise<void> {
         }
 
         // Toast
-        Toast.success(t("forms.messages.context_menu.toasts.success_disable_notify"), { position: "bottom-center" });
+        Toast.success(t("forms.messages.context_menu.toasts.success_disable_notify"), {});
 
     } catch (error) {
         Logger.error(error);

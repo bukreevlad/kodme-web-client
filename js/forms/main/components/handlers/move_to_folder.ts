@@ -86,9 +86,7 @@ export async function moveToFolderHandler(channel: ChannelItem): Promise<void> {
                                 if (main) updateUnreadIndicators(main);
 
                                 // Toast
-                                Toast.success(t("forms.main.components.channels.context_menu.toasts.success_move_to_folder"), {
-                                    position: "bottom-center"
-                                });
+                                Toast.success(t("forms.main.components.channels.context_menu.toasts.success_move_to_folder"), {});
 
                             }
 
@@ -123,9 +121,7 @@ export async function moveToFolderHandler(channel: ChannelItem): Promise<void> {
                                 if (main) updateUnreadIndicators(main);
 
                                 // Toast
-                                Toast.success(t("forms.main.components.channels.context_menu.toasts.success_unmove_from_folder"), {
-                                    position: "bottom-center"
-                                });
+                                Toast.success(t("forms.main.components.channels.context_menu.toasts.success_unmove_from_folder"), {});
 
                             }
 

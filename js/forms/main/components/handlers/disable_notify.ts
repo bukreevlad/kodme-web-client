@@ -33,9 +33,7 @@ export async function disableNotifyHandler(channel: ChannelItem): Promise<void> 
         FormsRegistry.getOwner<Main>("main")?.store.update(channel.data.id, channel.data);
 
         // Toast
-        Toast.success(t("forms.main.components.channels.context_menu.toasts.success_disable_notify"), {
-            position: "bottom-center"
-        });
+        Toast.success(t("forms.main.components.channels.context_menu.toasts.success_disable_notify"), {});
 
     } catch (error) {
         Logger.error(error);

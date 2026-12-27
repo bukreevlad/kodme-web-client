@@ -79,7 +79,7 @@ export function subscribeCallIncoming(): void {
                 // Toast
                 Toast.warning(
                     t("forms.call.toasts.busy_incoming", { name: data?.display_name || "" }),
-                    { position: "top-center" }
+                    {}
                 );
                 return;
 

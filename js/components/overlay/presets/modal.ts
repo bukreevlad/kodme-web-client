@@ -99,6 +99,7 @@ export const modal: OverlayPreset = {
         closeOnOverlay: true,
         overlayBlur: false,
         wrapPadding: "p-4",
+        fullscreen: false,
         onBeforeOpen: async () => { },
         onOpen: () => { },
         onBeforeClose: async () => { },
@@ -148,6 +149,13 @@ export const modal: OverlayPreset = {
         // так его можно менять на лету (`setWrapPadding`) без пересборки окна
         if (modal.wrap && modal.options.wrapPadding) {
             modal.wrap.classList.add(modal.options.wrapPadding);
+        }
+
+        // Полноэкранное окно (просмотр медиа и т.п.): холст обёртки идёт во
+        // весь экран, под статус-бар — safe-area получает содержимое окна
+        // (см. css/components/modal.css, класс cdm-wrap-fullbleed)
+        if (modal.wrap && modal.options.fullscreen) {
+            modal.wrap.classList.add("cdm-wrap-fullbleed");
         }
 
         // Выпадающие меню приходят без затемнения

@@ -70,7 +70,7 @@ export async function clearHistoryHandler(form: Messages): Promise<void> {
                 });
 
                 // Уведомление
-                Toast.success(t("forms.messages.context_menu.toasts.success_clear_history"), { position: "bottom-center" });
+                Toast.success(t("forms.messages.context_menu.toasts.success_clear_history"), {});
             }
         });
 
