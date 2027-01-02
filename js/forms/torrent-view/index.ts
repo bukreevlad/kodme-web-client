@@ -209,6 +209,8 @@ export class TorrentView {
                 insertInto: this.options.insertInto,
                 closeOnEsc: true,
                 closeOnOverlay: false,
+                // Горизонтальная лента актёров скроллится пальцем — без закрытия свайпом
+                ignoreSwipeElements: ["[data-tmdb-cast-scroll]"],
                 onOpen: () => this._onOpen(),
                 onBeforeClose: () => this._onBeforeClose()
             });
@@ -372,7 +374,7 @@ export class TorrentView {
                         <!-- Обложка, имя, мета и описание торрента -->
                         <div class="flex flex-col gap-2 w-full mx-auto max-w-[calc(var(--form-max-content-width)*2)] ${CDM_FORM_SECTION_CLASSES()}">
                             <div class="flex flex-row gap-3">
-                                <div data-poster class="relative w-24 sm:w-32 shrink-0 aspect-2/3 rounded-lg overflow-hidden border border-[var(--border-color)] bg-[var(--second-bg)] flex items-center justify-center text-muted">
+                                <div data-poster class="relative w-24 sm:w-32 shrink-0 self-start aspect-2/3 rounded-lg overflow-hidden border border-[var(--border-color)] bg-[var(--second-bg)] flex items-center justify-center text-muted">
                                     ${Icons.icon("movie", { settings: { size: 28 } })?.outerHTML ?? ""}
                                 </div>
                                 <div class="flex flex-col gap-1 min-w-0 flex-1">
