@@ -31,6 +31,7 @@
 @import "./forms/call.css";
 @import "./forms/meet-play.css";
 @import "./forms/broadcast-play.css";
+@import "./forms/torrent-view.css";
 @import "./forms/bot-web-app.css";
 @import "./forms/forward-messages.css";
 @import "./forms/emoji.css";

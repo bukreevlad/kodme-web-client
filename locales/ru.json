@@ -1725,7 +1725,8 @@
       "tabs": {
         "casts": "Трансляции",
         "videos": "Видео",
-        "playlists": "Плейлисты"
+        "playlists": "Плейлисты",
+        "torrents": "Торренты"
       },
       "empty_videos": {
         "title": "Видео не загружены",
@@ -1740,6 +1741,7 @@
       "context_menu": {
         "create_cast": "Новая трансляция",
         "upload_video": "Загрузить видео",
+        "add_torrent": "Добавить торрент",
         "create_playlist": "Создать плейлист",
         "add_to_playlist": "Добавить в плейлист",
         "share": "Поделиться",
@@ -1752,10 +1754,108 @@
         "desc": "Создайте первую трансляцию — она появится здесь",
         "create": "Создать трансляцию"
       },
+      "empty_torrents": {
+        "title": "Торрентов нет",
+        "desc": "Добавьте торрент — фильм появится здесь и будет доступен для просмотра",
+        "action": "Добавить торрент"
+      },
+      "torrents": {
+        "statuses": {
+          "queued": "Определение файлов",
+          "ready": "Готово",
+          "error": "Ошибка"
+        },
+        "toasts": {
+          "load_error": "Не удалось загрузить торренты",
+          "no_files": "Файлы торрента ещё не загружены или в нём нет видео",
+          "stream_error": "Не удалось начать воспроизведение",
+          "removed": "Торрент удалён",
+          "remove_error": "Не удалось удалить торрент",
+          "tmdb_updated": "Данные фильма обновлены",
+          "tmdb_not_found": "Фильм не найден",
+          "name_updated": "Изменения сохранены",
+          "name_error": "Не удалось изменить название"
+        },
+        "context_menu": {
+          "watch": "Смотреть",
+          "edit_name": "Редактировать",
+          "refresh_tmdb": "Обновить данные",
+          "share": "Поделиться",
+          "remove": "Удалить"
+        },
+        "dialogs": {
+          "remove_torrent": {
+            "title": "Удалить торрент?",
+            "description": "Торрент и его файлы будут удалены из коллекции. Действие нельзя отменить.",
+            "action_close": "Отмена",
+            "action_remove": "Удалить"
+          }
+        }
+      },
       "toasts": {
         "load_error": "Не удалось загрузить трансляции",
         "share_success": "Видео отправлено",
         "share_document_not_found": "Не удалось поделиться видео"
+      }
+    },
+    "torrent_view": {
+      "title": "Просмотр торрента",
+      "files": "Файлы",
+      "resume": "Продолжить с",
+      "restart": "Сначала",
+      "subtitles": "Субтитры",
+      "cast": "Актёры",
+      "details": "О фильме",
+      "director": "Режиссёр",
+      "writers": "Сценарий",
+      "composers": "Композитор",
+      "released": "Премьера",
+      "countries": "Страна",
+      "languages": "Языки",
+      "companies": "Студии",
+      "votes": "Голосов",
+      "hours_short": "ч",
+      "minutes_short": "мин",
+      "imdb": "IMDb",
+      "tmdb": "TMDB",
+      "tmdb_attribution": "Данные: TMDB"
+    },
+    "invite_torrent": {
+      "title": "Приглашение",
+      "torrent": "Торрент",
+      "open": "Принять",
+      "cancel": "Отмена",
+      "toasts": {
+        "success_subscribe": "Доступ к торренту получен",
+        "invite_invalid": "Приглашение недействительно",
+        "subscribe_error": "Не удалось принять приглашение"
+      }
+    },
+    "torrent_edit": {
+      "title": "Редактирование торрента",
+      "name": "Название",
+      "name_placeholder": "Название торрента",
+      "tmdb_id": "ID фильма в TMDB",
+      "tmdb_id_placeholder": "Например, 603",
+      "tmdb_id_hint": "Если указан, обновление данных идёт по этому ID; очистите поле, чтобы искать по названию.",
+      "errors": {
+        "tmdb_id_invalid": "TMDB ID должен быть положительным целым числом"
+      }
+    },
+    "torrent_add": {
+      "title": "Добавить торрент",
+      "source": "Источник",
+      "source_placeholder": "magnet:?xt=urn:btih:...",
+      "file": "Файл .torrent",
+      "file_choose": "Выбрать файл",
+      "toasts": {
+        "success": "Торрент добавлен",
+        "source_required": "Вставьте magnet-ссылку или выберите .torrent-файл",
+        "magnet_invalid": "Проверьте magnet-ссылку",
+        "file_invalid": "Файл не является торрентом",
+        "file_too_large": "Файл торрента слишком большой (не более 1 МБ)",
+        "duplicate": "Такой торрент уже добавлен",
+        "no_video_files": "В торренте нет видеофайлов"
       }
     },
     "broadcasts_settings": {
@@ -3355,6 +3455,43 @@
       "url_https": "Неверный формат URL (требуется HTTPS адрес)",
       "command": "Наберите команду",
       "error": "Произошла ошибка"
+    },
+    "torrent_manage_invites": {
+      "components": {
+        "toasts": {
+          "success_copy": "Ссылка скопирована",
+          "copy_error": "Не удалось скопировать ссылку"
+        }
+      },
+      "empty": {
+        "title": "Приглашений пока нет",
+        "desc": "Создайте приглашение — оно появится здесь"
+      },
+      "toasts": {
+        "load_error": "Не удалось загрузить приглашения",
+        "success_revoke": "Приглашение отозвано",
+        "revoke_not_found": "Приглашение уже отозвано"
+      },
+      "dialogs": {
+        "revoke": {
+          "title": "Отозвать приглашение?",
+          "description": "Ссылка на торрент перестанет действовать. Действие нельзя отменить.",
+          "action_close": "Отмена",
+          "action_remove": "Отозвать"
+        }
+      }
+    },
+    "torrent_invite_create": {
+      "name": "Название",
+      "number_users": "Число пользователей",
+      "number_users_desc": "Вы можете выбрать сколько пользователей смогут получить доступ по этой ссылке.",
+      "unlimited": "Неограничено",
+      "limited": "Ограничено",
+      "toasts": {
+        "success_create": "Приглашение создано",
+        "max_users_range_invalid": "Количество пользователей указано не верно",
+        "name_invalid": "Название указано не верно"
+      }
     }
   }
 }

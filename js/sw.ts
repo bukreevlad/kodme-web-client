@@ -553,7 +553,9 @@ async function handleAppFetch(event: FetchEvent): Promise<Response> {
  * ***************************************************************************
  */
 function mediaCacheName(type: string, sessionId: string): string {
-    return `${CACHE_PREFIX}::${type}::1::${sessionId}`;
+    // Версия синхронизирована с CacheManager.version: старые кеши не должны
+    // отдавать оригиналы, закэшированные под URL ?size без готового превью
+    return `${CACHE_PREFIX}::${type}::2::${sessionId}`;
 }
 
 /**

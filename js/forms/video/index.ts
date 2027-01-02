@@ -28,16 +28,18 @@ import { loadAuthorProfile } from "./functions/load_author_profile.js";
 // Импортируем events
 import { subscribeStoreEvents } from "./events/store/store_events.js";
 import { subscribeTabStores } from "./events/store/tab_items.js";
+import { subscribeSocketEvents } from "./events/socket/socket_events.js";
 
 // Импортируем handlers
 import { menuHandler } from "./handlers/menu.js";
 import { createCastHandler } from "./handlers/create_cast.js";
 import { onCastsScrollHandler } from "./handlers/on_casts_scroll.js";
-import { onPlaylistsScrollHandler, onVideosScrollHandler } from "./handlers/on_tab_scroll.js";
+import { onPlaylistsScrollHandler, onTorrentsScrollHandler, onVideosScrollHandler } from "./handlers/on_tab_scroll.js";
 import { onTabSwitchHandler } from "./handlers/on_tab_switch.js";
 
 // Импортируем forms
 import { VideoCreate } from "../video-create/index.js";
+import { TorrentAdd } from "../torrent-add/index.js";
 import { VideoPlaylistCreate } from "../video-playlist-create/index.js";
 
 // Импортируем config формы
@@ -46,7 +48,7 @@ import { VIDEO_TABS, VIDEO_TAB_IDS } from "./config/tabs.js";
 // Импортируем типы
 import { createPaginationState } from "./types.js";
 import type { VideoTabId } from "./config/tabs.js";
-import type { BroadcastCast, TabPaginationState, VideoItem, VideoPlaylist } from "./types.js";
+import type { BroadcastCast, TabPaginationState, TorrentItem, VideoItem, VideoPlaylist } from "./types.js";
 import { t } from "../../utils/i18n/index.js";
 
 /**
@@ -150,6 +152,16 @@ export class Video {
         this.playlistErrorToastAt = 0;
         this.playlistStore = new Store<VideoPlaylist>();
 
+        // ---------- Вкладка «Торренты» ----------
+        this.torrentList = null;
+        this.torrentEmpty = null;
+        this.osTorrentsInstance = null;
+        this.torrentScrollManager = null;
+        this._offScrollTorrents = null;
+        this.torrentsState = createPaginationState();
+        this.torrentErrorToastAt = 0;
+        this.torrentStore = new Store<TorrentItem>();
+
         // Время последнего тоста ошибки списка трансляций
         this.lastErrorToastAt = 0;
 
@@ -226,7 +238,18 @@ export class Video {
     _offScrollPlaylists: (() => void) | null;
     playlistsState: TabPaginationState;
     playlistErrorToastAt: number;
+
     playlistStore: Store<VideoPlaylist>;
+
+    // Список торрентов: узлы, скролл, отписка, состояние, стор
+    torrentList: HTMLElement | null;
+    torrentEmpty: HTMLElement | null;
+    osTorrentsInstance: OverlayScrollbars | null;
+    torrentScrollManager: ScrollManager | null;
+    _offScrollTorrents: (() => void) | null;
+    torrentsState: TabPaginationState;
+    torrentErrorToastAt: number;
+    torrentStore: Store<TorrentItem>;
 
     // Callback: вместо открытия воспроизведения вызывается с записью списка
     callback: ((data: BroadcastCast) => void) | null;
@@ -248,6 +271,9 @@ export class Video {
         // Подписываемся на события сторов (трансляции и вкладки)
         subscribeStoreEvents(this);
         subscribeTabStores(this);
+
+        // Подписываемся на события сокета (обновления карточек торрентов)
+        subscribeSocketEvents();
 
         // Открытие
         await this._open();
@@ -327,6 +353,10 @@ export class Video {
             let create = this.tpl.querySelector(":scope >.content [action-create-cast]");
             create?.addEventListener("click", () => createCastHandler(this));
 
+            // Добавление торрента в пустом состоянии вкладки «Торренты»
+            let addTorrent = this.tpl.querySelector(":scope >.content [action-add-torrent]");
+            addTorrent?.addEventListener("click", () => new TorrentAdd());
+
             // Кнопка «Загрузить видео» в пустом состоянии вкладки «Видео»
             let uploadVideo = this.tpl.querySelector(":scope >.content [action-upload-video]");
             uploadVideo?.addEventListener("click", () => new VideoCreate());
@@ -345,8 +375,8 @@ export class Video {
                     : null;
                 const id = target?.getAttribute("data-target");
 
-                if (id === "casts" || id === "videos" || id === "playlists") {
-                    void onTabSwitchHandler(this, id);
+                if (id && VIDEO_TAB_IDS.includes(id as VideoTabId)) {
+                    void onTabSwitchHandler(this, id as VideoTabId);
                 }
 
             });
@@ -358,6 +388,7 @@ export class Video {
             this._offScrollCasts = onCastsScrollHandler(this, this.osListScrollInstance);
             this._offScrollVideos = onVideosScrollHandler(this, this.osVideoInstance);
             this._offScrollPlaylists = onPlaylistsScrollHandler(this, this.osPlaylistInstance);
+            this._offScrollTorrents = onTorrentsScrollHandler(this, this.osTorrentsInstance);
 
         } catch (error) {
             Logger.error(error);
@@ -391,6 +422,7 @@ export class Video {
             const castsPane = this.panes.casts;
             const videosPane = this.panes.videos;
             const playlistsPane = this.panes.playlists;
+            const torrentsPane = this.panes.torrents;
 
             this.list = castsPane?.querySelector<HTMLElement>(":scope [data-list]") ?? null;
             this.empty = castsPane?.querySelector<HTMLElement>(":scope [data-empty]") ?? null;
@@ -398,6 +430,8 @@ export class Video {
             this.videoEmpty = videosPane?.querySelector<HTMLElement>(":scope [data-empty]") ?? null;
             this.playlistList = playlistsPane?.querySelector<HTMLElement>(":scope [data-list]") ?? null;
             this.playlistEmpty = playlistsPane?.querySelector<HTMLElement>(":scope [data-empty]") ?? null;
+            this.torrentList = torrentsPane?.querySelector<HTMLElement>(":scope [data-list]") ?? null;
+            this.torrentEmpty = torrentsPane?.querySelector<HTMLElement>(":scope [data-empty]") ?? null;
 
             // Скролл-инстансы панелей: каждая панель скроллится сама
             if (castsPane) {
@@ -415,6 +449,11 @@ export class Video {
                     scrollbars: { autoHide: "scroll" }, overflow: { x: "hidden", y: "scroll" }
                 });
             }
+            if (torrentsPane) {
+                this.osTorrentsInstance = OverlayScrollbars(torrentsPane, {
+                    scrollbars: { autoHide: "scroll" }, overflow: { x: "hidden", y: "scroll" }
+                });
+            }
 
             // Менеджеры якоря скролла: вставка пачки в начало списка
             // сдвигала бы видимую часть вниз (см. functions/get_*.ts)
@@ -426,6 +465,9 @@ export class Video {
             }
             if (this.osPlaylistInstance) {
                 this.playlistScrollManager = new ScrollManager(this.osPlaylistInstance);
+            }
+            if (this.osTorrentsInstance) {
+                this.torrentScrollManager = new ScrollManager(this.osTorrentsInstance);
             }
 
             // Компонент вкладок: переключение панелей и подсветка табов
@@ -491,11 +533,14 @@ export class Video {
         this._offScrollVideos = null;
         this._offScrollPlaylists?.();
         this._offScrollPlaylists = null;
+        this._offScrollTorrents?.();
+        this._offScrollTorrents = null;
 
         // Очищаем хранилища
         this.store?.removeAll();
         this.videoStore?.removeAll();
         this.playlistStore?.removeAll();
+        this.torrentStore?.removeAll();
 
     }
 

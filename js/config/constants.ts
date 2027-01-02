@@ -355,6 +355,18 @@ export const MEET_INVITES_SCROLL_THROTTLE_MS = 150;
 // первый и последний элементы списка, а не все дети
 export const MEET_INVITES_LOAD_AHEAD_PX = 250;
 
+// Размер одной страницы списка приглашений торрента.
+// Сервер по умолчанию отдаёт 35 и ограничивает offset диапазоном 1..300
+export const TORRENT_INVITES_PAGE_SIZE = 35;
+
+// Троттлинг проверки догрузки при скролле списка приглашений (мс).
+export const TORRENT_INVITES_SCROLL_THROTTLE_MS = 150;
+
+// За сколько пикселей до края списка начинать догрузку (px).
+// Список «старые сверху, новые снизу»: у верхней границы догружаются
+// старые записи (prev), у нижней — новые (next)
+export const TORRENT_INVITES_LOAD_AHEAD_PX = 250;
+
 // Размер одной страницы списка модераторов группы.
 // Сервер по умолчанию отдаёт 35 и ограничивает offset диапазоном 1..100
 export const GROUP_MODERATORS_PAGE_SIZE = 35;

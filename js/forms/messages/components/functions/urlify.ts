@@ -17,6 +17,7 @@ import { getInviteInfoRequest } from "../requests/get_invite_info.js";
 import { InviteChannel } from "../../../invite-channel/index.js";
 import { InviteBroadcast } from "../../../invite-broadcast/index.js";
 import { InviteMeet } from "../../../invite-meet/index.js";
+import { InviteTorrent } from "../../../invite-torrent/index.js";
 import { UserProfile } from "../../../user-profile/index.js";
 import { BotProfile } from "../../../bot-profile/index.js";
 import { Messages } from "../../../messages/index.js";
@@ -167,6 +168,11 @@ export function urlify(message: MessageItem): void {
                         // Если это конференции
                         if (response.data.meet_id) {
                             new InviteMeet(response.data);
+                        }
+
+                        // Если это торрент
+                        if (response.data.torrent_id) {
+                            new InviteTorrent(response.data);
                         }
 
                     } catch (error) {

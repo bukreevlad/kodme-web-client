@@ -12,6 +12,7 @@ import { createPopoverMenu } from "../../../components/overlay/popover_menu.js";
 import { BroadcastCreate } from "../../broadcast-create/index.js";
 import { BroadcastsSettings } from "../../broadcasts-settings/index.js";
 import { VideoCreate } from "../../video-create/index.js";
+import { TorrentAdd } from "../../torrent-add/index.js";
 import { VideoPlaylistCreate } from "../../video-playlist-create/index.js";
 
 // Импортируем типы
@@ -49,6 +50,13 @@ export async function menuHandler(event: Event, form: Video): Promise<void> {
         }
 
         // menu item
+        let addTorrent: PopoverMenuItem = {
+            text: t("forms.video.context_menu.add_torrent"),
+            iconName: "Download",
+            onClick: () => new TorrentAdd()
+        }
+
+        // menu item
         let createPlaylist: PopoverMenuItem = {
             text: t("forms.video.context_menu.create_playlist"),
             iconName: "List",
@@ -70,6 +78,7 @@ export async function menuHandler(event: Event, form: Video): Promise<void> {
         } else {
             if (isVideoTabEnabled("broadcasts")) menuItems.push(addCast);
             if (isVideoTabEnabled("video")) menuItems.push(uploadVideo);
+            if (isVideoTabEnabled("torrents")) menuItems.push(addTorrent);
             if (isVideoTabEnabled("playlists")) menuItems.push(createPlaylist);
             if (isVideoTabEnabled("broadcasts")) menuItems.push(settings);
         }

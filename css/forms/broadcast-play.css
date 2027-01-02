@@ -115,10 +115,17 @@
 
    Состояние — атрибут `data-video-wide` на корне формы (handlers/wide.ts),
    как и у эфира: JS меняет только атрибут, вид решает CSS. Правило не в
-   слое Tailwind — оно бьёт max-w-утилиту шаблона, поэтому переключение
-   чистое и предсказуемое */
+   слое Tailwind — оно бьёт max-w-утилиту и w-full шаблона. 100cqh — высота
+   content box скролл-контейнера (уже без padding шапки/футера), 1.5rem —
+   вертикальные отступы обёртки (p-3) */
+.cdm-form.broadcast-play[data-video-wide="true"] > .content {
+    container-type: size;
+}
+
 .cdm-form.broadcast-play[data-video-wide="true"] [data-video-wrap] {
     max-width: none;
+    width: min(100%, calc((100cqh - 1.5rem) * 16 / 9));
+    max-height: calc(100cqh - 1.5rem);
 }
 
 /* Обложку сцены рисует сам плеер: init_player.js:73 кладёт её в

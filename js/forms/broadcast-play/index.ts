@@ -447,14 +447,6 @@ export class BroadcastPlay {
 
             this.loader = this.tpl.querySelector<HTMLElement>(":scope >.header .cdm-loader");
 
-            // Инициализируем скролл
-            const content = this.content;
-            if (content) {
-                this.osListScrollInstance = OverlayScrollbars(content, {
-                    scrollbars: { autoHide: "scroll" }, overflow: { x: "hidden", y: "scroll" }
-                });
-            }
-
             // Обновляем форму
             this.update(response.data);
 
@@ -481,6 +473,14 @@ export class BroadcastPlay {
      * ***************************************************************************
      */
     _onOpen(): void {
+
+        // Скролл контента инициализируем после монтирования формы: на
+        // отсоединённом элементе OverlayScrollbars не видит реальных размеров
+        if (this.content) {
+            this.osListScrollInstance = OverlayScrollbars(this.content, {
+                scrollbars: { autoHide: "scroll" }, overflow: { x: "hidden", y: "scroll" }
+            });
+        }
 
         // Плеер строим первым: обработчики и таймеры уже обращаются к form.player
         initPlayer(this);
@@ -568,6 +568,10 @@ export class BroadcastPlay {
         // Снимаем отложенный показ лоадера, иначе он переживёт форму
         loaderDispose(this);
 
+        // Освобождаем скролл-контейнер формы
+        this.osListScrollInstance?.destroy();
+        this.osListScrollInstance = null;
+
         // Удаляем экземпляр формы из реестра
 
     }
@@ -598,7 +602,7 @@ export class BroadcastPlay {
                     </div>
                 </div>
                  <div class="content w-full h-full flex flex-col ${CDM_FORM_CONTENT_CLASSES()}">
-                    <div class="flex flex-col gap-3 p-3 h-full w-full">
+                    <div class="flex flex-col gap-3 p-3 w-full">
 
                         <!-- Сцена с видео. Ширина по умолчанию ограничена общим
                              лимитом контента; кнопка в контролах плеера

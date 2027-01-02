@@ -37,7 +37,7 @@ export type ModuleFlag = Exclude<keyof ServerModules, "videos" | "music">;
 /**
  * Подразделы раздела «Видео» — вкладки формы «Видео».
  */
-export type VideoTabFlag = "broadcasts" | "video" | "playlists";
+export type VideoTabFlag = "broadcasts" | "video" | "playlists" | "torrents";
 
 /**
  * Подразделы раздела «Музыка» — вкладки формы «Музыка».
@@ -59,6 +59,8 @@ export interface ServerModules {
         video: boolean;
         /** Видеоплейлисты: вкладка «Плейлисты». */
         playlists: boolean;
+        /** Торренты: вкладка «Торренты» (только при явном флаге сервера). */
+        torrents: boolean;
     };
     /** Раздел «Музыка»: библиотека треков и плейлистов. */
     music: {
@@ -96,7 +98,7 @@ export interface ServerModules {
 // Флаги по умолчанию — всё включено: ответ авторизации ещё не принят либо
 // в нём не было нужных полей — в этом состоянии UI ничего не скрывает
 const DEFAULT_MODULES: ServerModules = {
-    videos: { enabled: true, broadcasts: true, video: true, playlists: true },
+    videos: { enabled: true, broadcasts: true, video: true, playlists: true, torrents: false },
     music: { enabled: true, playlists: true },
     meets: true,
     bots: true,
@@ -202,7 +204,7 @@ export function isMusicButtonVisible(): boolean {
  * ***************************************************************************
  * Доступна ли вкладка формы «Видео»: подраздел включен вместе с разделом.
  * @param {VideoTabFlag} tab - Подраздел: broadcasts («Трансляции»),
- *   video («Видео») или playlists («Плейлисты»).
+ *   video («Видео»), playlists («Плейлисты») или torrents («Торренты»).
  * @returns {boolean} - true, если вкладку нужно показать.
  * ***************************************************************************
  */
@@ -245,13 +247,15 @@ function parseFlag(value: unknown): boolean {
  */
 function parseVideos(raw: unknown): ServerModules["videos"] {
 
-    if (!isRecord(raw)) return { enabled: true, broadcasts: true, video: true, playlists: true };
+    if (!isRecord(raw)) return { enabled: true, broadcasts: true, video: true, playlists: true, torrents: false };
 
     return {
         enabled: parseFlag(raw.enabled),
         broadcasts: parseFlag(raw.broadcasts),
         video: parseFlag(raw.video),
-        playlists: parseFlag(raw.playlists)
+        playlists: parseFlag(raw.playlists),
+        // Торренты — новый модуль: без явного флага вкладка скрыта
+        torrents: raw.torrents === undefined ? false : parseFlag(raw.torrents)
     };
 
 }

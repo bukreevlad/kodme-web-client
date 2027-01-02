@@ -305,6 +305,9 @@ export class VideoPlayer {
     /** Адаптер уровней hls.js для меню качества. */
     renditions: VideojsRenditionsAdapter | null;
 
+    /** Адаптер звуковых дорожек для меню «Звук» (см. utils/video/audio_tracks.ts). */
+    audioTracks: VideojsAudioTracksAdapter | null;
+
     /** Подписки на нативные события <video>. */
     _mediaListeners: Map<string, () => void>;
 
@@ -383,6 +386,9 @@ export class VideoPlayer {
 
         // Адаптер уровней hls.js для меню качества
         this.renditions = null;
+
+        // Адаптер звуковых дорожек для меню «Звук»
+        this.audioTracks = null;
 
         // Подписки на нативные события <video>
         this._mediaListeners = new Map();
@@ -1369,6 +1375,58 @@ export class VideoPlayer {
 
     /**
      * ***************************************************************************
+     * Подключение адаптера звуковых дорожек.
+     *
+     * Меню «Звук» у Video.js появляется только когда у медиаэлемента есть
+     * `audioTracks`, поэтому ему подсовывается адаптер дорожек — как уровни
+     * качества через attachRenditions (см. TorrentAudioTracks).
+     *
+     * @param {VideojsAudioTracksAdapter} tracks - Адаптер дорожек (наследник EventTarget).
+     * @returns {VideojsAudioTracksAdapter|null} - Подключённый адаптер или null.
+     * ***************************************************************************
+     */
+    attachAudioTracks<T extends VideojsAudioTracksAdapter>(tracks: T | null): T | null {
+
+        if (!tracks) return null;
+
+        this.detachAudioTracks();
+        this.audioTracks = tracks;
+
+        // Нативное audioTracks в Safari — readonly-свойство прототипа,
+        // поэтому затеняем его own-свойством: присвоение бросило бы TypeError
+        if (this.video) {
+            try {
+                Object.defineProperty(this.video, "audioTracks", { value: tracks, configurable: true });
+            } catch (error) {
+                Logger.error("[VideoPlayer] Ошибка подключения звуковых дорожек:", error);
+            }
+        }
+
+        return tracks;
+
+    }
+
+    /**
+     * ***************************************************************************
+     * Отключение адаптера звуковых дорожек: Video.js перестаёт считать медиа
+     * «умеющим звуковые дорожки» и прячет меню «Звук».
+     * @returns {void}
+     * ***************************************************************************
+     */
+    detachAudioTracks(): void {
+
+        if (!this.audioTracks) return;
+
+        this.audioTracks = null;
+
+        if (this.video) {
+            try { delete (this.video as { audioTracks?: unknown }).audioTracks; } catch (error) { }
+        }
+
+    }
+
+    /**
+     * ***************************************************************************
      * Полное уничтожение плеера.
      *
      * Порядок важен: сначала hls.js, потом Video.js. При обратном порядке
@@ -1402,8 +1460,9 @@ export class VideoPlayer {
             this._settingsSyncCleanup = null;
         }
 
-        // 2. Отпускаем адаптер уровней
+        // 2. Отпускаем адаптеры (уровни и звуковые дорожки)
         this.detachHls();
+        this.detachAudioTracks();
 
         // 3. Останавливаем воспроизведение
         try { this.video.pause(); } catch (error) { }

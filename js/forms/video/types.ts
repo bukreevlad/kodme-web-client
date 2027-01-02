@@ -337,3 +337,311 @@ export function isPlaylistItem(payload: unknown): payload is VideoPlaylist {
         "id" in payload &&
         typeof payload.id === "string";
 }
+
+/**
+ * **************************************************************************
+ * Сужение payload'а стора до торрента.
+ * @param payload - Полезная нагрузка события стора.
+ * @returns true, если это торрент с id-строкой.
+ **************************************************************************
+ */
+export function isTorrentItem(payload: unknown): payload is TorrentItem {
+    return typeof payload === "object" &&
+        payload !== null &&
+        "id" in payload &&
+        typeof payload.id === "string";
+}
+
+/**
+ * **************************************************************************
+ * Медиаданные файла торрента (из пробы движка).
+ **************************************************************************
+ */
+export interface TorrentFileMedia {
+
+    /** Длительность, мс. */
+    duration_ms: number | null;
+
+    /** Ширина кадра. */
+    width: number | null;
+
+    /** Высота кадра. */
+    height: number | null;
+
+    /** Кодек видео (например, "H.264"). */
+    video_codec: string | null;
+
+    /** Кодек звука (например, "AC3"). */
+    audio_codec: string | null;
+
+    /** Количество аудиоканалов. */
+    audio_channels: number | null;
+
+}
+
+/**
+ * **************************************************************************
+ * Дорожка субтитров файла из ответа `[torrents-media]: get stream`
+ * (поле `subtitle_tracks`).
+ **************************************************************************
+ */
+export interface TorrentSubtitleTrack {
+
+    /** Индекс дорожки в списке субтитров. */
+    index: number;
+
+    /** Метка дорожки. */
+    label: string | null;
+
+    /** Язык дорожки (метка ISO, null — без языка). */
+    language: string | null;
+
+    /** URL субтитров WebVTT дорожки (с токеном). */
+    url: string;
+
+    /** Путь файла субтитров в торренте (null — нет данных). */
+    path: string | null;
+
+    /** Индекс файла субтитров в торренте (0-based, null — нет данных). */
+    file_index: number | null;
+
+}
+
+/**
+ * **************************************************************************
+ * Звуковая дорожка файла из ответа `[torrents-media]: get stream`
+ * (поле `audio_tracks`).
+ **************************************************************************
+ */
+export interface TorrentAudioTrackOption {
+
+    /** Индекс звуковой дорожки в общем списке (встроенные, затем внешние). */
+    index: number;
+
+    /** Название/метка дорожки (null — без названия). */
+    title: string | null;
+
+    /** Язык дорожки (метка ISO, null — без языка). */
+    language: string | null;
+
+    /** Путь внешнего аудиофайла в торренте (null — встроенная дорожка). */
+    path: string | null;
+
+    /** Индекс файла в торренте (0-based, null — встроенная дорожка). */
+    file_index: number | null;
+
+}
+
+/**
+ * **************************************************************************
+ * Файл торрента (элемент дерева files карточки торрента).
+ **************************************************************************
+ */
+export interface TorrentFileInfo {
+
+    /** Id файла (для стрима). */
+    id: string;
+
+    /** Индекс файла в торренте. */
+    file_index: number;
+
+    /** Путь файла внутри торрента. */
+    path: string;
+
+    /** Размер файла, байт. */
+    size: number;
+
+    /** Видеофайл. */
+    is_video: boolean;
+
+    /** Длительность, мс (null — ещё не пробован). */
+    duration_ms?: number | null;
+
+    /** Медиаданные из пробы движка (null — ещё не пробован). */
+    video_meta?: TorrentFileMedia | null;
+
+}
+
+/**
+ * **************************************************************************
+ * Изображение торрента в хранилище (обложка/фото актёра).
+ **************************************************************************
+ */
+export interface TorrentImage {
+
+    /** Id документа в хранилище. */
+    id: string;
+
+    /** Токен доступа к файлу. */
+    token?: string;
+
+    /** Метаданные документа (превью и LQIP). */
+    metadata?: {
+
+        /** Список серверных миниатюр. */
+        thumbnails?: Thumbnail[];
+
+        /** LQIP-placeholder (data-URI размытого превью). */
+        placeholder?: string | null;
+
+    } | null;
+
+}
+
+/**
+ * **************************************************************************
+ * Актёр из карточки фильма TMDB.
+ **************************************************************************
+ */
+export interface TorrentTmdbCast {
+
+    /** Id человека в TMDB. */
+    id?: number | null;
+
+    /** Имя актёра. */
+    name: string;
+
+    /** Роль/персонаж (null — не указана). */
+    character: string | null;
+
+    /** URL фото в TMDB (фолбэк, если документа в хранилище нет). */
+    profile_url: string | null;
+
+    /** Id документа фото в хранилище. */
+    photo_document_id?: string | null;
+
+    /** Фото из хранилища с токеном и превью. */
+    photo?: TorrentImage | null;
+
+}
+
+/**
+ * **************************************************************************
+ * Метаданные фильма из TMDB (карточка торрента).
+ * Новые поля необязательны: старые карточки могут хранить только базовый
+ * набор (название, год, рейтинг, жанры, описание, постеры).
+ **************************************************************************
+ */
+export interface TorrentTmdbMeta {
+
+    /** Id фильма в TMDB. */
+    tmdb_id: number | null;
+
+    /** Название. */
+    title: string | null;
+
+    /** Оригинальное название. */
+    original_title: string | null;
+
+    /** Год выхода. */
+    year: string | null;
+
+    /** Рейтинг TMDB. */
+    vote_average: number | null;
+
+    /** Жанры. */
+    genres: string[];
+
+    /** Описание. */
+    overview: string | null;
+
+    /** URL постера. */
+    poster_url: string | null;
+
+    /** URL обложки (широкая картинка 16:9). */
+    backdrop_url: string | null;
+
+    /** Число голосов TMDB. */
+    vote_count?: number | null;
+
+    /** Длительность фильма по TMDB, минут. */
+    runtime_minutes?: number | null;
+
+    /** Слоган. */
+    tagline?: string | null;
+
+    /** Дата премьеры (YYYY-MM-DD). */
+    release_date?: string | null;
+
+    /** Возрастной рейтинг (например, 18+). */
+    certification?: string | null;
+
+    /** Страны производства. */
+    countries?: string[];
+
+    /** Языки. */
+    languages?: string[];
+
+    /** Студии и компании. */
+    companies?: string[];
+
+    /** Режиссёры. */
+    directors?: string[];
+
+    /** Сценаристы. */
+    writers?: string[];
+
+    /** Композиторы. */
+    composers?: string[];
+
+    /** Актёры (топ по порядку титров). */
+    cast?: TorrentTmdbCast[];
+
+    /** Id фильма в IMDb. */
+    imdb_id?: string | null;
+
+}
+
+/**
+ * **************************************************************************
+ * Торрент в коллекции пользователя (вкладка «Торренты»).
+ **************************************************************************
+ */
+export interface TorrentItem extends StoreItem {
+
+    /** Id торрента. */
+    id: string;
+
+    /** Имя торрента. */
+    name: string;
+
+    /** Хеш раздачи (hex). */
+    info_hash: string;
+
+    /** Id владельца (добавил торрент). */
+    owner_id: string;
+
+    /** Суммарный размер файлов, байт. */
+    total_size: number;
+
+    /** Статус карточки: queued — файлы определяются, ready — готов, error — ошибка. */
+    status: "queued" | "ready" | "error";
+
+    /** Постер (null — не сгенерирован). */
+    poster_file: string | null;
+
+    /** Id документа обложки в хранилище. */
+    poster_document_id?: string | null;
+
+    /** Обложка из хранилища с токеном и превью. */
+    poster?: TorrentImage | null;
+
+    /** Id фильма в TMDB для карточки (ручной ввод/после обновления; null — не задан). */
+    tmdb_id?: number | null;
+
+    /** Метаданные фильма из TMDB (null — не запрашивались или не найдены). */
+    tmdb_meta?: TorrentTmdbMeta | null;
+
+    /** Количество файлов торрента. */
+    files_count: number;
+
+    /** Дата добавления. */
+    created_at: string;
+
+    /** Дата изменения. */
+    updated_at: string;
+
+    /** Файлы торрента (для magnet уточняются после загрузки метаданных). */
+    files?: TorrentFileInfo[] | null;
+
+}

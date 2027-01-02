@@ -40,12 +40,22 @@ export function tabsMarkup(): string {
  */
 export function panesMarkup(): string {
 
-    return VIDEO_TABS.map((tab) => `
+    return VIDEO_TABS.map((tab) => {
+
+        // Торренты — постеры 2:3: сетка плотнее (5–6 в ряд на широких
+        // экранах), иначе карточки слишком высокие и список долго листать
+        const listColumns = tab.id === "torrents"
+            ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+            : "grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+
+        return `
         <div class="item flex flex-col gap-0 w-full h-full" data-target="${tab.id}">
-            <div data-list="${tab.id}" class="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 p-2 w-full"></div>
+            <div data-list="${tab.id}" class="grid ${listColumns} gap-2 p-2 w-full"></div>
             ${emptyMarkup(tab.id)}
         </div>
-    `).join("");
+    `;
+
+    }).join("");
 
 }
 
@@ -72,6 +82,22 @@ function emptyMarkup(id: string): string {
                 text: t("forms.video.empty_casts.create"),
                 icon: "plus",
                 attributes: ["action-create-cast"]
+            }
+        }).html;
+    }
+
+    if (id === "torrents") {
+        return EmptyState.create({
+            title: t("forms.video.empty_torrents.title"),
+            description: t("forms.video.empty_torrents.desc"),
+            icon: "download",
+            compact: true,
+            attributes: ["data-empty"],
+            classes: ["hidden", "flex-1"],
+            action: {
+                text: t("forms.video.empty_torrents.action"),
+                icon: "plus",
+                attributes: ["action-add-torrent"]
             }
         }).html;
     }

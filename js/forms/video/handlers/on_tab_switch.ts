@@ -1,6 +1,7 @@
 // Загружаем functions
 import { getCasts } from "../functions/get_casts.js";
 import { getPlaylists } from "../functions/get_playlists.js";
+import { getTorrents } from "../functions/get_torrents.js";
 import { getVideoItems } from "../functions/get_video_items.js";
 
 // Загружаем config формы
@@ -36,6 +37,10 @@ export async function onTabSwitchHandler(form: Video, tab: VideoTabId): Promise<
 
     if (tab === "playlists" && !form.playlistsState.isFirstLoaded && !form.playlistsState.isLoadingFirst) {
         await getPlaylists(form);
+    }
+
+    if (tab === "torrents" && !form.torrentsState.isFirstLoaded && !form.torrentsState.isLoadingFirst) {
+        await getTorrents(form);
     }
 
 }

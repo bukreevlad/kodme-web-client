@@ -40,6 +40,14 @@ export function updateEmptyState(form: Video, tab: VideoTabId = "casts"): void {
         return;
     }
 
+    if (tab === "torrents") {
+        syncListState(
+            { list: form.torrentList, empty: form.torrentEmpty },
+            { loaded: form.torrentsState.isFirstLoaded === true, count: form.torrentStore.size }
+        );
+        return;
+    }
+
     syncListState(
         { list: form.list, empty: form.empty },
         { loaded: form.isFirstLoaded === true, count: form.store.size }

@@ -21,7 +21,8 @@ export interface MediaCacheRequest {
 export class CacheManager {
 
     static sessionId: string | null = null;
-    static version = "1";
+    /** Версия кеша медиа (поднята из-за смены URL превью без ?size до готовности). */
+    static version = "2";
     static cacheBasePrefix = "codeme";
 
     // Доступные типы хранилищ

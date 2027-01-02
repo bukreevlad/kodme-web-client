@@ -229,7 +229,10 @@ export class Inputs {
         }
 
         if (this.options.placeholder) element.placeholder = this.options.placeholder;
-        if (this.options.value) element.value = this.options.value;
+        if (this.options.value) {
+            element.value = this.options.value;
+            element.setAttribute("value", this.options.value);
+        }
 
         // Атрибуты name и id
         if (this.options.name) element.name = this.options.name;

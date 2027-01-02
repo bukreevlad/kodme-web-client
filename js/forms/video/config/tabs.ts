@@ -10,7 +10,7 @@ import type { VideoTabFlag } from "../../../config/modules.js";
 /**
  * Идентификатор вкладки формы «Видео» (он же data-target панели).
  */
-export type VideoTabId = "casts" | "videos" | "playlists";
+export type VideoTabId = "casts" | "videos" | "playlists" | "torrents";
 
 /**
  * Описание одной вкладки.
@@ -35,7 +35,8 @@ export const VIDEO_TABS: VideoTabConfig[] = [
 
     { id: "casts", localeKey: "forms.video.tabs.casts", module: "broadcasts" },
     { id: "videos", localeKey: "forms.video.tabs.videos", module: "video" },
-    { id: "playlists", localeKey: "forms.video.tabs.playlists", module: "playlists" }
+    { id: "playlists", localeKey: "forms.video.tabs.playlists", module: "playlists" },
+    { id: "torrents", localeKey: "forms.video.tabs.torrents", module: "torrents" }
 
 ];
 

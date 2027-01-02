@@ -2604,7 +2604,8 @@
       "tabs": {
         "casts": "Broadcasts",
         "videos": "Videos",
-        "playlists": "Playlists"
+        "playlists": "Playlists",
+        "torrents": "Torrents"
       },
       "empty_videos": {
         "title": "No videos yet",
@@ -2619,6 +2620,7 @@
       "context_menu": {
         "create_cast": "New broadcast",
         "upload_video": "Upload video",
+        "add_torrent": "Add torrent",
         "create_playlist": "Create playlist",
         "add_to_playlist": "Add to playlist",
         "share": "Share",
@@ -2631,10 +2633,108 @@
         "desc": "Create your first broadcast — it will appear here",
         "create": "Create broadcast"
       },
+      "empty_torrents": {
+        "title": "No torrents yet",
+        "desc": "Add a torrent — the movie will appear here and be ready to watch",
+        "action": "Add torrent"
+      },
+      "torrents": {
+        "statuses": {
+          "queued": "Fetching files",
+          "ready": "Ready",
+          "error": "Error"
+        },
+        "toasts": {
+          "load_error": "Failed to load torrents",
+          "no_files": "Torrent files are not loaded yet or contain no video",
+          "stream_error": "Failed to start playback",
+          "removed": "Torrent removed",
+          "remove_error": "Failed to remove torrent",
+          "tmdb_updated": "Movie details updated",
+          "tmdb_not_found": "Movie not found",
+          "name_updated": "Changes saved",
+          "name_error": "Failed to update the name"
+        },
+        "context_menu": {
+          "watch": "Watch",
+          "edit_name": "Edit",
+          "refresh_tmdb": "Refresh details",
+          "share": "Share",
+          "remove": "Remove"
+        },
+        "dialogs": {
+          "remove_torrent": {
+            "title": "Remove torrent?",
+            "description": "The torrent and its files will be removed from your collection. This cannot be undone.",
+            "action_close": "Cancel",
+            "action_remove": "Remove"
+          }
+        }
+      },
       "toasts": {
         "load_error": "Failed to load the broadcasts",
         "share_success": "Video sent",
         "share_document_not_found": "Failed to share the video"
+      }
+    },
+    "torrent_view": {
+      "title": "Torrent player",
+      "files": "Files",
+      "resume": "Continue from",
+      "restart": "From the start",
+      "subtitles": "Subtitles",
+      "cast": "Cast",
+      "details": "Details",
+      "director": "Director",
+      "writers": "Screenplay",
+      "composers": "Music",
+      "released": "Release",
+      "countries": "Country",
+      "languages": "Languages",
+      "companies": "Studios",
+      "votes": "Votes",
+      "hours_short": "h",
+      "minutes_short": "min",
+      "imdb": "IMDb",
+      "tmdb": "TMDB",
+      "tmdb_attribution": "Data: TMDB"
+    },
+    "invite_torrent": {
+      "title": "Invitation",
+      "torrent": "Torrent",
+      "open": "Accept",
+      "cancel": "Cancel",
+      "toasts": {
+        "success_subscribe": "Torrent access granted",
+        "invite_invalid": "Invitation is not valid",
+        "subscribe_error": "Failed to accept the invitation"
+      }
+    },
+    "torrent_edit": {
+      "title": "Edit torrent",
+      "name": "Name",
+      "name_placeholder": "Torrent name",
+      "tmdb_id": "TMDB movie ID",
+      "tmdb_id_placeholder": "For example, 603",
+      "tmdb_id_hint": "If set, metadata is refreshed by this ID; clear the field to search by name.",
+      "errors": {
+        "tmdb_id_invalid": "TMDB ID must be a positive integer"
+      }
+    },
+    "torrent_add": {
+      "title": "Add torrent",
+      "source": "Source",
+      "source_placeholder": "magnet:?xt=urn:btih:...",
+      "file": ".torrent file",
+      "file_choose": "Choose file",
+      "toasts": {
+        "success": "Torrent added",
+        "source_required": "Paste a magnet link or choose a .torrent file",
+        "magnet_invalid": "Check the magnet link",
+        "file_invalid": "The file is not a torrent",
+        "file_too_large": "Torrent file is too large (1 MB max)",
+        "duplicate": "This torrent is already added",
+        "no_video_files": "No video files in the torrent"
       }
     },
     "broadcasts_settings": {
@@ -3355,6 +3455,43 @@
       "url_https": "Invalid URL format (HTTPS address required)",
       "command": "Enter a command",
       "error": "An error occurred"
+    },
+    "torrent_manage_invites": {
+      "components": {
+        "toasts": {
+          "success_copy": "Link copied",
+          "copy_error": "Failed to copy the link"
+        }
+      },
+      "empty": {
+        "title": "No invites yet",
+        "desc": "Create an invite — it will appear here"
+      },
+      "toasts": {
+        "load_error": "Failed to load the invites",
+        "success_revoke": "Invite revoked",
+        "revoke_not_found": "The invite has already been revoked"
+      },
+      "dialogs": {
+        "revoke": {
+          "title": "Revoke invite?",
+          "description": "The link to the torrent will stop working. This action cannot be undone.",
+          "action_close": "Cancel",
+          "action_remove": "Revoke"
+        }
+      }
+    },
+    "torrent_invite_create": {
+      "name": "Name",
+      "number_users": "Number of users",
+      "number_users_desc": "Choose how many users can get access via this link.",
+      "unlimited": "Unlimited",
+      "limited": "Limited",
+      "toasts": {
+        "success_create": "Invite created",
+        "max_users_range_invalid": "Invalid number of users",
+        "name_invalid": "Invalid name"
+      }
     }
   }
 }

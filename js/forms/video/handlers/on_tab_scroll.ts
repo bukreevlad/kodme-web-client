@@ -7,6 +7,7 @@ import { throttle } from "../../../utils/helpers/throttle.js";
 
 // Импортируем functions
 import { getPlaylists } from "../functions/get_playlists.js";
+import { getTorrents } from "../functions/get_torrents.js";
 import { getVideoItems } from "../functions/get_video_items.js";
 
 // Импортируем типы
@@ -159,6 +160,28 @@ export function onPlaylistsScrollHandler(
         state: () => form.playlistsState,
         load: (direction) => { void getPlaylists(form, { direction }); },
         context: "[app][video][on-playlists-scroll]:"
+    });
+
+}
+
+/**
+ * ***************************************************************************
+ * Подписка на скролл панели «Торренты» с догрузкой страниц.
+ * @param form - Экземпляр формы.
+ * @param scrollInstance - Экземпляр OverlayScrollbars панели.
+ * @returns Функция отписки либо null.
+ * ***************************************************************************
+ */
+export function onTorrentsScrollHandler(
+    form: Video,
+    scrollInstance: OverlayScrollbars | null
+): (() => void) | null {
+
+    return makeTabScrollHandler(form, scrollInstance, {
+        list: () => form.torrentList,
+        state: () => form.torrentsState,
+        load: (direction) => { void getTorrents(form, { direction }); },
+        context: "[app][video][on-torrents-scroll]:"
     });
 
 }

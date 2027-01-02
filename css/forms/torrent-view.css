@@ -1,0 +1,168 @@
+/* ==========================================================================
+   1. РАМКА КАДРА ПЛЕЕРА
+
+   Packaged-скин рисует inset-обводку 1px по токену --media-border-color,
+   который css/components/videojs.css переводит в --cdm-video-border (white 12%).
+   На скруглённой сцене эта линия читается случайной обводкой — снимаем её.
+   Оверрайд вешается на сам .cdm-video-player (там объявлен токен), см.
+   css/forms/broadcast-play.css, раздел 1.
+   ========================================================================== */
+.cdm-form.torrent-view .cdm-video-player {
+    --cdm-video-border: transparent;
+}
+
+/* ==========================================================================
+   2. СЦЕНА
+   ========================================================================== */
+.cdm-form.torrent-view [data-video-wrap] {
+    position: relative;
+    background-color: var(--color-black);
+    overflow: hidden;
+}
+
+/* Широкий режим сцены: кнопка в контролах плеера (VideoPlayer wideControl)
+   растягивает видео на всю ширину формы, но высота ограничена видимой
+   областью контента, иначе сцена с контролами уходит за экран в прокрутку.
+   Состояние — атрибут `data-video-wide` на корне формы (handlers/wide.ts),
+   вид решает CSS. 100cqh — высота content box скролл-контейнера (уже без
+   padding шапки/футера), 1.5rem — вертикальные отступы обёртки (p-3).
+   Правило не в слое Tailwind — оно бьёт max-w-утилиту и w-full шаблона */
+.cdm-form.torrent-view[data-video-wide="true"] > .content {
+    container-type: size;
+}
+
+.cdm-form.torrent-view[data-video-wide="true"] [data-video-wrap] {
+    max-width: none;
+    width: min(100%, calc((100cqh - 1.5rem) * 16 / 9));
+    max-height: calc(100cqh - 1.5rem);
+}
+
+/* ==========================================================================
+   3. ПИЛЮЛИ МЕДИАДАННЫХ
+
+   Пилюля собирается функцией broadcast-play/functions/stat_chip и
+   размещается в [data-media-info]; стили — как у чипов статистики
+   трансляций (css/forms/broadcast-play.css, раздел 5).
+   ========================================================================== */
+.cdm-form.torrent-view [data-chip] {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--form-bg);
+}
+
+.cdm-form.torrent-view [data-chip] svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+}
+
+.cdm-form.torrent-view [data-chip] [data-chip-value] {
+    font-size: 0.75rem;
+    line-height: 1.1;
+    font-family: var(--font-mono, monospace);
+}
+
+/* Создатели и факты — текстовые пилюли, без моноширинного шрифта значений */
+.cdm-form.torrent-view [data-chip-crew] [data-chip-value],
+.cdm-form.torrent-view [data-chip-fact] [data-chip-value] {
+    font-family: inherit;
+}
+
+/* ==========================================================================
+   4. АКТЁРЫ И ВНЕШНИЕ ССЫЛКИ (TMDB)
+   ========================================================================== */
+.cdm-form.torrent-view [data-tmdb-cast-scroll] {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.cdm-form.torrent-view [data-tmdb-cast] {
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+    width: max-content;
+    min-width: max-content;
+    padding-bottom: 0.25rem;
+}
+
+.cdm-form.torrent-view [data-cast-card] {
+    flex: 0 0 auto;
+    width: 5.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    scroll-snap-align: start;
+}
+
+.cdm-form.torrent-view [data-cast-photo] {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    background-color: var(--form-bg);
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cdm-form.torrent-view [data-cast-photo] img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cdm-form.torrent-view [data-cast-name] {
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.cdm-form.torrent-view [data-cast-role] {
+    font-size: 0.75rem;
+    line-height: 1.2;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.cdm-form.torrent-view [data-tmdb-links] a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background-color: transparent;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+
+.cdm-form.torrent-view [data-tmdb-links] a:hover {
+    background-color: var(--form-bg);
+    color: var(--text-color);
+    text-decoration: none;
+}
+
+.cdm-form.torrent-view [data-tmdb-links] a svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+}
